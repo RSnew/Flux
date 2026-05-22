@@ -51,6 +51,7 @@ private:
     // 语句
     NodePtr      parseStatement();
     NodePtr      parseVarDecl();
+    NodePtr      parseLockVarDecl();
     NodePtr      parseConfDecl();
     NodePtr      parseIf();
     NodePtr      parseWhile();

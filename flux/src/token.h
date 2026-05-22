@@ -35,6 +35,8 @@ enum class TokenType {
     REQUIRES,       // requires 前置条件（合约）
     ENSURES,        // ensures 后置条件（合约）
     SANITIZE,       // @sanitize taint clearing (APC Phase 2)
+    // 交互锁 (Interactive Lock)
+    LOCK,           // lock — AI 保护变量，状态机运行期间不可修改
     // 运算符
     PLUS, MINUS, STAR, SLASH, PERCENT,
     EQ, NEQ, LT, GT, LEQ, GEQ,

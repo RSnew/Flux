@@ -1809,6 +1809,16 @@ Value Interpreter::evalNode(ASTNode* node, std::shared_ptr<Environment> env,
         return v;
     }
 
+    // ── lock 交互锁变量（AI 保护）──
+    if (auto* n = dynamic_cast<LockVarDecl*>(node)) {
+        // 热更新时保留旧值（lock 变量不随热重载更新）
+        if (env->has(n->name)) return env->get(n->name);
+        Value v = n->initializer ? evalNode(n->initializer.get(), env, mod) : Value::Nil();
+        env->set(n->name, v);
+        locked_vars_.insert(n->name);
+        return v;
+    }
+
     // ── enum 枚举声明 ──
     if (auto* n = dynamic_cast<EnumDecl*>(node)) {
         // 创建一个 Map 值来表示枚举：Direction.North → 0 等
@@ -1828,6 +1838,11 @@ Value Interpreter::evalNode(ASTNode* node, std::shared_ptr<Environment> env,
         // 检查是否尝试赋值给常量
         if (constants_.count(n->name))
             throw std::runtime_error("cannot assign to constant: " + n->name);
+        // 交互锁检查：lock 变量在运行期间不可修改（停机模式除外）
+        if (locked_vars_.count(n->name) && !stopped_mode_)
+            throw std::runtime_error(
+                "🔒 Cannot modify locked variable '" + n->name + "' while state machine is running.\n"
+                "   Stop the machine first (run with --stopped to allow modification).");
         Value v = evalNode(n->value.get(), env, mod);
         if (!env->assign(n->name, v))
             throw std::runtime_error("assignment to undefined variable: " + n->name);

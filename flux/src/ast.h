@@ -64,6 +64,17 @@ struct VarDecl : ASTNode {
         , typeAnnotation(std::move(ta)), initializer(std::move(init)) {}
 };
 
+// ── lock TypeName varName { expr }（交互锁变量，AI 保护）──────────
+// 状态机运行期间任何对该变量的赋值均被拒绝。
+// 必须停机（--stopped 模式）才可修改。热重载保留旧值。
+struct LockVarDecl : ASTNode {
+    std::string name;
+    std::string typeAnnotation; // 类型注解（可选）
+    NodePtr     initializer;
+    LockVarDecl(std::string n, std::string ta, NodePtr init)
+        : name(std::move(n)), typeAnnotation(std::move(ta)), initializer(std::move(init)) {}
+};
+
 // ── conf MAX = 100（常量声明，运行时只读）──────────────────
 struct ConfDecl : ASTNode {
     std::string name;

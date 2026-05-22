@@ -217,6 +217,7 @@ NodePtr Parser::parseTopLevel() {
     // func (function declaration)
     if (check(TokenType::FUNC))  return parseFnDecl();
     if (check(TokenType::VAR))        return parseVarDecl();
+    if (check(TokenType::LOCK))       return parseLockVarDecl();
     if (check(TokenType::CONF))       return parseConfDecl();
     if (check(TokenType::ENUM))       return parseEnumDecl();
     if (check(TokenType::PERSISTENT)) return parsePersistentBlock();
@@ -499,6 +500,38 @@ NodePtr Parser::parseVarDecl() {
     while (match(TokenType::NEWLINE)) {}
     return std::make_unique<VarDecl>(name, typeAnnotation, std::move(init),
                                      isInterface);
+}
+
+// lock TypeName varName { expr } — 交互锁变量（AI 保护，停机才可修改）
+NodePtr Parser::parseLockVarDecl() {
+    consume(); // lock
+    // 可选类型注解（类型名 变量名）
+    std::string typeAnnotation;
+    std::string name;
+    // 第一个 IDENTIFIER：如果后面还跟着 IDENTIFIER，则第一个是类型，第二个是变量名
+    std::string first = expect(TokenType::IDENTIFIER, "expected type or variable name after 'lock'").value;
+    if (check(TokenType::IDENTIFIER)) {
+        typeAnnotation = first;
+        name = consume().value;
+    } else {
+        name = first;
+    }
+    // 初始化块：{ expr } 或直接 = expr
+    NodePtr init;
+    if (check(TokenType::LBRACE)) {
+        consume(); // {
+        while (match(TokenType::NEWLINE)) {}
+        init = parseExpr();
+        while (match(TokenType::NEWLINE)) {}
+        expect(TokenType::RBRACE, "expected '}' closing lock initializer");
+    } else if (match(TokenType::ASSIGN)) {
+        init = parseExpr();
+    } else {
+        // 无初始值，默认 null
+        init = std::make_unique<NilLit>();
+    }
+    while (match(TokenType::NEWLINE)) {}
+    return std::make_unique<LockVarDecl>(name, typeAnnotation, std::move(init));
 }
 
 // conf MAX = 100 — 常量声明（运行时只读）

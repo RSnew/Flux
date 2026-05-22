@@ -61,9 +61,11 @@ static bool g_useVM  = false;   // --vm 标志
 static bool g_noTest = false;   // --no-test 标志
 static bool g_apcStrict = false;  // --apc 标志（strict mode: all modules must declare capabilities）
 static bool g_noApc     = false;  // --no-apc 标志（disable APC checking entirely）
+static bool g_stopped   = false;  // --stopped 标志（允许修改 lock 变量，停机模式）
 
 static void runSource(const std::string& source, Interpreter& interp, bool isReload) {
     interp.setNoTest(g_noTest);
+    interp.setStoppedMode(g_stopped);
     try {
         Lexer  lexer(source);
         auto   tokens = lexer.tokenize();
@@ -1296,6 +1298,7 @@ int main(int argc, char* argv[]) {
         if (a == "--no-test") { g_noTest = true; continue; }
         if (a == "--apc")     { g_apcStrict = true; continue; }
         if (a == "--no-apc")  { g_noApc = true; continue; }
+        if (a == "--stopped") { g_stopped = true; continue; }  // 停机模式：允许修改 lock 变量
         args.push_back(a);
     }
     if (args.empty()) {

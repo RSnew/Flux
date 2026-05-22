@@ -366,6 +366,7 @@ public:
     void  initProgram(Program* program);
     void  registerBuiltin(const std::string& name, BuiltinFn fn);
     void  setNoTest(bool v) { noTest_ = v; }
+    void  setStoppedMode(bool v) { stopped_mode_ = v; }  // 停机模式：允许修改 lock 变量
 
     // ── VM / Compiler 需要调用的公共接口 ─────────────────
     Value callFunction(const std::string& name, std::vector<Value> args,
@@ -417,6 +418,10 @@ private:
 
     // ── conf 常量名集合（运行时只读）──────────────────────
     std::unordered_set<std::string> constants_;
+
+    // ── lock 变量集合（AI 保护，停机才可修改）──────────────
+    std::unordered_set<std::string> locked_vars_;
+    bool stopped_mode_ = false;  // --stopped 标志：允许修改 lock 变量
 
     // ── Spec v1.0 新增 ────────────────────────────────────
     // exception 描述表：target → [message1, message2, ...]

@@ -33,6 +33,8 @@ const std::unordered_map<std::string, TokenType> Lexer::keywords_ = {
     {"profile",    TokenType::PROFILE},
     {"platform",   TokenType::PLATFORM},
     {"enum",       TokenType::ENUM},
+    // 交互锁
+    {"lock",       TokenType::LOCK},
     {"append",     TokenType::APPEND},
     {"alloc",      TokenType::ALLOC},
     {"free",       TokenType::FREE},
