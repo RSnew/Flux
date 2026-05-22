@@ -6,6 +6,7 @@
 #include <memory>
 #include <stdexcept>
 #include <sstream>
+#include <cstdio>
 
 // ═══════════════════════════════════════════════════════════
 // FluxType  —  Flux 类型系统的核心表示
@@ -168,12 +169,36 @@ struct TypeError {
 
     // 输出为 JSON 字符串（供 flux check --json 使用）
     std::string toJson() const {
+        auto escape = [](const std::string& s) {
+            std::string out;
+            out.reserve(s.size() + 8);
+            char buf[7];
+            for (unsigned char c : s) {
+                switch (c) {
+                case '"':  out += "\\\""; break;
+                case '\\': out += "\\\\"; break;
+                case '\b': out += "\\b";  break;
+                case '\f': out += "\\f";  break;
+                case '\n': out += "\\n";  break;
+                case '\r': out += "\\r";  break;
+                case '\t': out += "\\t";  break;
+                default:
+                    if (c < 0x20) {
+                        std::snprintf(buf, sizeof(buf), "\\u%04x", c);
+                        out += buf;
+                    } else {
+                        out += static_cast<char>(c);
+                    }
+                }
+            }
+            return out;
+        };
         std::string json = "{";
-        json += "\"code\":\"" + code + "\",";
-        json += "\"category\":\"" + category + "\",";
-        json += "\"message\":\"" + message + "\",";
+        json += "\"code\":\"" + escape(code) + "\",";
+        json += "\"category\":\"" + escape(category) + "\",";
+        json += "\"message\":\"" + escape(message) + "\",";
         json += "\"line\":" + std::to_string(line) + ",";
-        json += "\"suggestion\":\"" + suggestion + "\"";
+        json += "\"suggestion\":\"" + escape(suggestion) + "\"";
         json += "}";
         return json;
     }

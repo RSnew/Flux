@@ -111,12 +111,15 @@ void pkgNew(const std::string& name) {
     // tests/test.flux
     { std::ofstream f(name + "/tests/test.flux");
       f << "// " << name << " tests\n\n"
-        << "fn assert(cond, msg) {\n"
-        << "    if !cond { print(\"FAIL: \" + msg) }\n"
-        << "    else     { print(\"PASS: \" + msg) }\n"
-        << "}\n\n"
-        << "assert(1 + 1 == 2, \"basic arithmetic\")\n"
-        << "print(\"All tests passed\")\n"; }
+        << "if 1 + 1 == 2 {\n"
+        << "    print(\"PASS: basic arithmetic\")\n"
+        << "} else {\n"
+        << "    panic(\"basic arithmetic\")\n"
+        << "}\n"
+        << "print(\"All tests passed\")\n\n"
+        << "test func basic_arithmetic() {\n"
+        << "    Test.equal(1 + 1, 2, \"basic arithmetic\")\n"
+        << "}\n"; }
 
     // .gitignore
     { std::ofstream f(name + "/.gitignore");

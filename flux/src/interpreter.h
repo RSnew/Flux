@@ -374,6 +374,7 @@ public:
     Value callModuleFunction(const std::string& modName,
                              const std::string& fnName,
                              std::vector<Value> args);
+    Value evalExpression(ASTNode* node);
 
     // ── VM / Compiler 直接访问的公共成员 ─────────────────
     std::shared_ptr<Environment>               globalEnv_;

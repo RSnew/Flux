@@ -30,6 +30,7 @@
 #include <mutex>
 #include <chrono>
 #include <functional>
+#include <cstdio>
 
 // ── ANSI 颜色 ─────────────────────────────────────────────
 #define CLR_RESET  "\033[0m"
@@ -44,6 +45,71 @@ static std::string readFile(const std::string& path) {
     std::ifstream f(path);
     if (!f) throw std::runtime_error("cannot open file: " + path);
     return {std::istreambuf_iterator<char>(f), {}};
+}
+
+static std::string jsonEscapeCli(const std::string& s) {
+    std::string out;
+    out.reserve(s.size() + 8);
+    char buf[7];
+    for (unsigned char c : s) {
+        switch (c) {
+        case '"':  out += "\\\""; break;
+        case '\\': out += "\\\\"; break;
+        case '\b': out += "\\b";  break;
+        case '\f': out += "\\f";  break;
+        case '\n': out += "\\n";  break;
+        case '\r': out += "\\r";  break;
+        case '\t': out += "\\t";  break;
+        default:
+            if (c < 0x20) {
+                std::snprintf(buf, sizeof(buf), "\\u%04x", c);
+                out += buf;
+            } else {
+                out += static_cast<char>(c);
+            }
+        }
+    }
+    return out;
+}
+
+static std::string valueToJson(const Value& v) {
+    switch (v.type) {
+    case Value::Type::Nil:
+        return "null";
+    case Value::Type::Number:
+        if (v.number == (long long)v.number) return std::to_string((long long)v.number);
+        return std::to_string(v.number);
+    case Value::Type::String:
+        return "\"" + jsonEscapeCli(v.string) + "\"";
+    case Value::Type::Bool:
+        return v.boolean ? "true" : "false";
+    case Value::Type::Array: {
+        std::string out = "[";
+        if (v.array) {
+            for (size_t i = 0; i < v.array->size(); ++i) {
+                if (i > 0) out += ",";
+                out += valueToJson((*v.array)[i]);
+            }
+        }
+        out += "]";
+        return out;
+    }
+    case Value::Type::Map: {
+        std::string out = "{";
+        if (v.map) {
+            bool first = true;
+            for (auto& kv : *v.map) {
+                if (!first) out += ",";
+                out += "\"" + jsonEscapeCli(kv.first) + "\":" + valueToJson(kv.second);
+                first = false;
+            }
+        }
+        out += "}";
+        return out;
+    }
+    default:
+        return "\"" + jsonEscapeCli(v.toString()) + "\"";
+    }
 }
 
 static void printBanner(const std::string& file) {
@@ -63,7 +129,7 @@ static bool g_apcStrict = false;  // --apc 标志（strict mode: all modules mus
 static bool g_noApc     = false;  // --no-apc 标志（disable APC checking entirely）
 static bool g_stopped   = false;  // --stopped 标志（允许修改 lock 变量，停机模式）
 
-static void runSource(const std::string& source, Interpreter& interp, bool isReload) {
+static bool runSource(const std::string& source, Interpreter& interp, bool isReload) {
     interp.setNoTest(g_noTest);
     interp.setStoppedMode(g_stopped);
     try {
@@ -86,7 +152,7 @@ static void runSource(const std::string& source, Interpreter& interp, bool isRel
                 std::cerr << e.message << CLR_RESET << "\n";
             }
             std::cerr << "\n";
-            return;
+            return false;
         }
 
         // ── APC check (after type check, before execution) ──
@@ -102,7 +168,7 @@ static void runSource(const std::string& source, Interpreter& interp, bool isRel
                     std::cerr << CLR_RED << "   " << v.what() << CLR_RESET << "\n";
                 }
                 std::cerr << "\n";
-                return;
+                return false;
             }
         }
 
@@ -127,12 +193,15 @@ static void runSource(const std::string& source, Interpreter& interp, bool isRel
         if (isReload)
             std::cout << CLR_GREEN << "✅ Hot reload complete\n" << CLR_RESET;
 
+        return true;
+
     } catch (const ParseError& e) {
         std::cerr << CLR_RED << "\n❌ Parse error at line " << e.line
                   << ": " << e.what() << CLR_RESET << "\n";
     } catch (const std::exception& e) {
         std::cerr << CLR_RED << "\n❌ Runtime error: " << e.what() << CLR_RESET << "\n";
     }
+    return false;
 }
 
 // ── REPL 专用执行（保留跨调用状态）────────────────────────
@@ -177,8 +246,7 @@ static void runSourceRepl(const std::string& source,
 static int cmdRun(const std::string& filepath) {
     Interpreter interp;
     try {
-        runSource(readFile(filepath), interp, false);
-        return 0;
+        return runSource(readFile(filepath), interp, false) ? 0 : 1;
     } catch (const std::exception& e) {
         std::cerr << CLR_RED << "Error: " << e.what() << CLR_RESET << "\n";
         return 1;
@@ -298,7 +366,9 @@ static bool fileHasTestFunctions(const std::string& filepath) {
         auto   program = parser.parse();
         for (auto& stmt : program->statements) {
             if (auto* td = dynamic_cast<TestDecl*>(stmt.get())) {
-                if (dynamic_cast<FnDecl*>(td->inner.get())) return true;
+                if (auto* fn = dynamic_cast<FnDecl*>(td->inner.get())) {
+                    if (fn->params.empty()) return true;
+                }
             }
         }
     } catch (...) {}
@@ -318,6 +388,7 @@ static TestResult runTestFile(const std::string& filepath, const std::string& fi
         src = readFile(filepath);
     } catch (const std::exception& e) {
         std::cerr << CLR_RED << "  Error reading file: " << e.what() << CLR_RESET << "\n";
+        result.failed++;
         return result;
     }
 
@@ -331,9 +402,11 @@ static TestResult runTestFile(const std::string& filepath, const std::string& fi
     } catch (const ParseError& e) {
         std::cerr << CLR_RED << "  Parse error at line " << e.line
                   << ": " << e.what() << CLR_RESET << "\n";
+        result.failed++;
         return result;
     } catch (const std::exception& e) {
         std::cerr << CLR_RED << "  Error: " << e.what() << CLR_RESET << "\n";
+        result.failed++;
         return result;
     }
 
@@ -347,13 +420,30 @@ static TestResult runTestFile(const std::string& filepath, const std::string& fi
     for (auto& stmt : program->statements) {
         if (auto* td = dynamic_cast<TestDecl*>(stmt.get())) {
             if (auto* fn = dynamic_cast<FnDecl*>(td->inner.get())) {
-                tests.push_back({fn->name, fn});
+                if (fn->params.empty()) tests.push_back({fn->name, fn});
             }
         }
     }
 
     if (tests.empty()) {
-        std::cout << CLR_GRAY << "  (no test functions found)" << CLR_RESET << "\n";
+        try {
+            Interpreter interp;
+            interp.setNoTest(false);
+            interp.execute(program.get());
+            result.passed++;
+            std::cout << CLR_GREEN << "  PASS  " << CLR_RESET
+                      << "(top-level assertions)" << "\n";
+        } catch (const PanicSignal& ps) {
+            result.failed++;
+            std::cout << CLR_RED << "  FAIL  " << CLR_RESET
+                      << "(top-level assertions)\n"
+                      << CLR_RED << "        " << ps.message << CLR_RESET << "\n";
+        } catch (const std::exception& e) {
+            result.failed++;
+            std::cout << CLR_RED << "  FAIL  " << CLR_RESET
+                      << "(top-level assertions)\n"
+                      << CLR_RED << "        " << e.what() << CLR_RESET << "\n";
+        }
         return result;
     }
 
@@ -439,7 +529,8 @@ static int cmdTest(int argc, char* argv[]) {
         for (auto& entry : fs_test::recursive_directory_iterator(target)) {
             if (entry.is_regular_file() && entry.path().extension() == ".flux") {
                 std::string path = entry.path().string();
-                if (fileHasTestFunctions(path)) {
+                std::string name = entry.path().filename().string();
+                if (fileHasTestFunctions(path) || name.find("test") != std::string::npos) {
                     files.push_back(path);
                 }
             }
@@ -1329,16 +1420,6 @@ int main(int argc, char* argv[]) {
         return 0;
     }
 
-    // ── flux dev <file> — 开发模式（热更新 + 文件监听）──
-    if (sub == "dev") {
-        if (argc < 3) {
-            std::cerr << "Usage: flux dev <file.flux>\n";
-            return 1;
-        }
-        runFile(argv[2]);
-        return 0;
-    }
-
     // ── flux run <file> ──────────────────────────────────
     if (sub == "run") {
         if (argc < 3) {
@@ -1482,8 +1563,7 @@ int main(int argc, char* argv[]) {
                 return 1;
             }
             Interpreter interp;
-            runSource(r.source, interp, false);
-            return 0;
+            return runSource(r.source, interp, false) ? 0 : 1;
         } catch (const std::exception& e) {
             std::cerr << CLR_RED << "Error: " << e.what() << CLR_RESET << "\n";
             return 1;
@@ -1688,12 +1768,11 @@ int main(int argc, char* argv[]) {
             Interpreter interp;
             interp.setNoTest(g_noTest);
             std::string source = readFile(argv[2]);
-            runSource(source, interp, false);
+            return runSource(source, interp, false) ? 0 : 1;
         } catch (const std::exception& e) {
             std::cerr << "Error: " << e.what() << "\n";
             return 1;
         }
-        return 0;
     }
 
     // ── flux live <file.flux> [-v] — AOT 编译 + 热替换运行 ──
@@ -1908,8 +1987,7 @@ int main(int argc, char* argv[]) {
 
             // Fall back to interpreter for execution
             Interpreter interp;
-            runSource(src, interp, false);
-            return 0;
+            return runSource(src, interp, false) ? 0 : 1;
 
         } catch (const std::exception& e) {
             std::cerr << CLR_RED << "Error: " << e.what() << CLR_RESET << "\n";
@@ -2236,12 +2314,12 @@ int main(int argc, char* argv[]) {
 
             if (jsonMode) {
                 // JSON 输出
-                std::cout << "{\"file\":\"" << filepath << "\",\"symbols\":[\n";
+                std::cout << "{\"file\":\"" << jsonEscapeCli(filepath) << "\",\"symbols\":[\n";
                 for (size_t i = 0; i < symbols.size(); i++) {
                     auto& s = symbols[i];
-                    std::cout << "  {\"kind\":\"" << s.kind
-                              << "\",\"name\":\"" << s.name
-                              << "\",\"detail\":\"" << s.detail << "\"}";
+                    std::cout << "  {\"kind\":\"" << jsonEscapeCli(s.kind)
+                              << "\",\"name\":\"" << jsonEscapeCli(s.name)
+                              << "\",\"detail\":\"" << jsonEscapeCli(s.detail) << "\"}";
                     if (i + 1 < symbols.size()) std::cout << ",";
                     std::cout << "\n";
                 }
@@ -2331,10 +2409,6 @@ int main(int argc, char* argv[]) {
             Interpreter interp;
             interp.setNoTest(g_noTest);
 
-            // 捕获 stdout
-            std::stringstream capturedOut;
-            auto* oldBuf = std::cout.rdbuf(capturedOut.rdbuf());
-
             Lexer  lexer(code);
             auto   tokens = lexer.tokenize();
             Parser parser(std::move(tokens));
@@ -2349,37 +2423,37 @@ int main(int argc, char* argv[]) {
                     errorStr += e.message + "\n";
             }
 
-            std::string resultStr;
+            Value resultValue = Value::Nil();
+            bool hasResult = false;
+            std::stringstream capturedOut;
             if (errorStr.empty()) {
-                interp.execute(program.get());
-                resultStr = "ok";
+                auto* oldBuf = std::cout.rdbuf(capturedOut.rdbuf());
+                try {
+                    if (program->statements.size() == 1) {
+                        if (auto* expr = dynamic_cast<ExprStmt*>(program->statements[0].get())) {
+                            resultValue = interp.evalExpression(expr->expr.get());
+                            hasResult = true;
+                        } else {
+                            interp.execute(program.get());
+                        }
+                    } else {
+                        interp.execute(program.get());
+                    }
+                    std::cout.rdbuf(oldBuf);
+                } catch (...) {
+                    std::cout.rdbuf(oldBuf);
+                    throw;
+                }
             }
 
-            std::cout.rdbuf(oldBuf);
-
             if (jsonOutput) {
-                std::string stdout_content = capturedOut.str();
-                // 转义 JSON 字符串
-                std::string escaped;
-                for (char c : stdout_content) {
-                    if (c == '"') escaped += "\\\"";
-                    else if (c == '\\') escaped += "\\\\";
-                    else if (c == '\n') escaped += "\\n";
-                    else if (c == '\t') escaped += "\\t";
-                    else escaped += c;
-                }
-                std::string errEscaped;
-                for (char c : errorStr) {
-                    if (c == '"') errEscaped += "\\\"";
-                    else if (c == '\\') errEscaped += "\\\\";
-                    else if (c == '\n') errEscaped += "\\n";
-                    else errEscaped += c;
-                }
                 std::cout << "{\"status\":\"" << (errorStr.empty() ? "ok" : "error")
-                          << "\",\"stdout\":\"" << escaped
-                          << "\",\"errors\":\"" << errEscaped << "\"}\n";
+                          << "\",\"result\":" << (hasResult ? valueToJson(resultValue) : "null")
+                          << ",\"stdout\":\"" << jsonEscapeCli(capturedOut.str())
+                          << "\",\"errors\":\"" << jsonEscapeCli(errorStr) << "\"}\n";
             } else {
                 std::cout << capturedOut.str();
+                if (hasResult) std::cout << resultValue.toString() << "\n";
                 if (!errorStr.empty())
                     std::cerr << CLR_RED << errorStr << CLR_RESET;
             }

@@ -83,6 +83,10 @@ Interpreter::~Interpreter() {
     }
 }
 
+Value Interpreter::evalExpression(ASTNode* node) {
+    return evalNode(node, globalEnv_);
+}
+
 // 获取模块绑定的线程池（nullptr = 无绑定或 pool 未声明）
 ThreadPool* Interpreter::getModulePool(const std::string& moduleName) {
     auto it = modulePools_.find(moduleName);
