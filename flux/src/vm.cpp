@@ -1792,12 +1792,26 @@ Value VM::runTurbo(Chunk& topChunk, FnDecl* topFn,
         if (__builtin_expect(!v.isUnset(), 1)) {
             NPUSH(v);
         } else {
-            // 回退到全局环境（访问全局变量）
             const std::string& name = frame->chunk->names[inst->a];
-            try {
-                NPUSH(fromValue(interp_.globalEnv_->get(name)));
-            } catch (...) {
-                NPUSH(NanVal::nil());
+            bool found = false;
+            // 回退到主帧（frame 0）的局部变量（全局变量存在那里）
+            if (frameCount > 1) {
+                auto& mainChunk = *frames[0].chunk;
+                auto git = mainChunk.nameIdx_.find(name);
+                if (git != mainChunk.nameIdx_.end()) {
+                    NanVal gv = locals[frames[0].localsBase + git->second];
+                    if (!gv.isUnset()) {
+                        NPUSH(gv);
+                        found = true;
+                    }
+                }
+            }
+            if (!found) {
+                try {
+                    NPUSH(fromValue(interp_.globalEnv_->get(name)));
+                } catch (...) {
+                    NPUSH(NanVal::nil());
+                }
             }
         }
         DISPATCH();
@@ -2050,8 +2064,55 @@ Value VM::runTurbo(Chunk& topChunk, FnDecl* topFn,
             std::vector<Value> args(argc);
             for (int i = argc - 1; i >= 0; --i)
                 args[i] = toValue(NPOP());
-            Value result = interp_.callFunction(name, std::move(args), mod);
-            NPUSH(fromValue(result));
+            try {
+                Value result = interp_.callFunction(name, std::move(args), mod);
+                NPUSH(fromValue(result));
+            } catch (PanicSignal&) {
+                // 检查当前执行的函数是否有全局 default 恢复
+                std::string callerName;
+                if (frameCount >= 1) {
+                    for (auto& [fn, chunk] : compiledFns_)
+                        if (&chunk == frame->chunk) { callerName = fn; break; }
+                }
+                if (!callerName.empty()) {
+                    auto dfit = interp_.defaultBodies_.find(callerName);
+                    if (dfit != interp_.defaultBodies_.end()) {
+                        auto env = std::make_shared<Environment>(interp_.globalEnv_);
+                        Value result = Value::Nil();
+                        for (auto* stmt : dfit->second)
+                            result = interp_.evalNode(stmt, env, mod);
+                        frameCount--;
+                        if (frameCount <= 0) return result;
+                        frame = &frames[frameCount - 1];
+                        nsp = (int)frame->stackBase;
+                        NPUSH(fromValue(result));
+                        DISPATCH();
+                    }
+                }
+                throw;
+            } catch (std::runtime_error&) {
+                std::string callerName;
+                if (frameCount >= 1) {
+                    for (auto& [fn, chunk] : compiledFns_)
+                        if (&chunk == frame->chunk) { callerName = fn; break; }
+                }
+                if (!callerName.empty()) {
+                    auto dfit = interp_.defaultBodies_.find(callerName);
+                    if (dfit != interp_.defaultBodies_.end()) {
+                        auto env = std::make_shared<Environment>(interp_.globalEnv_);
+                        Value result = Value::Nil();
+                        for (auto* stmt : dfit->second)
+                            result = interp_.evalNode(stmt, env, mod);
+                        frameCount--;
+                        if (frameCount <= 0) return result;
+                        frame = &frames[frameCount - 1];
+                        nsp = (int)frame->stackBase;
+                        NPUSH(fromValue(result));
+                        DISPATCH();
+                    }
+                }
+                throw;
+            }
         }
         DISPATCH();
     }
@@ -2097,10 +2158,14 @@ Value VM::runTurbo(Chunk& topChunk, FnDecl* topFn,
     op_SPAWN_TASK:
     {
         // 回退到标准 VM：将 NaN 栈转为 Value 栈，执行单条指令
-        // 先把 NaN 栈内容转换到 Value 栈
+        // 保存 run() 可能正在使用的 Value 栈
+        auto savedStack = std::move(stack_);
         stack_.clear();
         for (int i = 0; i < nsp; ++i)
             stack_.push_back(toValue(ns[i]));
+
+        bool gotReturn = false;
+        Value returnVal;
 
         {
             // 用旧的 Environment 路径执行这条指令
@@ -2170,16 +2235,32 @@ Value VM::runTurbo(Chunk& topChunk, FnDecl* topFn,
             }
             default:
                 // 其他复杂操作直接委托给解释器
-                push(interp_.evalNode(frame->chunk->ast_nodes[inst->a], curEnv, mod));
+                try {
+                    push(interp_.evalNode(frame->chunk->ast_nodes[inst->a], curEnv, mod));
+                } catch (ReturnSignal& r) {
+                    gotReturn = true;
+                    returnVal = std::move(r.value);
+                }
                 break;
             }
+        } // curEnv 在此正常析构
+
+        if (gotReturn) {
+            stack_ = std::move(savedStack);
+            frameCount--;
+            if (frameCount <= 0)
+                return returnVal;
+            frame = &frames[frameCount - 1];
+            nsp = (int)frame->stackBase;
+            NPUSH(fromValue(returnVal));
+            DISPATCH();
         }
 
         // 转换回 NaN 栈
         nsp = 0;
         for (auto& v : stack_)
             ns[nsp++] = fromValue(v);
-        stack_.clear();
+        stack_ = std::move(savedStack);
         DISPATCH();
     }
 

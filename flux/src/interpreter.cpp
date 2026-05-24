@@ -512,8 +512,12 @@ Value Interpreter::callModuleFunction(const std::string& modName,
     }
 
     auto fit = mod.functions.find(fnName);
-    if (fit == mod.functions.end())
+    if (fit == mod.functions.end()) {
+        auto pit = mod.persistentStore.find(fnName);
+        if (pit != mod.persistentStore.end())
+            return pit->second;
         throw std::runtime_error("undefined function: " + modName + "." + fnName);
+    }
 
     FnDecl* fn = fit->second;
     auto fnEnv = std::make_shared<Environment>(globalEnv_);

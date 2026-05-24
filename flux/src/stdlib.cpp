@@ -1468,15 +1468,6 @@ struct ServerState {
     Interpreter* interp = nullptr;  // 用于回调 Flux 函数
 };
 
-// 解析路径模式，提取参数名和生成匹配模式
-static void parseRoutePattern(ServerRoute& route) {
-    std::string pat = route.pattern;
-    route.paramNames.clear();
-    // 将 /users/:id/posts/:postId 拆分为段，记录参数段
-    // 匹配时按段比较
-    // 我们不用正则，直接按 '/' 分割对比
-}
-
 // 按 '/' 分割路径为段列表
 static std::vector<std::string> splitPath(const std::string& path) {
     std::vector<std::string> segments;

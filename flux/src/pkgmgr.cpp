@@ -141,7 +141,7 @@ BuildResult pkgBuild(const std::string& dir, const std::string& script) {
     Manifest m;
     try { m = loadManifest(dir); }
     catch (std::exception& e) {
-        return { false, e.what() };
+        return { false, e.what(), "", "" };
     }
 
     // 确定入口文件
@@ -158,7 +158,7 @@ BuildResult pkgBuild(const std::string& dir, const std::string& script) {
     }
 
     if (!fs::exists(entryFile))
-        return { false, "Entry point not found: " + entryFile };
+        return { false, "Entry point not found: " + entryFile, "", "" };
 
     // 收集 flux_packages/ 下所有 .flux 文件（作为前导代码）
     std::string preamble;
@@ -209,7 +209,7 @@ BuildResult pkgBuild(const std::string& dir, const std::string& script) {
     // 读入口文件
     std::ifstream mainSrc(entryFile);
     if (!mainSrc)
-        return { false, "Cannot read: " + entryFile };
+        return { false, "Cannot read: " + entryFile, "", "" };
     std::string mainContent(std::istreambuf_iterator<char>(mainSrc), {});
 
     return { true, "", preamble + mainContent, entryFile };
