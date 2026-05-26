@@ -6,7 +6,7 @@ enum class TokenType {
     NUMBER, STRING, IDENTIFIER,
     // 关键字
     VAR, CONF, FUNC, RETURN, IF, ELSE, WHILE, TRUE, FALSE, NULL_TOKEN,
-    FOR, IN,
+    FOR, IN, BREAK, CONTINUE,
     PERSISTENT, STATE, MODULE, MIGRATE,
     SUPERVISED, AT,
     DOT_ALWAYS, DOT_NEVER,
@@ -41,7 +41,7 @@ enum class TokenType {
     PLUS, MINUS, STAR, SLASH, PERCENT,
     EQ, NEQ, LT, GT, LEQ, GEQ,
     AND, OR, NOT,
-    // QUESTION_QUESTION removed — ?? syntax removed from Flux v1.0
+    QUESTION,           // ? (ternary operator)
     // 赋值
     ASSIGN, PLUS_ASSIGN, MINUS_ASSIGN,
     // 分隔符

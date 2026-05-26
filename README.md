@@ -146,8 +146,28 @@ module Counter {
 var x = 42                    // inferred
 var name: String = "Flux"     // annotated
 conf MAX = 100                // constant (read-only)
+lock RATE = 0.05              // AI-protected (immutable at runtime)
 var nums = [1, 2, 3, 4, 5]   // arrays
 var m = Map()                 // hash map
+```
+
+**Control Flow**
+```flux
+if x > 0 { print("positive") } else { print("non-positive") }
+
+while i < 10 { i = i + 1 }
+
+for n in range(5, 10) { print(n) }     // 5, 6, 7, 8, 9
+for c in "hello" { print(c) }          // h, e, l, l, o
+
+// break & continue
+while true {
+    if done { break }
+    if skip { continue }
+}
+
+// ternary
+var label = x > 100 ? "big" : "small"
 ```
 
 **Enums**
@@ -228,7 +248,7 @@ flux publish        # publish to local registry
 
 | Feature | Status |
 |---------|--------|
-| Language Core (arrays, interpolation, for-in, modules) | ✅ Done |
+| Language Core (arrays, interpolation, for-in, break/continue, ternary, modules) | ✅ Done |
 | Standard Library (File, JSON, HTTP, Time, Map) | ✅ Done |
 | Bytecode VM (28-opcode stack VM) | ✅ Done |
 | Toolchain (check / fmt / run / REPL / VSCode extension) | ✅ Done |
@@ -265,7 +285,7 @@ Flux/
 ├── flux/                       # Language implementation (C++17)
 │   ├── src/                    # Lexer, parser, type checker, interpreter,
 │   │                           # compiler, VM, stdlib, JIT, LSP, debugger...
-│   └── examples/               # 28 demo scripts (incl. self-hosting compiler)
+│   └── examples/               # 22 demo scripts (incl. self-hosting compiler)
 ├── vscode-flux/                # VSCode extension (syntax, snippets, folding)
 ├── learner/                    # Self-training AI learner for Flux basics
 ├── Flux Language Spec.docx     # Language specification

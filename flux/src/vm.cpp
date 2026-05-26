@@ -712,6 +712,9 @@ std::shared_ptr<NativeFunc> BytecodeJIT::compile(
 // 签名: void hotLoop(JitFn* jitCache, int cacheSize, NanVal* locals)
 // locals 是 turbo VM 的 NanVal 局部变量数组
 bool BytecodeJIT::compileHotLoop(Chunk& chunk, HotLoop& loop) {
+#if !defined(__x86_64__) && !defined(_M_X64)
+    return false;  // Hot loop JIT 仅支持 x86_64
+#endif
     auto& code = chunk.code;
     int n = (int)code.size();
 
@@ -1643,8 +1646,12 @@ Value VM::run(Chunk& chunk,
         // ── AST 委托（结构体定义/接口/exception 等声明性节点）──
         case OpCode::EVAL_AST: {
             ASTNode* node = chunk.ast_nodes[inst.a];
-            Value result = interp_.evalNode(node, curEnv, mod);
-            push(result);
+            try {
+                Value result = interp_.evalNode(node, curEnv, mod);
+                push(result);
+            } catch (ReturnSignal& ret) {
+                return ret.value;
+            }
             break;
         }
 
@@ -1805,12 +1812,15 @@ Value VM::runTurbo(Chunk& topChunk, FnDecl* topFn,
     op_STORE: {
         NanVal v = NPEEK(0);  // peek, don't pop (STORE returns value)
         locals[frame->localsBase + inst->a] = v;
+        if (frameCount == 1) {
+            const std::string& name = frame->chunk->names[inst->a];
+            interp_.globalEnv_->set(name, toValue(v));
+        }
         DISPATCH();
     }
     op_DEFINE: {
         NanVal v = NPOP();
         int slot = frame->localsBase + inst->a;
-        // __iter_ 转换（字符串/Map → 数组）需要走慢路径
         const std::string& name = frame->chunk->names[inst->a];
         if (name.rfind("__iter_", 0) == 0 && v.isObj()) {
             Value val = toValue(v);
@@ -1827,6 +1837,9 @@ Value VM::runTurbo(Chunk& topChunk, FnDecl* topFn,
             }
         }
         locals[slot] = v;
+        // 顶层 DEFINE 同步到 globalEnv_，供函数帧回退查找
+        if (frameCount == 1)
+            interp_.globalEnv_->set(name, toValue(v));
         DISPATCH();
     }
 
@@ -2057,7 +2070,8 @@ Value VM::runTurbo(Chunk& topChunk, FnDecl* topFn,
     }
 
     // ── 返回 ─────────────────────────────────────────
-    op_RETURN: {
+    op_RETURN:
+    turbo_return: {
         NanVal result = NPOP();
         frameCount--;
         if (frameCount <= 0) {
@@ -2169,8 +2183,17 @@ Value VM::runTurbo(Chunk& topChunk, FnDecl* topFn,
                 break;
             }
             default:
-                // 其他复杂操作直接委托给解释器
-                push(interp_.evalNode(frame->chunk->ast_nodes[inst->a], curEnv, mod));
+                try {
+                    push(interp_.evalNode(frame->chunk->ast_nodes[inst->a], curEnv, mod));
+                } catch (ReturnSignal& ret) {
+                    push(ret.value);
+                    // 模拟 RETURN：将 Value 栈恢复到 NaN 栈并弹出帧
+                    nsp = 0;
+                    for (auto& v : stack_)
+                        ns[nsp++] = fromValue(v);
+                    stack_.clear();
+                    goto turbo_return;
+                }
                 break;
             }
         }

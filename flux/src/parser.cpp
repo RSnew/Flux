@@ -335,9 +335,17 @@ std::unique_ptr<FnDecl> Parser::parseFnDecl() {
     std::vector<Param> params;
     while (!check(TokenType::RPAREN) && !check(TokenType::EOF_TOKEN)) {
         Param p;
-        p.name = expect(TokenType::IDENTIFIER, "expected parameter name").value;
-        if (match(TokenType::COLON))
-            p.type = expect(TokenType::IDENTIFIER, "expected type").value;
+        if (check(TokenType::DOT)) {
+            // .paramName: defaultExpr — 带默认值的具名参数
+            consume(); // .
+            p.name = expect(TokenType::IDENTIFIER, "expected parameter name after '.'").value;
+            expect(TokenType::COLON, "expected ':' after named parameter");
+            p.defaultValue = parseExpr();
+        } else {
+            p.name = expect(TokenType::IDENTIFIER, "expected parameter name").value;
+            if (match(TokenType::COLON))
+                p.type = expect(TokenType::IDENTIFIER, "expected type").value;
+        }
         params.push_back(std::move(p));
         if (!match(TokenType::COMMA)) break;
     }
@@ -390,6 +398,8 @@ NodePtr Parser::parseStatement() {
     if (check(TokenType::WHILE))  return parseWhile();
     if (check(TokenType::FOR))    return parseForIn();
     if (check(TokenType::RETURN)) return parseReturn();
+    if (check(TokenType::BREAK))    { consume(); return std::make_unique<BreakStmt>(); }
+    if (check(TokenType::CONTINUE)) { consume(); return std::make_unique<ContinueStmt>(); }
     if (check(TokenType::SPAWN))  return parseSpawn();
     // inline exception { "..." }
     if (check(TokenType::EXCEPTION)) return parseExceptionDecl();
@@ -639,9 +649,17 @@ NodePtr Parser::parseSpawn() {
 }
 
 // ── 表达式（递归下降）─────────────────────────────────────
-// parseExpr → parseOr → ... → parsePrimary
+// parseExpr → parseTernary → parseOr → ... → parsePrimary
 NodePtr Parser::parseExpr() {
-    return parseOr();
+    auto expr = parseOr();
+    if (check(TokenType::QUESTION)) {
+        consume();
+        auto trueExpr = parseExpr();
+        expect(TokenType::COLON, "expected ':' in ternary expression");
+        auto falseExpr = parseExpr();
+        return std::make_unique<TernaryExpr>(std::move(expr), std::move(trueExpr), std::move(falseExpr));
+    }
+    return expr;
 }
 
 NodePtr Parser::parseOr() {
@@ -870,6 +888,8 @@ NodePtr Parser::parsePrimary() {
                         }
                         expect(TokenType::RPAREN, "expected ')'");
                         node = std::make_unique<MethodCall>(std::move(node), member, std::move(args));
+                    } else {
+                        node = std::make_unique<MethodCall>(std::move(node), member, std::vector<NodePtr>{});
                     }
                 } else {
                     break;
@@ -900,12 +920,27 @@ NodePtr Parser::parsePrimary() {
                 return sc;
             }
             std::vector<NodePtr> args;
+            std::vector<std::pair<std::string, NodePtr>> namedArgs;
+            skipNewlines(); // 允许跨行调用
             while (!check(TokenType::RPAREN) && !check(TokenType::EOF_TOKEN)) {
-                args.push_back(parseExpr());
+                if (check(TokenType::DOT) && peek(1).type == TokenType::IDENTIFIER
+                    && peek(2).type == TokenType::COLON) {
+                    // .paramName: value — 具名参数
+                    consume(); // .
+                    std::string pname = consume().value; // paramName
+                    consume(); // :
+                    namedArgs.push_back({pname, parseExpr()});
+                } else {
+                    args.push_back(parseExpr());
+                }
                 if (!match(TokenType::COMMA)) break;
+                skipNewlines(); // 允许参数之间换行
             }
+            skipNewlines();
             expect(TokenType::RPAREN, "expected ')'");
-            node = std::make_unique<CallExpr>(name, std::move(args));
+            auto callNode = std::make_unique<CallExpr>(name, std::move(args));
+            callNode->namedArgs = std::move(namedArgs);
+            node = std::move(callNode);
         } else {
             node = std::make_unique<Identifier>(name);
         }
@@ -943,18 +978,32 @@ NodePtr Parser::parsePrimary() {
                 }
 
                 if (check(TokenType::LPAREN)) {
-                    // .method(...) 调用（支持具名参数 name: value，值按位置使用）
+                    // .method(...) 调用
+                    // 支持：具名参数 name: value、.paramName: value（默认参数）
                     consume();
                     std::vector<NodePtr> args;
+                    std::vector<std::pair<std::string, NodePtr>> namedArgs;
+                    skipNewlines(); // 允许跨行调用
                     while (!check(TokenType::RPAREN) && !check(TokenType::EOF_TOKEN)) {
-                        // 具名参数：跳过 "name:" 前缀，仅取值
-                        if (check(TokenType::IDENTIFIER) && peek().type == TokenType::COLON) {
+                        if (check(TokenType::DOT) && peek(1).type == TokenType::IDENTIFIER
+                            && peek(2).type == TokenType::COLON) {
+                            // .paramName: value — 具名默认参数
+                            consume(); // .
+                            std::string pname = consume().value;
+                            consume(); // :
+                            namedArgs.push_back({pname, parseExpr()});
+                        } else if (check(TokenType::IDENTIFIER) && peek().type == TokenType::COLON) {
+                            // name: value — 旧式具名参数，跳过名字仅取值（位置参数）
                             consume(); // name
                             consume(); // :
+                            args.push_back(parseExpr());
+                        } else {
+                            args.push_back(parseExpr());
                         }
-                        args.push_back(parseExpr());
                         if (!match(TokenType::COMMA)) break;
+                        skipNewlines(); // 允许参数之间换行
                     }
+                    skipNewlines();
                     expect(TokenType::RPAREN, "expected ')'");
 
                     if (member == "async") {
@@ -967,15 +1016,18 @@ NodePtr Parser::parsePrimary() {
                         }
                     } else if (auto* id = dynamic_cast<Identifier*>(node.get())) {
                         // 判断是否是 Module.fn（对象是纯标识符）
-                        node = std::make_unique<ModuleCall>(id->name, member, std::move(args));
+                        auto mc = std::make_unique<ModuleCall>(id->name, member, std::move(args));
+                        mc->namedArgs = std::move(namedArgs);
+                        node = std::move(mc);
                     } else {
                         node = std::make_unique<MethodCall>(std::move(node), member, std::move(args));
                     }
                 } else {
                     // 无括号：字段访问 / Module.fn 函数引用（为后续 .async() 做准备）
                     if (auto* id = dynamic_cast<Identifier*>(node.get())) {
-                        // Module.fn → 暂存为零参 ModuleCall，后续 .async() 会改写
                         node = std::make_unique<ModuleCall>(id->name, member, std::vector<NodePtr>{});
+                    } else {
+                        node = std::make_unique<MethodCall>(std::move(node), member, std::vector<NodePtr>{});
                     }
                 }
             } else {
@@ -1192,7 +1244,8 @@ NodePtr Parser::parseAppendDecl() {
                 std::string pType;
                 if (match(TokenType::COLON))
                     pType = expect(TokenType::IDENTIFIER, "expected type name").value;
-                params.push_back({pName, pType});
+                Param pp; pp.name = pName; pp.type = pType;
+                params.push_back(std::move(pp));
                 if (!match(TokenType::COMMA)) break;
             }
             expect(TokenType::RPAREN, "expected ')'");

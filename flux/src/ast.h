@@ -44,9 +44,17 @@ struct UnaryExpr : ASTNode {
         : op(std::move(op)), operand(std::move(o)) {}
 };
 
+struct TernaryExpr : ASTNode {
+    NodePtr condition, trueExpr, falseExpr;
+    TernaryExpr(NodePtr c, NodePtr t, NodePtr f)
+        : condition(std::move(c)), trueExpr(std::move(t)), falseExpr(std::move(f)) {}
+};
+
 struct CallExpr : ASTNode {
     std::string          name;
     std::vector<NodePtr> args;
+    // 具名参数：.paramName: value（用于带默认值的命名参数调用）
+    std::vector<std::pair<std::string, NodePtr>> namedArgs;
     CallExpr(std::string n, std::vector<NodePtr> a)
         : name(std::move(n)), args(std::move(a)) {}
 };
@@ -111,6 +119,9 @@ struct WhileStmt : ASTNode {
         : condition(std::move(cond)), body(std::move(b)) {}
 };
 
+struct BreakStmt : ASTNode {};
+struct ContinueStmt : ASTNode {};
+
 struct ExprStmt : ASTNode {
     NodePtr expr;
     explicit ExprStmt(NodePtr e) : expr(std::move(e)) {}
@@ -120,6 +131,17 @@ struct ExprStmt : ASTNode {
 struct Param {
     std::string name;
     std::string type; // 暂时存为字符串，类型系统后续扩展
+    NodePtr defaultValue; // .name: default 语法的默认值（仅在原 FnDecl 中有效，可为 null）
+
+    Param() = default;
+    Param(Param&&) = default;
+    Param& operator=(Param&&) = default;
+    // 复制时只拷贝 name/type，不转移 defaultValue（unique_ptr 不可复制）
+    // 调用方通过原始 FnDecl* 访问默认值即可
+    Param(const Param& o) : name(o.name), type(o.type) {}
+    Param& operator=(const Param& o) {
+        name = o.name; type = o.type; defaultValue = nullptr; return *this;
+    }
 };
 
 struct FnDecl : ASTNode {
@@ -214,6 +236,8 @@ struct ModuleCall : ASTNode {
     std::string          module;
     std::string          fn;
     std::vector<NodePtr> args;
+    // 具名参数：.paramName: value
+    std::vector<std::pair<std::string, NodePtr>> namedArgs;
     ModuleCall(std::string m, std::string f, std::vector<NodePtr> a)
         : module(std::move(m)), fn(std::move(f)), args(std::move(a)) {}
 };

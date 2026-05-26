@@ -313,6 +313,7 @@ private:
             {"type",    "type(x) → String — Type name"},
             {"Map",     "Map() → Map — Create empty map"},
             {"struct",  "struct(instance) → Array — List field names"},
+            {"fmt",     "fmt(n, digits?) → String — Format number to fixed decimal places (default 2)"},
         };
     }
 

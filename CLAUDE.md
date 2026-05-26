@@ -42,7 +42,7 @@ Flux/
 │   ├── jit.h              # JIT compiler
 │   ├── codegen.h          # Native code generation
 │   └── fluz.h             # Binary format protection (.fluz)
-├── flux/examples/         # 13 demo .flux scripts
+├── flux/examples/         # 22 demo .flux scripts
 ├── vscode-flux/           # VSCode extension (syntax highlighting, snippets)
 └── README.md / README.zh-CN.md
 ```
@@ -64,16 +64,27 @@ Source (.flux) → Lexer → Tokens → Parser → AST → TypeChecker → Inter
 - Hot reload re-runs the full file while preserving persistent state
 - `func` is the function keyword (`fn` was removed)
 - String interpolation uses `\(expr)` syntax (Swift-style)
+- `break` / `continue` work in `while` and `for-in` loops
+- Ternary operator: `condition ? trueVal : falseVal`
+- `range(n)` returns `[0..n-1]`, `range(start, end)` returns `[start..end-1]`
+- `str(structInstance)` displays fields: `{x: 3, y: 4}`
+- Nested struct field access via chained dots: `outer.inner.field`
+- Recursion depth limit: 256 (throws readable error, no segfault)
+- `@supervised` modules automatically retry the failed call after restart
 
 ## Flux Language Quick Reference
 
 - Variables: `var x = 42`, `var name: String = "Flux"`
+- Constants: `conf MAX = 100` (read-only), `lock RATE = 0.05` (AI-protected)
 - Functions: `func foo(a, b) { ... }`
+- Control flow: `if/else`, `while`, `for x in arr`, `break`, `continue`
+- Ternary: `var r = x > 0 ? "positive" : "non-positive"`
 - Modules: `module Name { persistent { key: val } func method() { ... } }`
 - Interfaces: `var Shape: interface = { func area() }`
 - Structs: `var Circle = Shape { radius: 1, func area() { ... } }`
+- Enums: `enum Dir { North, South, East, West }`
 - Concurrency: `@threadpool(name: "pool", size: 4)` + `@concurrent(pool: "pool")`
 - Async: `var f = obj.method.async(args)`, `f.await()`
 - Supervision: `@supervised(restart: .always, maxRetries: 3)`
-- Exception: `exception "message"`
+- Exception: `exception name { "description" }`, `default { fallback_value }`
 - Test override: `test func name() { ... }`, `test var x = 99` (use `--no-test` to strip)

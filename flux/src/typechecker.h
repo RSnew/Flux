@@ -210,7 +210,8 @@ struct TypeError {
 struct FnSignature {
     std::vector<FluxType> paramTypes;
     FluxType              returnType;
-    bool                  isVariadic = false; // 内置函数可以是可变参数
+    bool                  isVariadic  = false; // 内置函数可以是可变参数
+    size_t                minRequired = 0;     // 无默认值的必填参数数（<= paramTypes.size()）
 };
 
 // ═══════════════════════════════════════════════════════════

@@ -2688,10 +2688,16 @@ void Interpreter::registerStdlib() {
                         Value result = self->callFuncVal(route.handler, {reqVal});
                         responseBody = result.toString();
                         status = 200;
-                        // Auto-detect JSON content type
-                        if (!responseBody.empty() &&
-                            (responseBody[0] == '{' || responseBody[0] == '['))
-                            contentType = "application/json";
+                        // Auto-detect content type
+                        if (!responseBody.empty()) {
+                            if (responseBody[0] == '{' || responseBody[0] == '[')
+                                contentType = "application/json";
+                            else if (responseBody[0] == '<' && responseBody.size() > 5 &&
+                                     (responseBody.substr(0, 9) == "<!DOCTYPE" ||
+                                      responseBody.substr(0, 5) == "<html" ||
+                                      responseBody.substr(0, 5) == "<HTML"))
+                                contentType = "text/html; charset=utf-8";
+                        }
                     } catch (const std::exception& e) {
                         responseBody = std::string("{\"error\":\"") + e.what() + "\"}";
                         status = 500;

@@ -57,10 +57,18 @@ print("Hello, \(name)!  x = \(x * 2)")
 // ── Arrays & for-in ───────────────────────────────────────
 var nums = [1, 2, 3, 4, 5]
 for n in nums { print(n * n) }
+for i in range(5, 10) { print(i) }   // 5, 6, 7, 8, 9
+
+// ── Control flow ──────────────────────────────────────────
+while true {
+    if done { break }
+    if skip { continue }
+}
+var label = x > 0 ? "positive" : "negative"   // ternary
 
 // ── Functions ──────────────────────────────────────────────
-fn add(a: Int, b: Int) -> Int { return a + b }
-fn greet(who) { print("Hi, \(who)!") }
+func add(a: Int, b: Int) -> Int { return a + b }
+func greet(who) { print("Hi, \(who)!") }
 
 // ── Persistent state (survives hot reload) ─────────────────
 persistent { visits: 0 }
@@ -70,8 +78,8 @@ print("Visit #\(state.visits)")
 // ── Modules with isolated state ────────────────────────────
 module Counter {
     persistent { count: 0 }
-    fn increment()       { state.count = state.count + 1 }
-    fn getValue() -> Int { return state.count }
+    func increment()       { state.count = state.count + 1 }
+    func getValue() -> Int { return state.count }
 }
 Counter.increment()
 print(Counter.getValue())
@@ -85,7 +93,7 @@ module Analytics {
 // ── Supervised crash isolation ─────────────────────────────
 @supervised(restart: .always, maxRetries: 3)
 module PaymentService {
-    fn charge(amount) {
+    func charge(amount) {
         if amount < 0 { panic("negative amount") }
     }
 }
@@ -134,24 +142,27 @@ func divide(a, b) { if b == 0 { panic("div0") }; return a / b }
 
 | ID | Feature | 描述 | Status |
 |----|---------|------|--------|
-| H  | 语言完善 | Arrays, string interpolation `\()`, for-in, method calls | ✅ Done |
+| H  | 语言完善 | Arrays, string interpolation `\()`, for-in, break/continue, ternary `?:`, method calls | ✅ Done |
 | I  | 标准库   | File IO, JSON (zero-dep parser), HTTP (POSIX socket), Time | ✅ Done |
 | G  | 字节码VM | Stack-based bytecode VM + compiler; `--vm` flag; modules via tree-walker | ✅ Done |
 | J  | 工具链   | `flux check`, `flux fmt`, `flux run`, improved REPL, VSCode extension | ✅ Done |
 | K  | 并发模型 | `async`/`await`, GIL-based threads, `Chan` channels, `spawn` | ✅ Done |
 | L  | 包管理器 | `flux.toml`, dep resolution, local registry, `flux new/add/install/build` | ✅ Done |
 | v1 | Spec v1.0 | Structs, interfaces, `func`, `!var`, interval loops, `exception` | ✅ Done |
-| M  | 自举编译器 | Flux compiles Flux (self-hosting) | 🔭 Future |
+| M  | 自举编译器 | Flux compiles Flux (self-hosting, 27 tests) | ✅ Done |
 
 ---
 
 ## Roadmap Details
 
 ### ✅ Feature H — 语言完善 (Language Completion)
-- **Arrays**: literals `[1,2,3]`, indexing `arr[i]`, methods `push/pop/join/contains/reverse`
+- **Arrays**: literals `[1,2,3]`, indexing `arr[i]`, methods `push/pop/join/contains/reverse/sort/slice/flat/insert/removeAt/clear`
 - **String interpolation**: `"value = \(expr)"` (lexer-level expansion)
-- **for-in loops**: over `Array`, `String` (chars), `Map` (keys), `range(n)`
-- **Method calls**: `obj.method(args)` for Array, String, Map types
+- **for-in loops**: over `Array`, `String` (chars), `Map` (keys), `range(n)`, `range(start, end)`
+- **break / continue**: exit or skip current loop iteration (works in `while` and `for-in`)
+- **Ternary operator**: `condition ? trueVal : falseVal` (nestable, usable in expressions)
+- **Method calls**: `obj.method(args)` for Array, String, Map, Struct types
+- **Nested struct access**: `outer.inner.field` chained dot access
 - **Negative indexing**: `arr[-1]` → last element
 
 ### ✅ Feature I — 标准库 (Standard Library)

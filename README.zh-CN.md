@@ -50,8 +50,28 @@ print("10! = \(factorial(10))")
 var x = 42                    // 自动推断
 var name: String = "Flux"     // 类型标注
 conf MAX = 100                // 常量（运行时只读）
+lock RATE = 0.05              // AI 保护变量（运行时不可修改）
 var nums = [1, 2, 3, 4, 5]   // 数组
 var m = Map()                 // 哈希表
+```
+
+**控制流**
+```flux
+if x > 0 { print("positive") } else { print("non-positive") }
+
+while i < 10 { i = i + 1 }
+
+for n in range(5, 10) { print(n) }     // 5, 6, 7, 8, 9
+for c in "hello" { print(c) }          // h, e, l, l, o
+
+// break & continue
+while true {
+    if done { break }
+    if skip { continue }
+}
+
+// 三目运算符
+var label = x > 100 ? "big" : "small"
 ```
 
 **枚举（仅允许自然数值）**
@@ -224,7 +244,7 @@ AI Agent 可通过 `flux inspect --json` 发现合约，无需解析源码。
 
 | 编号 | 功能 | 描述 | 状态 |
 |------|------|------|------|
-| H  | 语言核心 | 数组、字符串插值 `\()`、for-in、方法调用 | 已完成 |
+| H  | 语言核心 | 数组、字符串插值 `\()`、for-in、break/continue、三目运算、方法调用 | 已完成 |
 | I  | 标准库 | 文件 IO、JSON、HTTP、Time、Map | 已完成 |
 | G  | 字节码虚拟机 | 28 条指令的栈式虚拟机，`--vm` 标志 | 已完成 |
 | J  | 工具链 | `check` / `fmt` / `run` / REPL / VSCode 扩展 | 已完成 |
@@ -286,7 +306,7 @@ Flux/
 │   │   ├── jit.h               JIT 编译器
 │   │   ├── codegen.h           原生代码生成
 │   │   └── fluz.h              二进制格式保护（.fluz）
-│   └── examples/               28 个示例脚本（含自举编译器）
+│   └── examples/               22 个示例脚本（含自举编译器）
 ├── vscode-flux/                VSCode 扩展（语法、代码片段、折叠）
 ├── Flux Language Spec.docx     语言规范文档
 └── README.md                   ← 英文版

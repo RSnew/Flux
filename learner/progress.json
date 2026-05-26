@@ -1,0 +1,62 @@
+{
+  "var_basic": {
+    "passed": true,
+    "attempts": 1,
+    "code": "var x = 10\nvar y = 20\nprint(x + y)",
+    "ts": "2026-05-22 15:19"
+  },
+  "string_interpolation": {
+    "passed": true,
+    "attempts": 1,
+    "code": "var name = \"Flux\"\nprint(\"Hello, \\(name)!\")",
+    "ts": "2026-05-22 15:19"
+  },
+  "func_add": {
+    "passed": true,
+    "attempts": 1,
+    "code": "func add(a, b) {\n    return a + b\n}\nvar result = add(3, 7)\nprint(result)",
+    "ts": "2026-05-22 15:19"
+  },
+  "if_else": {
+    "passed": true,
+    "attempts": 1,
+    "code": "var n = 10\nvar m = 5\nif n > m {\n    print(\"yes\")\n} else {\n    print(\"no\")\n}",
+    "ts": "2026-05-22 15:19"
+  },
+  "for_range": {
+    "passed": true,
+    "attempts": 1,
+    "code": "for i in range(5) {\n  print(i)\n}",
+    "ts": "2026-05-22 15:19"
+  },
+  "array_sum": {
+    "passed": true,
+    "attempts": 1,
+    "code": "var arr = [1,2,3,4,5]\nvar sum = 0\nfor x in arr {\n    sum = sum + x\n}\nprint(sum)",
+    "ts": "2026-05-22 15:19"
+  },
+  "array_methods": {
+    "passed": true,
+    "attempts": 1,
+    "code": "var arr = [10, 20, 30]\narr.push(40)\narr.pop()\nprint(arr.len())",
+    "ts": "2026-05-22 15:19"
+  },
+  "string_methods": {
+    "passed": true,
+    "attempts": 1,
+    "code": "var s = \"  hello flux  \"\nvar trimmed = s.trim()\nvar upper = trimmed.upper()\nprint(upper)",
+    "ts": "2026-05-22 15:19"
+  },
+  "func_recursive": {
+    "passed": true,
+    "attempts": 2,
+    "code": "var factorial = func(n) {\n  if n <= 1 {\n    return 1\n  } else {\n    return n * factorial(n - 1)\n  }\n}\n\nprint(factorial(6))",
+    "ts": "2026-05-22 15:19"
+  },
+  "module_basic": {
+    "passed": true,
+    "attempts": 3,
+    "code": "module Counter {\n  persistent { field: 0 }\n  func inc() { state.field = state.field + 1 }\n  func count() { return state.field }\n}\n\nCounter.inc()\nCounter.inc()\nprint(Counter.count())",
+    "ts": "2026-05-22 15:21"
+  }
+}

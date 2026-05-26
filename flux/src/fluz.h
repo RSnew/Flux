@@ -82,7 +82,7 @@ inline bool isReservedName(const std::string& name) {
         "self", "state", "struct",
         "Math", "IO", "Net", "Time", "JSON", "OS",
         "toString", "toNumber", "typeof", "assert", "panic",
-        "range", "input", "sleep", "time", "random",
+        "range", "input", "sleep", "time", "random", "fmt",
         "floor", "ceil", "sqrt", "abs", "pow", "min", "max",
         "sin", "cos", "tan", "log", "exp", "pi",
         "read", "write", "readFile", "writeFile",

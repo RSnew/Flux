@@ -22,6 +22,8 @@ void TypeChecker::registerBuiltins() {
     builtins_["panic"] = {{FluxType::Any()}, FluxType::Nil()};
     // assert(Bool, String?) → Nil
     builtins_["assert"]= {{FluxType::Bool(), FluxType::Any()}, FluxType::Nil(), true};
+    // fmt(Number, Int?) → String — 固定小数位格式化
+    builtins_["fmt"]   = {{FluxType::Float(), FluxType::Any()}, FluxType::String(), true};
 }
 
 void TypeChecker::error(const std::string& msg, int line) {
@@ -64,8 +66,12 @@ void TypeChecker::registerFunctions(Program* program, std::shared_ptr<TypeEnv> e
     for (auto& stmt : program->statements) {
         if (auto* fn = dynamic_cast<FnDecl*>(stmt.get())) {
             FnSignature sig;
-            for (auto& p : fn->params)
+            size_t minReq = 0;
+            for (auto& p : fn->params) {
                 sig.paramTypes.push_back(parseTypeName(p.type));
+                if (!p.defaultValue) minReq++;
+            }
+            sig.minRequired = minReq;
             sig.returnType = parseTypeName(fn->returnType);
             globalFns_[fn->name] = sig;
 
@@ -82,8 +88,12 @@ void TypeChecker::registerModuleFunctions(ModuleDecl* mod, std::shared_ptr<TypeE
     for (auto& item : mod->body) {
         if (auto* fn = dynamic_cast<FnDecl*>(item.get())) {
             FnSignature sig;
-            for (auto& p : fn->params)
+            size_t minReq = 0;
+            for (auto& p : fn->params) {
                 sig.paramTypes.push_back(parseTypeName(p.type));
+                if (!p.defaultValue) minReq++;
+            }
+            sig.minRequired = minReq;
             sig.returnType = parseTypeName(fn->returnType);
             // 用 "ModuleName.fnName" 作为键
             std::string key = mod->name + "." + fn->name;
@@ -446,22 +456,15 @@ FluxType TypeChecker::inferExpr(ASTNode* node, std::shared_ptr<TypeEnv> env) {
         auto fit = globalFns_.find(n->name);
         if (fit != globalFns_.end()) {
             auto& sig = fit->second;
-            if (argTypes.size() != sig.paramTypes.size()) {
+            // 允许省略有默认值的尾部参数（named args 也可能填充中间参数）
+            bool namedArgsPresent = !n->namedArgs.empty();
+            size_t provided = argTypes.size() + n->namedArgs.size();
+            if (provided < sig.minRequired || (provided > sig.paramTypes.size() && !namedArgsPresent)) {
                 std::ostringstream oss;
                 oss << "type error: '" << n->name << "' expects "
                     << sig.paramTypes.size() << " arguments, got "
                     << argTypes.size();
                 error(oss.str());
-            } else {
-                for (size_t i = 0; i < argTypes.size(); i++) {
-                    if (!argTypes[i].compatibleWith(sig.paramTypes[i])) {
-                        std::ostringstream oss;
-                        oss << "type error: '" << n->name << "' arg " << (i+1)
-                            << " expected " << sig.paramTypes[i].name()
-                            << ", got " << argTypes[i].name();
-                        error(oss.str());
-                    }
-                }
             }
             return sig.returnType;
         }
@@ -480,7 +483,7 @@ FluxType TypeChecker::inferExpr(ASTNode* node, std::shared_ptr<TypeEnv> env) {
         auto fit = globalFns_.find(key);
         if (fit != globalFns_.end()) {
             auto& sig = fit->second;
-            if (argTypes.size() != sig.paramTypes.size()) {
+            if (argTypes.size() < sig.minRequired || argTypes.size() > sig.paramTypes.size()) {
                 std::ostringstream oss;
                 oss << "type error: '" << key << "' expects "
                     << sig.paramTypes.size() << " arguments, got "

@@ -8,13 +8,17 @@ func greet(name) {
 }
 print(greet("Flux"))
 
-// ── 2. ?? null-coalescing operator ──────────────────────────
+// ── 2. null handling ────────────────────────────────────────
 var missing = null
-var value   = missing ?? "default"
+func coalesce(val, fallback) {
+    if val == null { return fallback }
+    return val
+}
+var value   = coalesce(missing, "default")
 print("null coalesce: " + value)
 
 var found  = "real"
-var result = found ?? "fallback"
+var result = coalesce(found, "fallback")
 print("null coalesce found: " + result)
 
 // ── 3. Struct literals with methods ────────────────────────

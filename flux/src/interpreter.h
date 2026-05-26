@@ -123,7 +123,10 @@ struct Value {
         if (type == Type::Nil)    return "null";
         if (type == Type::Number) {
             if (number == (long long)number) return std::to_string((long long)number);
-            return std::to_string(number);
+            // 用 %g 格式自动去掉拖尾零（如 662.184000 → 662.184）
+            char buf[64];
+            std::snprintf(buf, sizeof(buf), "%.15g", number);
+            return buf;
         }
         if (type == Type::String) return string;
         if (type == Type::Bool)   return boolean ? "true" : "false";
@@ -154,7 +157,7 @@ struct Value {
         if (type == Type::Chan)       return "<Chan>";
         // Struct types: full toString() implemented in interpreter.cpp (after complete types)
         if (type == Type::StructType) return "<StructType>";
-        if (type == Type::StructInst) return "<StructInst>";
+        if (type == Type::StructInst) return toStringFull();
         if (type == Type::Interface)  return "<Interface>";
         if (type == Type::Function)  return "<Function>";
         if (type == Type::Specify) return toStringSpecify();
@@ -282,6 +285,9 @@ struct PanicSignal {
 };
 
 
+struct BreakSignal {};
+struct ContinueSignal {};
+
 struct ReturnSignal {
     Value value;
 };
@@ -312,6 +318,10 @@ public:
         if (vars_.count(name)) return true;
         if (parent_) return parent_->has(name);
         return false;
+    }
+
+    bool hasLocal(const std::string& name) const {
+        return vars_.count(name) > 0;
     }
 
     // VM 用于 POP_SCOPE
@@ -446,4 +456,8 @@ private:
 
     // ── APC Phase 2: Cross-module taint tracking ────────────
     TaintTracker taintTracker_;
+
+    // ── 递归深度保护 ──────────────────────────────────────
+    int callDepth_ = 0;
+    static constexpr int kMaxCallDepth = 256;
 };

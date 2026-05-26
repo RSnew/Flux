@@ -2,6 +2,7 @@
 #include "profiler.h"
 #include <iostream>
 #include <sstream>
+#include <iomanip>
 #include <cmath>
 #include <cstdlib>
 #include <algorithm>
@@ -62,6 +63,19 @@ void ChanVal::close() {
 std::string Value::toStringSpecify() const {
     if (specify) return "<Specify:" + specify->name + " intent=\"" + specify->intent + "\">";
     return "<Specify>";
+}
+
+// ── StructInst toString（在 StructInstInfo 完整定义之后）──────────
+std::string Value::toStringFull() const {
+    if (!structInst) return "<StructInst>";
+    std::string s = "{";
+    bool first = true;
+    for (auto& [k, v] : structInst->fields) {
+        if (!first) s += ", ";
+        s += k + ": " + v.toString();
+        first = false;
+    }
+    return s + "}";
 }
 
 // ── 构造 & 析构 ───────────────────────────────────────────
@@ -129,13 +143,19 @@ void Interpreter::registerBuiltins() {
         }
         return Value::Nil();
     });
-    // range(n) → [0, 1, ..., n-1]
+    // range(n) → [0, 1, ..., n-1],  range(start, end) → [start, ..., end-1]
     registerBuiltin("range", [](std::vector<Value> args) -> Value {
         if (args.empty() || args[0].type != Value::Type::Number)
             return Value::Array();
         auto arr = std::make_shared<std::vector<Value>>();
-        int n = (int)args[0].number;
-        for (int i = 0; i < n; i++) arr->push_back(Value::Num(i));
+        if (args.size() >= 2 && args[1].type == Value::Type::Number) {
+            int start = (int)args[0].number;
+            int end   = (int)args[1].number;
+            for (int i = start; i < end; i++) arr->push_back(Value::Num(i));
+        } else {
+            int n = (int)args[0].number;
+            for (int i = 0; i < n; i++) arr->push_back(Value::Num(i));
+        }
         return Value::Arr(arr);
     });
     // len(x) → number (string/array/map length)
@@ -165,6 +185,19 @@ void Interpreter::registerBuiltins() {
     // Map() → 创建空 Map
     registerBuiltin("Map", [](std::vector<Value>) -> Value {
         return Value::MapVal();
+    });
+
+    // fmt(n, digits) → String — 货币/固定小数位格式化，toFixed 语义
+    // fmt(9.0, 2) → "9.00"   fmt(44.82, 2) → "44.82"
+    registerBuiltin("fmt", [](std::vector<Value> args) -> Value {
+        if (args.empty() || args[0].type != Value::Type::Number)
+            throw std::runtime_error("fmt(n, digits) — 第一个参数必须是 Number");
+        int digits = 2;
+        if (args.size() >= 2 && args[1].type == Value::Type::Number)
+            digits = std::max(0, (int)args[1].number);
+        std::ostringstream oss;
+        oss << std::fixed << std::setprecision(digits) << args[0].number;
+        return Value::Str(oss.str());
     });
 
     // struct(s) — 迭代结构体字段名（Spec v1.0）
@@ -517,8 +550,18 @@ Value Interpreter::callModuleFunction(const std::string& modName,
 
     FnDecl* fn = fit->second;
     auto fnEnv = std::make_shared<Environment>(globalEnv_);
-    for (size_t i = 0; i < fn->params.size(); i++)
-        fnEnv->set(fn->params[i].name, i < args.size() ? args[i] : Value::Nil());
+    for (size_t i = 0; i < fn->params.size(); i++) {
+        Value val;
+        if (i < args.size()) {
+            val = args[i];
+        } else if (fn->params[i].defaultValue) {
+            // 使用 .name: default 语法的默认值
+            val = evalNode(fn->params[i].defaultValue.get(), globalEnv_, &mod);
+        } else {
+            val = Value::Nil();
+        }
+        fnEnv->set(fn->params[i].name, val);
+    }
 
     // ── APC Phase 2: propagate taint from call args to param names ──
     std::optional<TaintInfo> modArgTaint;
@@ -570,15 +613,19 @@ Value Interpreter::callModuleFunction(const std::string& modName,
 
     } catch (PanicSignal& p) {
         // ── 模块崩溃，交给监督器处理 ──
-        mod.crashCount++;
+        // 非监督模块（None 策略）：静默向上传播，由 default 或顶层捕获并报错
+        if (mod.restartPolicy == RestartPolicy::None) {
+            restoreParamTaints();
+            throw; // 原样抛出 PanicSignal，不打印，让外层 default 处理
+        }
 
+        mod.crashCount++;
         std::cerr << "\033[1;31m"
                   << "\n💥 Module '" << modName << "' panicked: " << p.message
                   << "\033[0m\n";
         std::cerr << "\033[90m"
                   << "   crash #" << mod.crashCount
-                  << "  policy=" << (mod.restartPolicy == RestartPolicy::Always ? "always"
-                                   : mod.restartPolicy == RestartPolicy::Never  ? "never" : "none")
+                  << "  policy=" << (mod.restartPolicy == RestartPolicy::Always ? "always" : "never")
                   << "\033[0m\n";
 
         if (mod.restartPolicy == RestartPolicy::Always) {
@@ -586,11 +633,12 @@ Value Interpreter::callModuleFunction(const std::string& modName,
                 std::cerr << "\033[33m"
                           << "🔄 Restarting module '" << modName << "'..."
                           << "\033[0m\n";
-                // 重新初始化模块（函数重新注册，persistent 状态保留）
                 if (mod.decl) executeModule(mod.decl, globalEnv_);
                 std::cerr << "\033[32m"
                           << "✅ Module '" << modName << "' restarted"
                           << "\033[0m\n";
+                restoreParamTaints();
+                return callModuleFunction(modName, fnName, std::move(args));
             } else {
                 mod.crashed = true;
                 std::cerr << "\033[1;31m"
@@ -603,17 +651,18 @@ Value Interpreter::callModuleFunction(const std::string& modName,
             std::cerr << "\033[1;31m"
                       << "❌ Module '" << modName
                       << "' crashed with .never policy, permanently stopped\033[0m\n";
-        } else {
-            // None — 没有监督，错误向上传播
-            restoreParamTaints();
-            throw std::runtime_error("unhandled panic in " + modName + ": " + p.message);
         }
 
         restoreParamTaints();
-        return Value::Nil(); // 崩溃后返回 nil，调用者继续
+        return Value::Nil();
 
     } catch (std::exception& e) {
         // 普通运行时错误也按同样策略处理
+        // 非监督模块：静默传播
+        if (mod.restartPolicy == RestartPolicy::None) {
+            restoreParamTaints();
+            throw;
+        }
         mod.crashCount++;
         std::cerr << "\033[1;31m"
                   << "\n💥 Module '" << modName << "' error: " << e.what()
@@ -623,6 +672,8 @@ Value Interpreter::callModuleFunction(const std::string& modName,
             std::cerr << "\033[33m🔄 Restarting '" << modName << "'...\033[0m\n";
             if (mod.decl) executeModule(mod.decl, globalEnv_);
             std::cerr << "\033[32m✅ '" << modName << "' restarted\033[0m\n";
+            restoreParamTaints();
+            return callModuleFunction(modName, fnName, std::move(args));
         } else if (mod.restartPolicy != RestartPolicy::None) {
             mod.crashed = true;
         } else {
@@ -638,6 +689,13 @@ Value Interpreter::callModuleFunction(const std::string& modName,
 Value Interpreter::callFunction(const std::string& name,
                                  std::vector<Value> args,
                                  ModuleRuntime* mod) {
+    if (++callDepth_ > kMaxCallDepth) {
+        callDepth_ = 0;
+        throw std::runtime_error("stack overflow: recursion depth exceeded " +
+                                 std::to_string(kMaxCallDepth));
+    }
+    struct DepthGuard { int& d; ~DepthGuard() { --d; } } guard{callDepth_};
+
     // 内置函数
     auto bit = builtins_.find(name);
     if (bit != builtins_.end()) return bit->second(std::move(args));
@@ -670,8 +728,18 @@ Value Interpreter::callFunction(const std::string& name,
     }
 
     auto fnEnv = std::make_shared<Environment>(globalEnv_);
-    for (size_t i = 0; i < fn->params.size(); i++)
-        fnEnv->set(fn->params[i].name, i < args.size() ? args[i] : Value::Nil());
+    for (size_t i = 0; i < fn->params.size(); i++) {
+        Value val;
+        if (i < args.size()) {
+            val = args[i];
+        } else if (fn->params[i].defaultValue) {
+            // 使用 .name: default 语法的默认值
+            val = evalNode(fn->params[i].defaultValue.get(), globalEnv_, mod);
+        } else {
+            val = Value::Nil();
+        }
+        fnEnv->set(fn->params[i].name, val);
+    }
 
     // ── APC Phase 2: propagate taint from call args to param names ──
     std::optional<TaintInfo> argTaint;
@@ -1175,6 +1243,35 @@ Value Interpreter::evalNode(ASTNode* node, std::shared_ptr<Environment> env,
                 return Value::Num((double)obj.chan->len());
             if (n->method == "isClosed") return Value::Bool(obj.chan->isClosed());
         }
+        // ── 结构体实例 字段访问 / 方法调用 ──────────────────
+        if (obj.type == Value::Type::StructInst && obj.structInst) {
+            auto& inst = *obj.structInst;
+            const auto* method = inst.type->findMethod(n->method);
+            if (method) {
+                auto methodEnv = std::make_shared<Environment>(env);
+                methodEnv->set("self", obj);
+                if (margs.size() != method->params.size())
+                    throw std::runtime_error("method '" + n->method + "': expected " +
+                        std::to_string(method->params.size()) + " args, got " +
+                        std::to_string(margs.size()));
+                for (size_t i = 0; i < method->params.size(); ++i)
+                    methodEnv->set(method->params[i].name, margs[i]);
+                for (auto& [fname, fval] : inst.fields)
+                    methodEnv->set(fname, fval);
+                try {
+                    for (auto& s : method->body)
+                        evalNode(s.get(), methodEnv, mod);
+                } catch (ReturnSignal& rs) {
+                    return rs.value;
+                }
+                return Value::Nil();
+            }
+            if (margs.empty()) {
+                auto fit = inst.fields.find(n->method);
+                if (fit != inst.fields.end()) return fit->second;
+            }
+            throw std::runtime_error("struct '" + inst.type->name + "' has no field/method '" + n->method + "'");
+        }
         throw std::runtime_error("unknown method '" + n->method + "' on " + obj.toString());
     }
 
@@ -1193,8 +1290,11 @@ Value Interpreter::evalNode(ASTNode* node, std::shared_ptr<Environment> env,
                 auto loopEnv = std::make_shared<Environment>(env);
                 loopEnv->set(n->var, Value::Num((double)i));
                 try { for (auto& s : n->body) evalNode(s.get(), loopEnv, mod); }
+                catch (BreakSignal&) { goto forin_end; }
+                catch (ContinueSignal&) { continue; }
                 catch (ReturnSignal&) { throw; }
             }
+            forin_end:
             return Value::Nil();
         }
 
@@ -1226,8 +1326,11 @@ Value Interpreter::evalNode(ASTNode* node, std::shared_ptr<Environment> env,
             loopEnv->set(n->var, item);
             try {
                 for (auto& s : n->body) evalNode(s.get(), loopEnv, mod);
-            } catch (ReturnSignal&) { throw; }
+            } catch (BreakSignal&) { goto forin_arr_end; }
+              catch (ContinueSignal&) { continue; }
+              catch (ReturnSignal&) { throw; }
         }
+        forin_arr_end:
         return Value::Nil();
     }
 
@@ -1337,6 +1440,35 @@ Value Interpreter::evalNode(ASTNode* node, std::shared_ptr<Environment> env,
             std::vector<Value> args;
             for (auto& a : n->args)
                 args.push_back(evalNode(a.get(), env, mod));
+
+            // ── 具名参数 + 默认值解析（ModuleCall）──
+            if (!n->namedArgs.empty() || true) {
+                FnDecl* fn = nullptr;
+                auto fit2 = mit->second.functions.find(n->fn);
+                if (fit2 != mit->second.functions.end()) fn = fit2->second;
+                if (fn && (!n->namedArgs.empty() || args.size() < fn->params.size())) {
+                    std::unordered_map<std::string, Value> namedVals;
+                    for (auto& [pname, valNode] : n->namedArgs)
+                        namedVals[pname] = evalNode(valNode.get(), env, mod);
+                    std::vector<Value> resolved;
+                    for (size_t i = 0; i < fn->params.size(); i++) {
+                        auto& param = fn->params[i];
+                        if (i < args.size()) {
+                            resolved.push_back(args[i]);
+                        } else {
+                            auto nit = namedVals.find(param.name);
+                            if (nit != namedVals.end()) {
+                                resolved.push_back(nit->second);
+                            } else if (param.defaultValue) {
+                                resolved.push_back(evalNode(param.defaultValue.get(), env, mod));
+                            } else {
+                                resolved.push_back(Value::Nil());
+                            }
+                        }
+                    }
+                    args = std::move(resolved);
+                }
+            }
 
             // ── APC Phase 2: propagate taint from arg variables to __arg_N ──
             if (taintTracker_.isEnabled()) {
@@ -1787,8 +1919,8 @@ Value Interpreter::evalNode(ASTNode* node, std::shared_ptr<Environment> env,
         if (n->isInterface && v.type == Value::Type::Interface && v.iface)
             v.iface->name = n->name;
 
-        // var: 直接设置变量
-        if (env->has(n->name)) return env->get(n->name);
+        // var: 热更新时保留当前作用域已有变量值，但允许子作用域遮蔽父变量
+        if (env->hasLocal(n->name)) return env->get(n->name);
         env->set(n->name, v);
 
         // ── APC Phase 2: propagate taint from return to variable ──
@@ -1825,11 +1957,11 @@ Value Interpreter::evalNode(ASTNode* node, std::shared_ptr<Environment> env,
 
     // ── enum 枚举声明 ──
     if (auto* n = dynamic_cast<EnumDecl*>(node)) {
-        // 创建一个 Map 值来表示枚举：Direction.North → 0 等
+        // 存储枚举名（字符串）而非序号，确保 str() 输出名称而非数字
+        // 例：OrderStatus.Pending → "Pending"，str() 输出 "Pending"
         auto enumMap = std::make_shared<std::unordered_map<std::string, Value>>();
         for (auto& variant : n->variants) {
-            Value val = variant.value ? evalNode(variant.value.get(), env, mod) : Value::Num(0);
-            (*enumMap)[variant.name] = val;
+            (*enumMap)[variant.name] = Value::Str(variant.name);
         }
         Value enumVal = Value::MapOf(enumMap);
         env->set(n->name, enumVal);
@@ -1874,6 +2006,14 @@ Value Interpreter::evalNode(ASTNode* node, std::shared_ptr<Environment> env,
     if (auto* n = dynamic_cast<BinaryExpr*>(node))
         return evalBinary(n, env, mod);
 
+    // ── 三目运算符 a ? b : c ──
+    if (auto* n = dynamic_cast<TernaryExpr*>(node)) {
+        Value cond = evalNode(n->condition.get(), env, mod);
+        return cond.isTruthy()
+            ? evalNode(n->trueExpr.get(), env, mod)
+            : evalNode(n->falseExpr.get(), env, mod);
+    }
+
     // ── 一元表达式 ──
     if (auto* n = dynamic_cast<UnaryExpr*>(node)) {
         Value v = evalNode(n->operand.get(), env, mod);
@@ -1886,6 +2026,45 @@ Value Interpreter::evalNode(ASTNode* node, std::shared_ptr<Environment> env,
     if (auto* n = dynamic_cast<CallExpr*>(node)) {
         std::vector<Value> args;
         for (auto& a : n->args) args.push_back(evalNode(a.get(), env, mod));
+
+        // ── 具名参数 + 默认值：在调用前完整解析参数列表 ──
+        if (!n->namedArgs.empty() || true) {
+            // 查找函数定义，用于默认值和具名参数解析
+            FnDecl* fn = nullptr;
+            if (mod) {
+                auto fit = mod->functions.find(n->name);
+                if (fit != mod->functions.end()) fn = fit->second;
+            }
+            if (!fn) {
+                auto fit = functions_.find(n->name);
+                if (fit != functions_.end()) fn = fit->second;
+            }
+            if (fn && (!n->namedArgs.empty() || args.size() < fn->params.size())) {
+                // 先收集具名参数的值
+                std::unordered_map<std::string, Value> namedVals;
+                for (auto& [pname, valNode] : n->namedArgs)
+                    namedVals[pname] = evalNode(valNode.get(), env, mod);
+
+                // 构建完整解析后的参数列表
+                std::vector<Value> resolved;
+                for (size_t i = 0; i < fn->params.size(); i++) {
+                    auto& param = fn->params[i];
+                    if (i < args.size()) {
+                        resolved.push_back(args[i]);   // 位置参数优先
+                    } else {
+                        auto nit = namedVals.find(param.name);
+                        if (nit != namedVals.end()) {
+                            resolved.push_back(nit->second);   // 具名参数
+                        } else if (param.defaultValue) {
+                            resolved.push_back(evalNode(param.defaultValue.get(), env, mod)); // 默认值
+                        } else {
+                            resolved.push_back(Value::Nil());
+                        }
+                    }
+                }
+                args = std::move(resolved);
+            }
+        }
 
         // ── APC Phase 2: propagate taint from arg identifiers to __arg_N ──
         if (taintTracker_.isEnabled()) {
@@ -1925,10 +2104,17 @@ Value Interpreter::evalNode(ASTNode* node, std::shared_ptr<Environment> env,
             auto loopEnv = std::make_shared<Environment>(env);
             try {
                 for (auto& s : n->body) evalNode(s.get(), loopEnv, mod);
-            } catch (ReturnSignal&) { throw; }
+            } catch (BreakSignal&) { goto while_end; }
+              catch (ContinueSignal&) { continue; }
+              catch (ReturnSignal&) { throw; }
         }
+        while_end:
         return Value::Nil();
     }
+
+    // ── break / continue ──
+    if (dynamic_cast<BreakStmt*>(node))    throw BreakSignal{};
+    if (dynamic_cast<ContinueStmt*>(node)) throw ContinueSignal{};
 
     // ── return ──
     if (auto* n = dynamic_cast<ReturnStmt*>(node)) {
