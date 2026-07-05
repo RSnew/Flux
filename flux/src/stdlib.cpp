@@ -13,6 +13,7 @@
 #include <cmath>    // std::floor, std::ceil, std::round, std::pow, etc.
 #include <cstdio>   // std::remove, std::snprintf
 #include <cstdlib>  // std::rand, std::getenv, std::setenv
+#include <cerrno>
 #include <ctime>    // std::time, std::localtime, std::strftime
 #include <chrono>   // std::chrono::*
 #include <thread>   // std::this_thread::sleep_for
@@ -31,6 +32,9 @@ namespace fs = std::filesystem;
 #include <unistd.h>
 #include <sys/utsname.h>  // uname()
 #include <sys/wait.h>     // WEXITSTATUS
+#include <sys/mman.h>
+#include <sys/stat.h>
+#include <fcntl.h>
 
 // OpenSSL（HTTPS 支持 + Crypto 模块）
 #include <openssl/ssl.h>
@@ -580,6 +584,136 @@ static std::unordered_map<std::string, StdlibFn> makeFileModule() {
             if (args.empty() || args[0].type != Value::Type::String)
                 throw std::runtime_error("File.dirname(path) — path must be a String");
             return Value::Str(fs::path(args[0].string).parent_path().string());
+        }},
+    };
+}
+
+// ── MMap 模块 ─────────────────────────────────────────────
+struct MMapRegion {
+    void*       data = nullptr;
+    size_t      size = 0;
+    std::string path;
+};
+
+static MMapRegion* mmapRegionFromValue(const Value& value) {
+    if (value.type == Value::Type::Addr)
+        return reinterpret_cast<MMapRegion*>(value.addr);
+
+    if (value.type == Value::Type::Map && value.map) {
+        auto it = value.map->find("handle");
+        if (it != value.map->end() && it->second.type == Value::Type::Addr)
+            return reinterpret_cast<MMapRegion*>(it->second.addr);
+    }
+
+    throw std::runtime_error("MMap: expected handle returned by MMap.open(path)");
+}
+
+static Value mmapHandleValue(MMapRegion* region) {
+    auto map = std::make_shared<std::unordered_map<std::string, Value>>();
+    (*map)["handle"] = Value::AddrVal(region);
+    (*map)["size"] = Value::Num((double)region->size);
+    (*map)["path"] = Value::Str(region->path);
+    return Value::MapOf(map);
+}
+
+static std::unordered_map<std::string, StdlibFn> makeMMapModule() {
+    return {
+        // MMap.open(path) -> Map { handle: Addr, size: Number, path: String }
+        {"open", [](std::vector<Value> args) -> Value {
+            if (args.empty() || args[0].type != Value::Type::String)
+                throw std::runtime_error("MMap.open(path) — path must be a String");
+
+            std::string path = args[0].string;
+            int fd = ::open(path.c_str(), O_RDONLY);
+            if (fd < 0)
+                throw std::runtime_error("MMap.open: cannot open '" + path + "': " + std::strerror(errno));
+
+            struct stat st {};
+            if (fstat(fd, &st) != 0) {
+                int err = errno;
+                ::close(fd);
+                throw std::runtime_error("MMap.open: cannot stat '" + path + "': " + std::strerror(err));
+            }
+            if (st.st_size < 0) {
+                ::close(fd);
+                throw std::runtime_error("MMap.open: invalid file size for '" + path + "'");
+            }
+
+            auto* region = new MMapRegion();
+            region->size = (size_t)st.st_size;
+            region->path = path;
+
+            if (region->size > 0) {
+                region->data = mmap(nullptr, region->size, PROT_READ, MAP_PRIVATE, fd, 0);
+                if (region->data == MAP_FAILED) {
+                    int err = errno;
+                    ::close(fd);
+                    delete region;
+                    throw std::runtime_error("MMap.open: mmap failed for '" + path + "': " + std::strerror(err));
+                }
+            }
+
+            ::close(fd);
+            return mmapHandleValue(region);
+        }},
+
+        // MMap.close(handle) -> Bool
+        {"close", [](std::vector<Value> args) -> Value {
+            if (args.empty())
+                throw std::runtime_error("MMap.close(handle)");
+
+            MMapRegion* region = mmapRegionFromValue(args[0]);
+            if (!region)
+                return Value::Bool(false);
+
+            bool ok = true;
+            if (region->data && region->size > 0)
+                ok = (munmap(region->data, region->size) == 0);
+            delete region;
+
+            if (args[0].type == Value::Type::Map && args[0].map)
+                (*args[0].map)["handle"] = Value::AddrVal((uintptr_t)0);
+
+            return Value::Bool(ok);
+        }},
+
+        // MMap.len(handle) -> Number
+        {"len", [](std::vector<Value> args) -> Value {
+            if (args.empty())
+                throw std::runtime_error("MMap.len(handle)");
+            MMapRegion* region = mmapRegionFromValue(args[0]);
+            return Value::Num(region ? (double)region->size : 0.0);
+        }},
+
+        // MMap.slice(handle, start, length) -> String
+        {"slice", [](std::vector<Value> args) -> Value {
+            if (args.size() < 3)
+                throw std::runtime_error("MMap.slice(handle, start, length)");
+            MMapRegion* region = mmapRegionFromValue(args[0]);
+            if (!region || !region->data)
+                return Value::Str("");
+
+            long long start = (long long)args[1].number;
+            long long length = (long long)args[2].number;
+            if (start < 0) start = 0;
+            if (length < 0) length = 0;
+            if ((size_t)start > region->size) start = (long long)region->size;
+            size_t available = region->size - (size_t)start;
+            size_t take = std::min((size_t)length, available);
+            const char* ptr = static_cast<const char*>(region->data) + start;
+            return Value::Str(std::string(ptr, take));
+        }},
+
+        // MMap.byte(handle, offset) -> Number
+        {"byte", [](std::vector<Value> args) -> Value {
+            if (args.size() < 2)
+                throw std::runtime_error("MMap.byte(handle, offset)");
+            MMapRegion* region = mmapRegionFromValue(args[0]);
+            long long offset = (long long)args[1].number;
+            if (!region || !region->data || offset < 0 || (size_t)offset >= region->size)
+                throw std::runtime_error("MMap.byte: offset out of range");
+            const unsigned char* ptr = static_cast<const unsigned char*>(region->data);
+            return Value::Num((double)ptr[offset]);
         }},
     };
 }
@@ -2457,6 +2591,7 @@ static std::unordered_map<std::string, StdlibFn> makeWebSocketModule() {
 
 void Interpreter::registerStdlib() {
     registerStdlibModule("File", makeFileModule());
+    registerStdlibModule("MMap", makeMMapModule());
     registerStdlibModule("Json", makeJsonModule());
     auto httpMod = makeHttpModule();
     addHttpServerToModule(httpMod);

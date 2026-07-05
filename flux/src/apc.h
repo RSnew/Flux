@@ -211,6 +211,11 @@ private:
             {"File.append",   {"File",   "write",   APCLevel::CONFIRM}},
             {"File.exists",   {"File",   "read",    APCLevel::SILENT}},
 
+            // Memory-mapped file operations
+            {"MMap.open",     {"File",   "read",    APCLevel::WARN}},
+            {"MMap.slice",    {"File",   "read",    APCLevel::SILENT}},
+            {"MMap.byte",     {"File",   "read",    APCLevel::SILENT}},
+
             // Http operations
             {"Http.get",      {"Http",   "read",    APCLevel::CONFIRM}},
             {"Http.post",     {"Http",   "write",   APCLevel::CONFIRM}},
