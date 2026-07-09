@@ -1,0 +1,286 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://flux.local/schemas/native-generate-benchmark-guardrail.schema.json",
+  "title": "Native C API generate benchmark guardrail v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "task_id",
+    "created_at",
+    "ok",
+    "backend",
+    "operation",
+    "native_generate_enabled",
+    "fallback_backend",
+    "prompt",
+    "prompt_hash",
+    "max_tokens",
+    "limits",
+    "base_model",
+    "lora_adapter",
+    "adapter_package",
+    "schema",
+    "threshold_policy",
+    "baseline_sources",
+    "benchmark_rows",
+    "comparisons",
+    "guardrails",
+    "current_run",
+    "timing_notes"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "task_id": {
+      "const": "11.4 Native Generate Benchmark Guardrail"
+    },
+    "created_at": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "backend": {
+      "const": "llama.cpp-c-api"
+    },
+    "operation": {
+      "const": "Model.generate"
+    },
+    "native_generate_enabled": {
+      "const": true
+    },
+    "fallback_backend": {
+      "type": "null"
+    },
+    "prompt": {
+      "type": "string",
+      "minLength": 1
+    },
+    "prompt_hash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "max_tokens": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 8
+    },
+    "limits": {
+      "type": "object"
+    },
+    "base_model": {
+      "$ref": "#/$defs/file_record"
+    },
+    "lora_adapter": {
+      "$ref": "#/$defs/file_record"
+    },
+    "adapter_package": {
+      "$ref": "#/$defs/file_record"
+    },
+    "schema": {
+      "type": "object"
+    },
+    "threshold_policy": {
+      "type": "object"
+    },
+    "baseline_sources": {
+      "type": "object"
+    },
+    "benchmark_rows": {
+      "type": "array",
+      "minItems": 4,
+      "items": {
+        "$ref": "#/$defs/benchmark_row"
+      }
+    },
+    "comparisons": {
+      "type": "object"
+    },
+    "guardrails": {
+      "type": "object"
+    },
+    "current_run": {
+      "type": "object"
+    },
+    "timing_notes": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "$defs": {
+    "file_record": {
+      "type": "object",
+      "required": ["path", "bytes", "sha256"],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "maybe_number": {
+      "anyOf": [
+        {
+          "type": "number",
+          "minimum": 0
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "maybe_integer": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 0
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "maybe_boolean": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "benchmark_row": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "phase_id",
+        "source_task_id",
+        "source_path",
+        "backend",
+        "operation",
+        "load_ms",
+        "attach_ms",
+        "prompt_decode_ms",
+        "first_token_ms",
+        "generate_ms",
+        "total_generation_ms",
+        "detach_ms",
+        "rss_mib",
+        "mapped_mib",
+        "tokens_per_second",
+        "generated_tokens",
+        "max_tokens",
+        "active_lora_count_after_detach",
+        "no_cli_fallback",
+        "native_generate_enabled",
+        "bounded_token_budget",
+        "use_mmap",
+        "use_mlock",
+        "n_gpu_layers",
+        "notes"
+      ],
+      "properties": {
+        "phase_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_task_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "backend": {
+          "type": "string",
+          "minLength": 1
+        },
+        "operation": {
+          "type": "string",
+          "minLength": 1
+        },
+        "load_ms": {
+          "type": "number",
+          "minimum": 0
+        },
+        "attach_ms": {
+          "type": "number",
+          "minimum": 0
+        },
+        "prompt_decode_ms": {
+          "$ref": "#/$defs/maybe_number"
+        },
+        "first_token_ms": {
+          "$ref": "#/$defs/maybe_number"
+        },
+        "generate_ms": {
+          "$ref": "#/$defs/maybe_number"
+        },
+        "total_generation_ms": {
+          "$ref": "#/$defs/maybe_number"
+        },
+        "detach_ms": {
+          "type": "number",
+          "minimum": 0
+        },
+        "rss_mib": {
+          "type": "number",
+          "minimum": 0
+        },
+        "mapped_mib": {
+          "type": "number",
+          "minimum": 0
+        },
+        "tokens_per_second": {
+          "$ref": "#/$defs/maybe_number"
+        },
+        "generated_tokens": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "max_tokens": {
+          "$ref": "#/$defs/maybe_integer"
+        },
+        "active_lora_count_after_detach": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "no_cli_fallback": {
+          "type": "boolean"
+        },
+        "native_generate_enabled": {
+          "type": "boolean"
+        },
+        "bounded_token_budget": {
+          "type": "boolean"
+        },
+        "use_mmap": {
+          "type": "boolean"
+        },
+        "use_mlock": {
+          "type": "boolean"
+        },
+        "n_gpu_layers": {
+          "$ref": "#/$defs/maybe_integer"
+        },
+        "notes": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

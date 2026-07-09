@@ -1,0 +1,41 @@
+{
+  "adapter_aware": {
+    "avg_wait_ms": 160.25,
+    "batches": 6,
+    "cache_hits": 4,
+    "cache_misses": 12,
+    "cold_load_events": 4,
+    "makespan_ms": 381.0,
+    "max_wait_ms": 366.0,
+    "p50_wait_ms": 112.0,
+    "p95_wait_ms": 366.0,
+    "p99_wait_ms": 366.0,
+    "policy": "adapter_aware",
+    "request_count": 16,
+    "total_cold_load_ms": 293.0
+  },
+  "baseline": {
+    "avg_wait_ms": 424.5625,
+    "batches": 16,
+    "cache_hits": 2,
+    "cache_misses": 14,
+    "cold_load_events": 14,
+    "makespan_ms": 931.0,
+    "max_wait_ms": 911.0,
+    "p50_wait_ms": 376.0,
+    "p95_wait_ms": 911.0,
+    "p99_wait_ms": 911.0,
+    "policy": "fifo",
+    "request_count": 16,
+    "total_cold_load_ms": 843.0
+  },
+  "improvement": {
+    "avg_wait_ms_delta": 264.3125,
+    "lower_p95": true,
+    "lower_p99": true,
+    "makespan_ms_delta": 550.0,
+    "max_wait_ms_delta": 545.0,
+    "p95_wait_ms_delta": 545.0,
+    "p99_wait_ms_delta": 545.0
+  }
+}

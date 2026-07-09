@@ -1,0 +1,8 @@
+{
+  "base_model_id": "qwen2.5-1.5b",
+  "domain": "security",
+  "golden_set": "../../../golden/security/security_golden.jsonl",
+  "output_dir": ".",
+  "raw_dataset": "../../../data/domains/security/raw/security_smoke.jsonl",
+  "run_date": "2026-07-08"
+}

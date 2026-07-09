@@ -1,0 +1,66 @@
+{
+  "adapter": "security_stable_v1",
+  "base_model_id": "qwen2.5-1.5b",
+  "current": {
+    "access_order": [
+      "lora.security.layers.0.attention.wq.a",
+      "lora.security.layers.0.attention.wq.b"
+    ],
+    "estimated_cold_load_ms": 0.080102,
+    "random_reads": 1,
+    "seek_bytes": 0,
+    "storage_order": [
+      "lora.security.layers.0.attention.wq.a",
+      "lora.security.layers.0.attention.wq.b"
+    ],
+    "tensor_data_len": 128
+  },
+  "domain": "security",
+  "improvement": {
+    "estimated_cold_load_ms_delta": 0.0,
+    "needs_repack": false,
+    "random_reads_delta": 0,
+    "seek_bytes_delta": 0
+  },
+  "max_gap_bytes": 4096,
+  "proposed": {
+    "access_order": [
+      "lora.security.layers.0.attention.wq.a",
+      "lora.security.layers.0.attention.wq.b"
+    ],
+    "estimated_cold_load_ms": 0.080102,
+    "random_reads": 1,
+    "seek_bytes": 0,
+    "storage_order": [
+      "lora.security.layers.0.attention.wq.a",
+      "lora.security.layers.0.attention.wq.b"
+    ],
+    "tensor_data_len": 128
+  },
+  "repack_plan": [
+    {
+      "access_rank": 0,
+      "byte_len": 64,
+      "layer": 0,
+      "name": "lora.security.layers.0.attention.wq.a",
+      "new_data_offset": 0,
+      "old_data_offset": 0,
+      "role": "lora_a",
+      "storage_rank": 0
+    },
+    {
+      "access_rank": 1,
+      "byte_len": 64,
+      "layer": 0,
+      "name": "lora.security.layers.0.attention.wq.b",
+      "new_data_offset": 64,
+      "old_data_offset": 64,
+      "role": "lora_b",
+      "storage_rank": 1
+    }
+  ],
+  "schema_version": 1,
+  "status": "stable",
+  "tensor_count": 2,
+  "tensor_data_len": 128
+}

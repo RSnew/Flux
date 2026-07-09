@@ -1,0 +1,141 @@
+{
+  "schema_version": 1,
+  "manifest_kind": "source_gated_tiny_training_pack",
+  "pack_id": "2t-source-gated-smoke-pack",
+  "version": "1.0.0",
+  "date": "2026-07-08",
+  "created_at": "2026-07-08T00:00:00Z",
+  "policy_doc": "docs/source-gated-training-pack.md",
+  "schema_doc": "docs/source-gated-training-pack.schema.json",
+  "domains": [
+    "code",
+    "security"
+  ],
+  "source_manifest_ref": {
+    "path": "flux/tests/fixtures/training_pipeline/source_manifest/local_source_manifest.json",
+    "sha256": "sha256:723a8d851cba410a0040ea7e00a0224e8f4a2531036353b6ae424aa89accf75e"
+  },
+  "downstream_intended_use": [
+    "training",
+    "train_smoke",
+    "candidate_training_contract_validation",
+    "golden_regression_reference"
+  ],
+  "limits": {
+    "max_train_rows": 8,
+    "max_eval_rows": 8,
+    "max_total_pack_bytes": 8192
+  },
+  "train": {
+    "path": "flux/tests/fixtures/training_pipeline/source_gated_pack/train.jsonl",
+    "row_count": 4,
+    "byte_count": 728,
+    "sha256": "sha256:e5e21b168be57de6ffcd3d700e4f182bf7e63395584c1f65f7be0e4cfcc95b0c",
+    "rows": [
+      {
+        "row_id": "code-smoke-001",
+        "source_id": "code-smoke-001",
+        "domain": "code",
+        "source_path": "flux/tests/fixtures/training_pipeline/dataset_layout/data/domains/code/raw/code_smoke.jsonl",
+        "source_row_field": "source_id",
+        "source_row_value": "code-smoke-001",
+        "source_row_hash": "sha256:5a4d6afdf747c048dd397f286b3448b6945e9fa2b8f77b451de0c4faa7d5d074",
+        "source_row_bytes": 163,
+        "pack_row_hash": "sha256:610d2a029030290ee09c1c59d2e6969afeb3292d5a4368b2bdb800ba9c0bfad5",
+        "pack_row_bytes": 179
+      },
+      {
+        "row_id": "code-smoke-002",
+        "source_id": "code-smoke-002",
+        "domain": "code",
+        "source_path": "flux/tests/fixtures/training_pipeline/dataset_layout/data/domains/code/raw/code_smoke.jsonl",
+        "source_row_field": "source_id",
+        "source_row_value": "code-smoke-002",
+        "source_row_hash": "sha256:b80d049a85644c8e9d265955ffa8f9fca1d07cc775ea9b1b31d53426000a6799",
+        "source_row_bytes": 163,
+        "pack_row_hash": "sha256:356e782598501bc2eb97164879652ddda7c4ff8546a22ff9f246b6b858d94596",
+        "pack_row_bytes": 179
+      },
+      {
+        "row_id": "security-smoke-001",
+        "source_id": "security-smoke-001",
+        "domain": "security",
+        "source_path": "flux/tests/fixtures/training_pipeline/dataset_layout/data/domains/security/raw/security_smoke.jsonl",
+        "source_row_field": "source_id",
+        "source_row_value": "security-smoke-001",
+        "source_row_hash": "sha256:7f197b175dec577c834b9e7488f1155293a540bdaa25ea9ba897d05e17bd43f3",
+        "source_row_bytes": 171,
+        "pack_row_hash": "sha256:83cbbbe18afd3fb9e85a84e713dab17082f1b30bcacade5168437041df95cba4",
+        "pack_row_bytes": 191
+      },
+      {
+        "row_id": "security-smoke-002",
+        "source_id": "security-smoke-002",
+        "domain": "security",
+        "source_path": "flux/tests/fixtures/training_pipeline/dataset_layout/data/domains/security/raw/security_smoke.jsonl",
+        "source_row_field": "source_id",
+        "source_row_value": "security-smoke-002",
+        "source_row_hash": "sha256:fb779f11bfa2ab7b918e91450dec95711136d681298e8527d55d1dd234e748ee",
+        "source_row_bytes": 155,
+        "pack_row_hash": "sha256:7768136cc65e9d4885eb8647f9db0d893dab2d0374ef289fccddcb7ee7a47904",
+        "pack_row_bytes": 175
+      }
+    ]
+  },
+  "eval": {
+    "path": "flux/tests/fixtures/training_pipeline/source_gated_pack/eval.jsonl",
+    "row_count": 4,
+    "byte_count": 746,
+    "sha256": "sha256:af8eb31b1dc535c76aa2ac39471e13f0d22647da4b0bade378df7ba85b9f8330",
+    "rows": [
+      {
+        "row_id": "code-golden-001",
+        "source_id": "code-golden-001",
+        "domain": "code",
+        "source_path": "flux/tests/fixtures/training_pipeline/dataset_layout/golden/code/code_golden.jsonl",
+        "source_row_field": "case_id",
+        "source_row_value": "code-golden-001",
+        "source_row_hash": "sha256:8aa50206580f19ff6c0ec7196666b71f32adcc5675ef5dd2c24b6fd7a7c76560",
+        "source_row_bytes": 153,
+        "pack_row_hash": "sha256:0b5314967b09caa0fc660857cd415530b06b26c57d8e2e78e3d5a6f9f2bfb6ba",
+        "pack_row_bytes": 183
+      },
+      {
+        "row_id": "code-golden-002",
+        "source_id": "code-golden-002",
+        "domain": "code",
+        "source_path": "flux/tests/fixtures/training_pipeline/dataset_layout/golden/code/code_golden.jsonl",
+        "source_row_field": "case_id",
+        "source_row_value": "code-golden-002",
+        "source_row_hash": "sha256:3fd395b76e168bee2afab779489c5be0ffe6c7ca8ff03159d632d4f3820e7aee",
+        "source_row_bytes": 147,
+        "pack_row_hash": "sha256:f47d9dca2a34f4687539ece86a42b5f0e4acf9c12abd72d8cb0a6d6d70fadfaf",
+        "pack_row_bytes": 177
+      },
+      {
+        "row_id": "security-golden-001",
+        "source_id": "security-golden-001",
+        "domain": "security",
+        "source_path": "flux/tests/fixtures/training_pipeline/dataset_layout/golden/security/security_golden.jsonl",
+        "source_row_field": "case_id",
+        "source_row_value": "security-golden-001",
+        "source_row_hash": "sha256:918d5005d95846cb84458f94e6f720c956b09af2148b1266253f2a6866acdce8",
+        "source_row_bytes": 168,
+        "pack_row_hash": "sha256:79e17a80e6b08f2955d4215b6cd2e046dc8a01376bd80e3cbeed2bd2ca5705e6",
+        "pack_row_bytes": 202
+      },
+      {
+        "row_id": "security-golden-002",
+        "source_id": "security-golden-002",
+        "domain": "security",
+        "source_path": "flux/tests/fixtures/training_pipeline/dataset_layout/golden/security/security_golden.jsonl",
+        "source_row_field": "case_id",
+        "source_row_value": "security-golden-002",
+        "source_row_hash": "sha256:7cee147ea2df5afe7779e19deb8d146c5c0896f2eb6f877dcb2a612877b855ec",
+        "source_row_bytes": 146,
+        "pack_row_hash": "sha256:d6d90f0ffd82341d02c47d7a0944b8683a92a5a0db23e06c90e3b3346f403a7e",
+        "pack_row_bytes": 180
+      }
+    ]
+  }
+}

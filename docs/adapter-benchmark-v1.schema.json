@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://flux.local/schemas/adapter-benchmark-v1.schema.json",
+  "title": "Adapter benchmark JSON v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "adapter",
+    "domain",
+    "status",
+    "size_mib",
+    "load_ms",
+    "mmap_ms",
+    "prefetch_bytes",
+    "prefetch_ms",
+    "attach_ms",
+    "first_token_ms",
+    "generate_ms",
+    "detach_ms",
+    "kv_cache_bytes",
+    "kv_reuse_hit",
+    "kv_reuse_tokens",
+    "cache_hit",
+    "cache_items",
+    "mapped_mib",
+    "rss_mib",
+    "backend",
+    "base_model_id",
+    "prompt_hash",
+    "ok"
+  ],
+  "properties": {
+    "adapter": {
+      "type": "string",
+      "minLength": 1
+    },
+    "domain": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "type": "string",
+      "enum": ["stable", "candidate", "archive", "deprecated"]
+    },
+    "size_mib": {
+      "type": "number",
+      "minimum": 0
+    },
+    "load_ms": {
+      "type": "number",
+      "minimum": 0
+    },
+    "mmap_ms": {
+      "type": "number",
+      "minimum": 0
+    },
+    "prefetch_bytes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "prefetch_ms": {
+      "type": "number",
+      "minimum": 0
+    },
+    "attach_ms": {
+      "type": "number",
+      "minimum": 0
+    },
+    "first_token_ms": {
+      "type": "number",
+      "minimum": 0
+    },
+    "generate_ms": {
+      "type": "number",
+      "minimum": 0
+    },
+    "detach_ms": {
+      "type": "number",
+      "minimum": 0
+    },
+    "kv_cache_bytes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "kv_reuse_hit": {
+      "type": "boolean"
+    },
+    "kv_reuse_tokens": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "cache_hit": {
+      "type": "boolean"
+    },
+    "cache_items": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "mapped_mib": {
+      "type": "number",
+      "minimum": 0
+    },
+    "rss_mib": {
+      "type": "number",
+      "minimum": 0
+    },
+    "backend": {
+      "type": "string",
+      "minLength": 1
+    },
+    "base_model_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "prompt_hash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "ok": {
+      "type": "boolean"
+    }
+  }
+}

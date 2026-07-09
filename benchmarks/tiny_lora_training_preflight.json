@@ -1,0 +1,526 @@
+{
+  "dataset_input": {
+    "domains": [
+      "code",
+      "security"
+    ],
+    "downstream_intended_use": [
+      "training",
+      "train_smoke",
+      "candidate_training_contract_validation",
+      "golden_regression_reference"
+    ],
+    "eval": {
+      "byte_count": 746,
+      "path": "flux/tests/fixtures/training_pipeline/source_gated_pack/eval.jsonl",
+      "row_count": 4,
+      "sha256": "sha256:af8eb31b1dc535c76aa2ac39471e13f0d22647da4b0bade378df7ba85b9f8330"
+    },
+    "hash_stable": true,
+    "pack_id": "2t-source-gated-smoke-pack",
+    "pack_manifest": "flux/tests/fixtures/training_pipeline/source_gated_pack/tiny_2t_smoke_pack.v1.json",
+    "readable": true,
+    "source_gated": true,
+    "source_manifest": "flux/tests/fixtures/training_pipeline/source_manifest/local_source_manifest.json",
+    "source_manifest_sha256": "sha256:723a8d851cba410a0040ea7e00a0224e8f4a2531036353b6ae424aa89accf75e",
+    "tiny": true,
+    "total_materialized_bytes": 1474,
+    "train": {
+      "byte_count": 728,
+      "path": "flux/tests/fixtures/training_pipeline/source_gated_pack/train.jsonl",
+      "row_count": 4,
+      "sha256": "sha256:e5e21b168be57de6ffcd3d700e4f182bf7e63395584c1f65f7be0e4cfcc95b0c"
+    },
+    "version": "1.0.0"
+  },
+  "decision": {
+    "adapter_output_dir": "/Volumes/Mac/2T训练ai计划/adapter-runtime/training/tiny_lora_smoke_14_2/candidate/mlx_qwen2_5_3b_source_gated_smoke",
+    "backend_id": "mlx_external_venv",
+    "base_model_path": "/Volumes/Mac/2T训练ai计划/adapter-runtime/training/flux_code_candidate_v1/hf_cache/hub/models--mlx-community--Qwen2.5-3B-Instruct-4bit/snapshots/4f83f8f146fdf28b512a06562b671d7af4fab457",
+    "blocked_prerequisites": [],
+    "bounded_training": {
+      "batch_size": 1,
+      "iters": 1,
+      "max_seq_length": 128,
+      "num_layers": 1,
+      "save_every": 1
+    },
+    "can_train_without_install_or_download": true,
+    "command_template": [
+      "/Volumes/Mac/2T训练ai计划/adapter-runtime/.venv-mlx/bin/python",
+      "-m",
+      "mlx_lm",
+      "lora",
+      "--model",
+      "/Volumes/Mac/2T训练ai计划/adapter-runtime/training/flux_code_candidate_v1/hf_cache/hub/models--mlx-community--Qwen2.5-3B-Instruct-4bit/snapshots/4f83f8f146fdf28b512a06562b671d7af4fab457",
+      "--train",
+      "--data",
+      "/Volumes/Mac/2T训练ai计划/adapter-runtime/training/tiny_lora_smoke_14_2/mlx_data",
+      "--fine-tune-type",
+      "lora",
+      "--adapter-path",
+      "/Volumes/Mac/2T训练ai计划/adapter-runtime/training/tiny_lora_smoke_14_2/candidate/mlx_qwen2_5_3b_source_gated_smoke",
+      "--iters",
+      "1",
+      "--batch-size",
+      "1",
+      "--max-seq-length",
+      "128",
+      "--num-layers",
+      "1",
+      "--learning-rate",
+      "1e-5",
+      "--val-batches",
+      "1",
+      "--steps-per-report",
+      "1",
+      "--steps-per-eval",
+      "1",
+      "--save-every",
+      "1",
+      "--grad-checkpoint",
+      "--mask-prompt"
+    ],
+    "dataset_materialization": {
+      "policy": "derive train/valid/test JSONL only from the 13.2 source-gated pack",
+      "source_pack_eval": "flux/tests/fixtures/training_pipeline/source_gated_pack/eval.jsonl",
+      "source_pack_train": "flux/tests/fixtures/training_pipeline/source_gated_pack/train.jsonl",
+      "target_data_dir": "/Volumes/Mac/2T训练ai计划/adapter-runtime/training/tiny_lora_smoke_14_2/mlx_data",
+      "test_target": "/Volumes/Mac/2T训练ai计划/adapter-runtime/training/tiny_lora_smoke_14_2/mlx_data/test.jsonl",
+      "train_target": "/Volumes/Mac/2T训练ai计划/adapter-runtime/training/tiny_lora_smoke_14_2/mlx_data/train.jsonl",
+      "valid_target": "/Volumes/Mac/2T训练ai计划/adapter-runtime/training/tiny_lora_smoke_14_2/mlx_data/valid.jsonl"
+    },
+    "dataset_pack_manifest": "flux/tests/fixtures/training_pipeline/source_gated_pack/tiny_2t_smoke_pack.v1.json",
+    "environment_template": {
+      "HF_DATASETS_OFFLINE": "1",
+      "HF_HOME": "/Volumes/Mac/2T训练ai计划/adapter-runtime/training/tiny_lora_smoke_14_2/hf_cache",
+      "HF_HUB_CACHE": "/Volumes/Mac/2T训练ai计划/adapter-runtime/training/tiny_lora_smoke_14_2/hf_cache/hub",
+      "HF_HUB_OFFLINE": "1",
+      "TOKENIZERS_PARALLELISM": "false",
+      "TRANSFORMERS_OFFLINE": "1"
+    },
+    "next_unblocked_task": "14.2 Tiny MLX LoRA Training Smoke",
+    "output_root": "/Volumes/Mac/2T训练ai计划/adapter-runtime/training/tiny_lora_smoke_14_2",
+    "requires_dataset_materialization": true,
+    "selected_path_id": "mlx_lm_lora_external_venv_local_qwen2_5_3b_4bit",
+    "status": "selected_next_path",
+    "why_selected": [
+      "MLX/MLX-LM is present in the external adapter-runtime venv",
+      "a local MLX/HF safetensors base snapshot exists on an approved 2T plan volume",
+      "the required dataset input is the 13.2 source-gated tiny pack",
+      "the selected command uses a local model path and offline cache settings"
+    ]
+  },
+  "historical_adapter_training_artifacts": {
+    "adapter_config_count": 7,
+    "adapter_safetensors_count": 30,
+    "blocked_for_training_reason": "historical inventory-only artifacts are not reused as new training input",
+    "exists": true,
+    "experiments": [
+      {
+        "adapter_config": "/Volumes/Mac/2T训练ai计划/adapter-runtime/training/flux_code_candidate_v1/candidate/mlx_qwen2_5_3b_lora/adapter_config.json",
+        "fine_tune_type": "lora",
+        "iters": 20,
+        "latest_adapter_file": "/Volumes/Mac/2T训练ai计划/adapter-runtime/training/flux_code_candidate_v1/candidate/mlx_qwen2_5_3b_lora/adapters.safetensors",
+        "model": "mlx-community/Qwen2.5-3B-Instruct-4bit",
+        "num_layers": 8,
+        "path": "/Volumes/Mac/2T训练ai计划/adapter-runtime/training/flux_code_candidate_v1/candidate/mlx_qwen2_5_3b_lora",
+        "rank": 8,
+        "safetensors_count": 3
+      },
+      {
+        "adapter_config": "/Volumes/Mac/2T训练ai计划/adapter-runtime/training/flux_code_candidate_v1/candidate/mlx_qwen2_5_3b_sft_v1/adapter_config.json",
+        "fine_tune_type": "lora",
+        "iters": 200,
+        "latest_adapter_file": "/Volumes/Mac/2T训练ai计划/adapter-runtime/training/flux_code_candidate_v1/candidate/mlx_qwen2_5_3b_sft_v1/adapters.safetensors",
+        "model": "mlx-community/Qwen2.5-3B-Instruct-4bit",
+        "num_layers": 8,
+        "path": "/Volumes/Mac/2T训练ai计划/adapter-runtime/training/flux_code_candidate_v1/candidate/mlx_qwen2_5_3b_sft_v1",
+        "rank": 8,
+        "safetensors_count": 5
+      },
+      {
+        "adapter_config": "/Volumes/Mac/2T训练ai计划/adapter-runtime/training/flux_code_candidate_v1/candidate/mlx_qwen2_5_3b_sft_v2/adapter_config.json",
+        "fine_tune_type": "lora",
+        "iters": 220,
+        "latest_adapter_file": "/Volumes/Mac/2T训练ai计划/adapter-runtime/training/flux_code_candidate_v1/candidate/mlx_qwen2_5_3b_sft_v2/adapters.safetensors",
+        "model": "mlx-community/Qwen2.5-3B-Instruct-4bit",
+        "num_layers": 8,
+        "path": "/Volumes/Mac/2T训练ai计划/adapter-runtime/training/flux_code_candidate_v1/candidate/mlx_qwen2_5_3b_sft_v2",
+        "rank": 8,
+        "safetensors_count": 3
+      },
+      {
+        "adapter_config": "/Volumes/Mac/2T训练ai计划/adapter-runtime/training/flux_code_candidate_v1/candidate/mlx_qwen2_5_3b_sft_v2_base_aggr/adapter_config.json",
+        "fine_tune_type": "lora",
+        "iters": 220,
+        "latest_adapter_file": "/Volumes/Mac/2T训练ai计划/adapter-runtime/training/flux_code_candidate_v1/candidate/mlx_qwen2_5_3b_sft_v2_base_aggr/adapters.safetensors",
+        "model": "mlx-community/Qwen2.5-3B-Instruct-4bit",
+        "num_layers": 8,
+        "path": "/Volumes/Mac/2T训练ai计划/adapter-runtime/training/flux_code_candidate_v1/candidate/mlx_qwen2_5_3b_sft_v2_base_aggr",
+        "rank": 8,
+        "safetensors_count": 5
+      },
+      {
+        "adapter_config": "/Volumes/Mac/2T训练ai计划/adapter-runtime/training/flux_code_candidate_v1/candidate/mlx_qwen2_5_3b_sft_v2_layers16/adapter_config.json",
+        "fine_tune_type": "lora",
+        "iters": 220,
+        "latest_adapter_file": "/Volumes/Mac/2T训练ai计划/adapter-runtime/training/flux_code_candidate_v1/candidate/mlx_qwen2_5_3b_sft_v2_layers16/adapters.safetensors",
+        "model": "mlx-community/Qwen2.5-3B-Instruct-4bit",
+        "num_layers": 16,
+        "path": "/Volumes/Mac/2T训练ai计划/adapter-runtime/training/flux_code_candidate_v1/candidate/mlx_qwen2_5_3b_sft_v2_layers16",
+        "rank": 8,
+        "safetensors_count": 5
+      },
+      {
+        "adapter_config": "/Volumes/Mac/2T训练ai计划/adapter-runtime/training/flux_code_candidate_v1/candidate/mlx_qwen2_5_3b_sft_v2_lr2/adapter_config.json",
+        "fine_tune_type": "lora",
+        "iters": 220,
+        "latest_adapter_file": "/Volumes/Mac/2T训练ai计划/adapter-runtime/training/flux_code_candidate_v1/candidate/mlx_qwen2_5_3b_sft_v2_lr2/adapters.safetensors",
+        "model": "mlx-community/Qwen2.5-3B-Instruct-4bit",
+        "num_layers": 8,
+        "path": "/Volumes/Mac/2T训练ai计划/adapter-runtime/training/flux_code_candidate_v1/candidate/mlx_qwen2_5_3b_sft_v2_lr2",
+        "rank": 8,
+        "safetensors_count": 5
+      },
+      {
+        "adapter_config": "/Volumes/Mac/2T训练ai计划/adapter-runtime/training/flux_code_candidate_v1/candidate/mlx_qwen2_5_3b_sft_v2_lr5_fast/adapter_config.json",
+        "fine_tune_type": "lora",
+        "iters": 120,
+        "latest_adapter_file": "/Volumes/Mac/2T训练ai计划/adapter-runtime/training/flux_code_candidate_v1/candidate/mlx_qwen2_5_3b_sft_v2_lr5_fast/adapters.safetensors",
+        "model": "mlx-community/Qwen2.5-3B-Instruct-4bit",
+        "num_layers": 8,
+        "path": "/Volumes/Mac/2T训练ai计划/adapter-runtime/training/flux_code_candidate_v1/candidate/mlx_qwen2_5_3b_sft_v2_lr5_fast",
+        "rank": 8,
+        "safetensors_count": 4
+      }
+    ],
+    "root": "/Volumes/Mac/2T训练ai计划/adapter-runtime/training/flux_code_candidate_v1/candidate",
+    "total_adapter_safetensors_bytes": 466053960,
+    "trainable_for_14_1": false
+  },
+  "model_inventory": {
+    "inference_only_gguf_fixtures": [
+      {
+        "blocked_for_training_reason": "GGUF fixture is approved for runtime smoke/inference only",
+        "bytes": 483116416,
+        "format": "gguf_base_runtime_fixture",
+        "inference_only": true,
+        "path": "/Volumes/RSnew_HardDisk/2T训练ai计划/model-fixtures/tinyllama-1.1b-chat-v1.0/base/tinyllama-1.1b-chat-v1.0.Q2_K.gguf",
+        "source_id": "runtime-tinyllama-base-gguf",
+        "trainable_base_format": false,
+        "trainable_in_source_manifest": false
+      },
+      {
+        "blocked_for_training_reason": "GGUF fixture is approved for runtime smoke/inference only",
+        "bytes": 9023744,
+        "format": "gguf_lora_runtime_fixture",
+        "inference_only": true,
+        "path": "/Volumes/RSnew_HardDisk/2T训练ai计划/model-fixtures/tinyllama-1.1b-chat-v1.0/lora/Bob-tinyllma-law-lora-f16.gguf",
+        "source_id": "runtime-tinyllama-law-lora-gguf",
+        "trainable_base_format": false,
+        "trainable_in_source_manifest": false
+      }
+    ],
+    "scan_roots": [
+      {
+        "exists": true,
+        "path": "/Volumes/Mac/2T训练ai计划",
+        "under_system_disk": false
+      },
+      {
+        "exists": true,
+        "path": "/Volumes/RSnew_HardDisk/2T训练ai计划",
+        "under_system_disk": false
+      }
+    ],
+    "summary": {
+      "inference_only_gguf_count": 2,
+      "trainable_base_candidate_count": 1
+    },
+    "trainable_base_candidates": [
+      {
+        "architectures": [
+          "Qwen2ForCausalLM"
+        ],
+        "config_path": "/Volumes/Mac/2T训练ai计划/adapter-runtime/training/flux_code_candidate_v1/hf_cache/hub/models--mlx-community--Qwen2.5-3B-Instruct-4bit/blobs/52de1c37b6e5c5f74d43973c65779cea39b4b7a7",
+        "config_sha256": "ceb97c46fe17f523ac42c0f0254fd18d9589f8725f0bbbe0bef541f8ef84547a",
+        "format": "mlx_hf_safetensors_snapshot",
+        "inference_only": false,
+        "local_cache_snapshot": true,
+        "model_id_hint": "mlx-community/Qwen2.5-3B-Instruct-4bit",
+        "model_type": "qwen2",
+        "path": "/Volumes/Mac/2T训练ai计划/adapter-runtime/training/flux_code_candidate_v1/hf_cache/hub/models--mlx-community--Qwen2.5-3B-Instruct-4bit/snapshots/4f83f8f146fdf28b512a06562b671d7af4fab457",
+        "quantization": {
+          "bits": 4,
+          "group_size": 64
+        },
+        "source_manifest_entry": null,
+        "tokenizer_files": [
+          {
+            "bytes": 7031673,
+            "is_symlink": true,
+            "name": "tokenizer.json"
+          },
+          {
+            "bytes": 2776833,
+            "is_symlink": true,
+            "name": "vocab.json"
+          }
+        ],
+        "total_weight_bytes": 1736293090,
+        "trainable_base_format": true,
+        "usable_for_next_tiny_lora_smoke": true,
+        "weight_files": [
+          {
+            "bytes": 1736293090,
+            "is_symlink": true,
+            "name": "model.safetensors",
+            "path": "/Volumes/Mac/2T训练ai计划/adapter-runtime/training/flux_code_candidate_v1/hf_cache/hub/models--mlx-community--Qwen2.5-3B-Instruct-4bit/blobs/f212cf6fb9923281a09c135e05d43a052ee5ef7121f5b1dc0b0fb2de80f97cfd"
+          }
+        ]
+      }
+    ]
+  },
+  "policy_doc": "docs/tiny-lora-training-preflight.md",
+  "report_date": "2026-07-08",
+  "safety": {
+    "dataset_downloads_attempted": false,
+    "large_scale_training_started": false,
+    "model_downloads_attempted": false,
+    "network_access_attempted": false,
+    "packages_installed": false,
+    "system_disk_model_write_targets": [],
+    "system_disk_model_writes_attempted": false,
+    "training_started": false
+  },
+  "schema_version": 1,
+  "storage_rule": "future training outputs must stay under external 2T plan volumes",
+  "task_id": "14.1 Tiny LoRA Training Preflight",
+  "training_backends": {
+    "active_python": {
+      "packages": {
+        "accelerate": {
+          "installed": false,
+          "missing_reason": "not_installed",
+          "version": null
+        },
+        "datasets": {
+          "installed": false,
+          "missing_reason": "not_installed",
+          "version": null
+        },
+        "mlx": {
+          "installed": false,
+          "missing_reason": "not_installed",
+          "version": null
+        },
+        "mlx-lm": {
+          "installed": false,
+          "missing_reason": "not_installed",
+          "version": null
+        },
+        "peft": {
+          "installed": false,
+          "missing_reason": "not_installed",
+          "version": null
+        },
+        "torch": {
+          "installed": true,
+          "missing_reason": null,
+          "version": "2.6.0"
+        },
+        "transformers": {
+          "installed": true,
+          "missing_reason": null,
+          "version": "4.46.3"
+        }
+      },
+      "path": "/Volumes/Mac/Applications/Xcode.app/Contents/Developer/usr/bin/python3"
+    },
+    "llamacpp_finetune": {
+      "available": true,
+      "help_flags": {
+        "--file": true,
+        "--lora": true,
+        "--model": true,
+        "--offline": true
+      },
+      "llama_cli_version": "version: 9010 (d05fe1d7d)",
+      "missing": [],
+      "not_selected_reason": "current approved GGUF fixture is inference/runtime-only; first trainable path uses local MLX/HF safetensors format",
+      "path": "/opt/homebrew/bin/llama-finetune",
+      "selected_for_next_training": false,
+      "version": "version: 9010 (d05fe1d7d)"
+    },
+    "mlx_external_venv": {
+      "available": true,
+      "command": "/Volumes/Mac/2T训练ai计划/adapter-runtime/.venv-mlx/bin/mlx_lm.lora",
+      "help_flags": {
+        "--adapter-path": true,
+        "--data": true,
+        "--iters": true,
+        "--model": true,
+        "--train": true
+      },
+      "missing": [],
+      "packages": {
+        "accelerate": {
+          "installed": false,
+          "missing_reason": "not_installed",
+          "version": null
+        },
+        "datasets": {
+          "installed": false,
+          "missing_reason": "not_installed",
+          "version": null
+        },
+        "mlx": {
+          "installed": true,
+          "missing_reason": null,
+          "version": "0.31.2"
+        },
+        "mlx-lm": {
+          "installed": true,
+          "missing_reason": null,
+          "version": "0.31.3"
+        },
+        "peft": {
+          "installed": false,
+          "missing_reason": "not_installed",
+          "version": null
+        },
+        "torch": {
+          "installed": false,
+          "missing_reason": "not_installed",
+          "version": null
+        },
+        "transformers": {
+          "installed": true,
+          "missing_reason": null,
+          "version": "5.13.0"
+        }
+      },
+      "path": "/Volumes/Mac/2T训练ai计划/adapter-runtime/.venv-mlx",
+      "python": "/Volumes/Mac/2T训练ai计划/adapter-runtime/.venv-mlx/bin/python"
+    },
+    "peft_transformers_active_python": {
+      "available": false,
+      "missing": [
+        "peft",
+        "datasets",
+        "accelerate"
+      ],
+      "packages": {
+        "accelerate": {
+          "installed": false,
+          "missing_reason": "not_installed",
+          "version": null
+        },
+        "datasets": {
+          "installed": false,
+          "missing_reason": "not_installed",
+          "version": null
+        },
+        "mlx": {
+          "installed": false,
+          "missing_reason": "not_installed",
+          "version": null
+        },
+        "mlx-lm": {
+          "installed": false,
+          "missing_reason": "not_installed",
+          "version": null
+        },
+        "peft": {
+          "installed": false,
+          "missing_reason": "not_installed",
+          "version": null
+        },
+        "torch": {
+          "installed": true,
+          "missing_reason": null,
+          "version": "2.6.0"
+        },
+        "transformers": {
+          "installed": true,
+          "missing_reason": null,
+          "version": "4.46.3"
+        }
+      },
+      "python": "/Volumes/Mac/Applications/Xcode.app/Contents/Developer/usr/bin/python3"
+    }
+  },
+  "training_scripts": [
+    {
+      "path": "/Volumes/Mac/2T训练ai计划/Flux/flux/tests/llamacpp_lora_attach_prototype.py",
+      "role": "unknown",
+      "under_plan_root": true
+    },
+    {
+      "path": "/Volumes/Mac/2T训练ai计划/Flux/flux/tests/run_llamacpp_inprocess_lora_attach_smoke.py",
+      "role": "unknown",
+      "under_plan_root": true
+    },
+    {
+      "path": "/Volumes/Mac/2T训练ai计划/Flux/flux/tests/run_real_llama_lora_attach_smoke.py",
+      "role": "unknown",
+      "under_plan_root": true
+    },
+    {
+      "path": "/Volumes/Mac/2T训练ai计划/Flux/flux/tests/run_real_model_api_lora_runtime.py",
+      "role": "unknown",
+      "under_plan_root": true
+    },
+    {
+      "path": "/Volumes/Mac/2T训练ai计划/Flux/flux/tests/run_tiny_lora_training_preflight.py",
+      "role": "unknown",
+      "under_plan_root": true
+    },
+    {
+      "path": "/Volumes/Mac/2T训练ai计划/Flux/flux/tests/run_tiny_mlx_lora_training_smoke.py",
+      "role": "unknown",
+      "under_plan_root": true
+    },
+    {
+      "path": "/Volumes/Mac/2T训练ai计划/adapter-runtime/tools/benchmark_mlx_adapter.py",
+      "role": "unknown",
+      "under_plan_root": true
+    },
+    {
+      "path": "/Volumes/Mac/2T训练ai计划/adapter-runtime/tools/eval_mlx_flux_adapter.py",
+      "role": "unknown",
+      "under_plan_root": true
+    },
+    {
+      "path": "/Volumes/Mac/2T训练ai计划/adapter-runtime/tools/llama_lora_smoke.py",
+      "role": "unknown",
+      "under_plan_root": true
+    },
+    {
+      "path": "/Volumes/Mac/2T训练ai计划/adapter-runtime/tools/prepare_flux_lora_dataset.py",
+      "role": "historical_dataset_preparer",
+      "under_plan_root": true
+    },
+    {
+      "path": "/Volumes/Mac/2T训练ai计划/adapter-runtime/tools/prepare_mlx_lora_dataset.py",
+      "role": "historical_dataset_preparer",
+      "under_plan_root": true
+    },
+    {
+      "path": "/Volumes/Mac/2T训练ai计划/adapter-runtime/tools/prepare_mlx_sft_dataset.py",
+      "role": "historical_dataset_preparer",
+      "under_plan_root": true
+    },
+    {
+      "path": "/Volumes/Mac/2T训练ai计划/adapter-runtime/tools/run_llama_finetune_guarded.py",
+      "role": "historical_guarded_llama_finetune_runner",
+      "under_plan_root": true
+    },
+    {
+      "path": "/Volumes/Mac/2T训练ai计划/adapter-runtime/tools/run_mlx_lora_guarded.py",
+      "role": "historical_guarded_mlx_lora_runner",
+      "under_plan_root": true
+    }
+  ]
+}

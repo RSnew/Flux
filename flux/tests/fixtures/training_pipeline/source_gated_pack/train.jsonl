@@ -1,0 +1,4 @@
+{"domain":"code","prompt":"Write a bounded retry loop.","response":"Use an explicit attempt limit and return the final error after the last attempt.","source_id":"code-smoke-001"}
+{"domain":"code","prompt":"How should file parsing report errors?","response":"Return deterministic errors that include the failing field or offset.","source_id":"code-smoke-002"}
+{"domain":"security","prompt":"How should passwords be stored?","response":"Use a slow salted password hashing function and never store plaintext passwords.","source_id":"security-smoke-001"}
+{"domain":"security","prompt":"What should an auth log avoid?","response":"Avoid writing secrets, bearer tokens, or raw credentials to logs.","source_id":"security-smoke-002"}

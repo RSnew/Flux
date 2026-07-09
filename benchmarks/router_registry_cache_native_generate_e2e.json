@@ -1,0 +1,589 @@
+{
+  "backend": "llama.cpp-c-api",
+  "benchmark": {
+    "adapter": "law_tinyllama_real_lora_v1",
+    "attach_ms": 200.814875,
+    "backend": "llama.cpp-c-api",
+    "base_model_id": "tinyllama-1.1b-chat-v1.0.Q2_K",
+    "cache_hit": false,
+    "cache_items": 1,
+    "detach_ms": 0.012583,
+    "domain": "law",
+    "first_token_ms": 112.917,
+    "generate_ms": 214.034,
+    "kv_cache_bytes": 0,
+    "kv_reuse_hit": false,
+    "kv_reuse_tokens": 0,
+    "load_ms": 5.367792,
+    "mapped_mib": 469.343079,
+    "mmap_ms": 2.109792,
+    "ok": true,
+    "prefetch_bytes": 128,
+    "prefetch_ms": 0.006666,
+    "prompt_hash": "75c1149cd6b6271e01f753851d7d62e5715c926d89630146101dfd8e76c87c1b",
+    "rss_mib": 562.234375,
+    "size_mib": 0.001648,
+    "status": "candidate"
+  },
+  "cache": {
+    "after_close": {
+      "cache_items": 0,
+      "estimated_resident_bytes": 0,
+      "estimated_resident_mib": 0.0,
+      "evictions": 0,
+      "hits": 0,
+      "logical_adapter_bytes": 0,
+      "logical_adapter_mib": 0.0,
+      "mapped_bytes": 0,
+      "mapped_mib": 0.0,
+      "max_items": 1,
+      "max_memory_bytes": 1728,
+      "misses": 1,
+      "rss_bytes": 53002240,
+      "rss_mib": 50.546875
+    },
+    "after_lookup": {
+      "cache_items": 1,
+      "estimated_resident_bytes": 1728,
+      "estimated_resident_mib": 0.001648,
+      "evictions": 0,
+      "hits": 0,
+      "logical_adapter_bytes": 128,
+      "logical_adapter_mib": 0.000122,
+      "mapped_bytes": 1728,
+      "mapped_mib": 0.001648,
+      "max_items": 1,
+      "max_memory_bytes": 1728,
+      "misses": 1,
+      "rss_bytes": 32866304,
+      "rss_mib": 31.34375
+    },
+    "before": {
+      "cache_items": 0,
+      "estimated_resident_bytes": 0,
+      "estimated_resident_mib": 0.0,
+      "evictions": 0,
+      "hits": 0,
+      "logical_adapter_bytes": 0,
+      "logical_adapter_mib": 0.0,
+      "mapped_bytes": 0,
+      "mapped_mib": 0.0,
+      "max_items": 1,
+      "max_memory_bytes": 1728,
+      "misses": 0,
+      "rss_bytes": 32833536,
+      "rss_mib": 31.3125
+    },
+    "lookup": {
+      "adapter_id": "law_tinyllama_real_lora_v1",
+      "cache_hit": false,
+      "cache_miss": true,
+      "mmap_ms": 2.109792,
+      "path": "/Volumes/Mac/2T\u8bad\u7ec3ai\u8ba1\u5212/Flux/flux/tests/fixtures/adapters/candidate/law_tinyllama_real_lora_v1.adpt",
+      "prefetch_bytes": 128,
+      "prefetch_ms": 0.006666,
+      "prefetch_range_count": 1,
+      "resident_item_accounting": {
+        "cache_items_after_lookup": 1,
+        "estimated_resident_bytes": 1728,
+        "logical_adapter_bytes": 128,
+        "mapped_bytes": 1728,
+        "mmap_open": true
+      }
+    },
+    "policy": {
+      "max_items": 1,
+      "max_memory_bytes": 1728
+    }
+  },
+  "cleanup": {
+    "active_lora_count_after_detach": 0,
+    "adapter_mmap_open_before_cache_close": true,
+    "cache_empty_after_close": true,
+    "cache_mapped_bytes_after_close": 0,
+    "detach_called": true,
+    "detach_empty": true,
+    "fallback_backend": null,
+    "native_cleanup_order": [
+      "llama_sampler_free",
+      "llama_batch_free_generation",
+      "llama_batch_free_prompt",
+      "llama_set_adapters_lora_NULL",
+      "llama_adapter_lora_free",
+      "llama_free",
+      "llama_model_free",
+      "llama_backend_free"
+    ]
+  },
+  "created_at": "2026-07-08T11:00:59Z",
+  "limits": {
+    "native_max_supported_tokens": 8,
+    "requested_ctx_size": 128,
+    "requested_threads": 4,
+    "timeout_s": 60.0,
+    "unbounded_token_stream": false
+  },
+  "max_tokens": 6,
+  "model_api": {
+    "attach": {
+      "attached_adapters": [
+        {
+          "adapter_id": "law_tinyllama_real_lora_v1",
+          "base_model_id": "tinyllama-1.1b-chat-v1.0.Q2_K",
+          "domain": "law",
+          "dtype": "f16",
+          "rank": 8,
+          "runtime_bridge": {
+            "backend": "llama.cpp",
+            "base_model": {
+              "bytes": 483116416,
+              "model_id": "tinyllama-1.1b-chat-v1.0.Q2_K",
+              "payload": "gguf_base",
+              "sha256": "030a469a63576d59f601ef5608846b7718eaa884dd820e9aa7493efec1788afa",
+              "uri": "/Volumes/RSnew_HardDisk/2T\u8bad\u7ec3ai\u8ba1\u5212/model-fixtures/tinyllama-1.1b-chat-v1.0/base/tinyllama-1.1b-chat-v1.0.Q2_K.gguf"
+            },
+            "bytes": 9023744,
+            "kind": "external_gguf_lora",
+            "payload": "gguf_lora",
+            "sha256": "687a8a95e3fb9c48cf385db411d1e70d600a428f8410adc46158cab439f286cc",
+            "uri": "/Volumes/RSnew_HardDisk/2T\u8bad\u7ec3ai\u8ba1\u5212/model-fixtures/tinyllama-1.1b-chat-v1.0/lora/Bob-tinyllma-law-lora-f16.gguf"
+          },
+          "scale": 1.0,
+          "status": "candidate"
+        }
+      ],
+      "backend": "llama.cpp-c-api",
+      "base_model_id": "tinyllama-1.1b-chat-v1.0.Q2_K",
+      "ok": true,
+      "operation": "Model.attach_adapter"
+    },
+    "detach": {
+      "attached_adapters": [],
+      "backend": "llama.cpp-c-api",
+      "base_model_id": "tinyllama-1.1b-chat-v1.0.Q2_K",
+      "ok": true,
+      "operation": "Model.detach_adapter"
+    },
+    "generate": {
+      "attached_adapters": [
+        {
+          "adapter_id": "law_tinyllama_real_lora_v1",
+          "base_model_id": "tinyllama-1.1b-chat-v1.0.Q2_K",
+          "domain": "law",
+          "dtype": "f16",
+          "rank": 8,
+          "runtime_bridge": {
+            "backend": "llama.cpp",
+            "base_model": {
+              "bytes": 483116416,
+              "model_id": "tinyllama-1.1b-chat-v1.0.Q2_K",
+              "payload": "gguf_base",
+              "sha256": "030a469a63576d59f601ef5608846b7718eaa884dd820e9aa7493efec1788afa",
+              "uri": "/Volumes/RSnew_HardDisk/2T\u8bad\u7ec3ai\u8ba1\u5212/model-fixtures/tinyllama-1.1b-chat-v1.0/base/tinyllama-1.1b-chat-v1.0.Q2_K.gguf"
+            },
+            "bytes": 9023744,
+            "kind": "external_gguf_lora",
+            "payload": "gguf_lora",
+            "sha256": "687a8a95e3fb9c48cf385db411d1e70d600a428f8410adc46158cab439f286cc",
+            "uri": "/Volumes/RSnew_HardDisk/2T\u8bad\u7ec3ai\u8ba1\u5212/model-fixtures/tinyllama-1.1b-chat-v1.0/lora/Bob-tinyllma-law-lora-f16.gguf"
+          },
+          "scale": 1.0,
+          "status": "candidate"
+        }
+      ],
+      "backend": "llama.cpp-c-api",
+      "base_model_id": "tinyllama-1.1b-chat-v1.0.Q2_K",
+      "llama_cpp_c_api": {
+        "adapter_id": "law_tinyllama_real_lora_v1",
+        "attach_detach_capable": true,
+        "base_model_path": "/Volumes/RSnew_HardDisk/2T\u8bad\u7ec3ai\u8ba1\u5212/model-fixtures/tinyllama-1.1b-chat-v1.0/base/tinyllama-1.1b-chat-v1.0.Q2_K.gguf",
+        "build_metadata": {
+          "cc": "cc",
+          "ggml_pkg_config_version": "0.10.2",
+          "llama_pkg_config_version": "0.0.9010",
+          "pkg_config_cflags_libs": "-I/opt/homebrew/Cellar/llama.cpp/9010/include -I/opt/homebrew/Cellar/ggml/0.10.2/include -L/opt/homebrew/Cellar/llama.cpp/9010/lib -lggml-base -lllama -L/opt/homebrew/Cellar/ggml/0.10.2/lib -lggml",
+          "pkg_config_modules": "llama ggml"
+        },
+        "cleanup_order": [
+          "llama_sampler_free",
+          "llama_batch_free_generation",
+          "llama_batch_free_prompt",
+          "llama_set_adapters_lora_NULL",
+          "llama_adapter_lora_free",
+          "llama_free",
+          "llama_model_free",
+          "llama_backend_free"
+        ],
+        "fallback_backend": null,
+        "fallback_reason": null,
+        "generated_decode_count": 6,
+        "generated_text": " 1. A contract is",
+        "generated_text_hex": "20312e204120636f6e7472616374206973",
+        "generated_text_preview": " 1. A contract is",
+        "generated_text_sha256": "87d8c5e7cc64d2bed2b78aecd8365e02c2fe43f460d5724e1613c53affda2974",
+        "generated_text_truncated": false,
+        "generated_token_decode": "llama_decode",
+        "generated_token_ids": [
+          29871,
+          29896,
+          29889,
+          319,
+          8078,
+          338
+        ],
+        "generated_tokens": 6,
+        "lora_path": "/Volumes/RSnew_HardDisk/2T\u8bad\u7ec3ai\u8ba1\u5212/model-fixtures/tinyllama-1.1b-chat-v1.0/lora/Bob-tinyllma-law-lora-f16.gguf",
+        "lora_scale": 1.0,
+        "metrics": {
+          "block_input_operations": null,
+          "block_output_operations": null,
+          "elapsed_ms": 1324.098834,
+          "first_token_ms": 112.917,
+          "generate_ms": 214.034,
+          "generated_decode_ms": 100.89,
+          "generation_tps": 28.032929,
+          "mapped_bytes": 492140160,
+          "mapped_mib": 469.341431,
+          "max_rss_bytes": 589545472,
+          "output_sha256": "ee91e9385ce37c3097c1b860b7fda5c1cc52f7d297a06660a992228b79f770ed",
+          "page_faults": null,
+          "peak_memory_footprint_bytes": null,
+          "prompt_decode_ms": 112.86,
+          "prompt_tps": null,
+          "rss_mib": 562.234375,
+          "sampling_ms": 0.253,
+          "swaps": null,
+          "wall_ms": 1324.098834
+        },
+        "model_n_gpu_layers": 0,
+        "model_use_mlock": false,
+        "model_use_mmap": true,
+        "native_command": [
+          "/var/folders/p8/v0cd0h550sl4chzltdq2nlsr0000gn/T/flux-llamacpp-c-api-native-generate-9f68_rqk/llamacpp_c_api_generate_smoke",
+          "/Volumes/RSnew_HardDisk/2T\u8bad\u7ec3ai\u8ba1\u5212/model-fixtures/tinyllama-1.1b-chat-v1.0/base/tinyllama-1.1b-chat-v1.0.Q2_K.gguf",
+          "/Volumes/RSnew_HardDisk/2T\u8bad\u7ec3ai\u8ba1\u5212/model-fixtures/tinyllama-1.1b-chat-v1.0/lora/Bob-tinyllma-law-lora-f16.gguf",
+          "Name one legal term about contract law.",
+          "6",
+          "128",
+          "4",
+          "1.000000"
+        ],
+        "native_generate_enabled": true,
+        "prompt_decode": "llama_decode",
+        "prompt_token_count": 9,
+        "returncode": 0,
+        "sampler": "llama_sampler_init_greedy",
+        "source": "flux/runtime/llamacpp_c_api_generate_smoke.c",
+        "stderr_excerpt": "",
+        "stdout_excerpt": "_on_eog=0\ngenerated_text_hex=20312e204120636f6e7472616374206973\ngenerated_text_preview= 1. A contract is\ngenerated_text_truncated=0\nbackend_initialized=1\nbackend_freed=1\nmodel_loaded=1\nmodel_freed=1\ncontext_created=1\ncontext_freed=1\nlora_loaded=1\nlora_attach_succeeded=1\nlora_detach_attempted=1\nlora_detached=1\nlora_freed=1\nsampler_created=1\nsampler_freed=1\nprompt_batch_created=1\nprompt_batch_freed=1\ngeneration_batch_created=1\ngeneration_batch_freed=1\nattach_result=0\ndetach_result=0\nprompt_decode_result=0\nlast_decode_result=0\nactive_lora_count_after_detach=0\ncleanup_order=llama_sampler_free,llama_batch_free_generation,llama_batch_free_prompt,llama_set_adapters_lora_NULL,llama_adapter_lora_free,llama_free,llama_model_free,llama_backend_free\nall_acquired_handles_released=1\nsupports_mmap=1\nsupports_mlock=1\nsupports_gpu_offload=1\nllama_max_devices=16\nmodel_size_bytes=481406976\nmodel_n_params=1100048384\nmodel_n_layer=22\nmodel_desc=llama 1B Q2_K - Medium\nvocab_n_tokens=32000\nggml_backend_load_all_us=57292\nbackend_init_us=1\nmodel_load_us=57008\ncontext_init_us=1461\nlora_load_us=2281\nlora_attach_us=2\ntokenize_us=42\nsampler_init_us=2\nprompt_decode_us=112860\nsampling_us=253\ngenerated_decode_us=100890\nfirst_token_us=112917\ngenerate_us=214034\nlora_detach_us=1\nsampler_free_us=4\nprompt_batch_free_us=0\ngeneration_batch_free_us=0\nlora_free_us=136\ncontext_free_us=166\nmodel_free_us=6862\nbackend_free_us=1\ntotal_us=339316\nrss_before_bytes=1933312\nrss_after_backend_init_bytes=44711936\nrss_after_model_load_bytes=534003712\nrss_after_context_init_bytes=540884992\nrss_after_lora_load_bytes=550158336\nrss_after_lora_attach_bytes=550158336\nrss_after_prompt_decode_bytes=554713088\nrss_after_generate_bytes=554762240\nrss_after_sampler_free_bytes=554762240\nrss_after_batches_free_bytes=554762240\nrss_after_lora_detach_bytes=554762240\nrss_after_lora_free_bytes=545685504\nrss_after_context_free_bytes=537935872\nrss_after_model_free_bytes=56393728\nrss_after_backend_free_bytes=56393728\nmax_rss_bytes=589545472\n",
+        "stopped_on_eog": false,
+        "tokenizer": "llama_tokenize"
+      },
+      "max_tokens": 6,
+      "ok": true,
+      "operation": "Model.generate",
+      "prompt_hash": "75c1149cd6b6271e01f753851d7d62e5715c926d89630146101dfd8e76c87c1b",
+      "text": " 1. A contract is"
+    },
+    "open": {
+      "backend": "llama.cpp-c-api",
+      "backend_available": true,
+      "base_model_id": "tinyllama-1.1b-chat-v1.0.Q2_K",
+      "base_path": "/Volumes/RSnew_HardDisk/2T\u8bad\u7ec3ai\u8ba1\u5212/model-fixtures/tinyllama-1.1b-chat-v1.0/base/tinyllama-1.1b-chat-v1.0.Q2_K.gguf",
+      "ok": true,
+      "operation": "Model.open"
+    }
+  },
+  "native_generate_detail": {
+    "adapter_id": "law_tinyllama_real_lora_v1",
+    "attach_detach_capable": true,
+    "base_model_path": "/Volumes/RSnew_HardDisk/2T\u8bad\u7ec3ai\u8ba1\u5212/model-fixtures/tinyllama-1.1b-chat-v1.0/base/tinyllama-1.1b-chat-v1.0.Q2_K.gguf",
+    "build_metadata": {
+      "cc": "cc",
+      "ggml_pkg_config_version": "0.10.2",
+      "llama_pkg_config_version": "0.0.9010",
+      "pkg_config_cflags_libs": "-I/opt/homebrew/Cellar/llama.cpp/9010/include -I/opt/homebrew/Cellar/ggml/0.10.2/include -L/opt/homebrew/Cellar/llama.cpp/9010/lib -lggml-base -lllama -L/opt/homebrew/Cellar/ggml/0.10.2/lib -lggml",
+      "pkg_config_modules": "llama ggml"
+    },
+    "cleanup_order": [
+      "llama_sampler_free",
+      "llama_batch_free_generation",
+      "llama_batch_free_prompt",
+      "llama_set_adapters_lora_NULL",
+      "llama_adapter_lora_free",
+      "llama_free",
+      "llama_model_free",
+      "llama_backend_free"
+    ],
+    "fallback_backend": null,
+    "fallback_reason": null,
+    "generated_decode_count": 6,
+    "generated_text": " 1. A contract is",
+    "generated_text_hex": "20312e204120636f6e7472616374206973",
+    "generated_text_preview": " 1. A contract is",
+    "generated_text_sha256": "87d8c5e7cc64d2bed2b78aecd8365e02c2fe43f460d5724e1613c53affda2974",
+    "generated_text_truncated": false,
+    "generated_token_decode": "llama_decode",
+    "generated_token_ids": [
+      29871,
+      29896,
+      29889,
+      319,
+      8078,
+      338
+    ],
+    "generated_tokens": 6,
+    "lora_path": "/Volumes/RSnew_HardDisk/2T\u8bad\u7ec3ai\u8ba1\u5212/model-fixtures/tinyllama-1.1b-chat-v1.0/lora/Bob-tinyllma-law-lora-f16.gguf",
+    "lora_scale": 1.0,
+    "metrics": {
+      "block_input_operations": null,
+      "block_output_operations": null,
+      "elapsed_ms": 1324.098834,
+      "first_token_ms": 112.917,
+      "generate_ms": 214.034,
+      "generated_decode_ms": 100.89,
+      "generation_tps": 28.032929,
+      "mapped_bytes": 492140160,
+      "mapped_mib": 469.341431,
+      "max_rss_bytes": 589545472,
+      "output_sha256": "ee91e9385ce37c3097c1b860b7fda5c1cc52f7d297a06660a992228b79f770ed",
+      "page_faults": null,
+      "peak_memory_footprint_bytes": null,
+      "prompt_decode_ms": 112.86,
+      "prompt_tps": null,
+      "rss_mib": 562.234375,
+      "sampling_ms": 0.253,
+      "swaps": null,
+      "wall_ms": 1324.098834
+    },
+    "model_n_gpu_layers": 0,
+    "model_use_mlock": false,
+    "model_use_mmap": true,
+    "native_command": [
+      "/var/folders/p8/v0cd0h550sl4chzltdq2nlsr0000gn/T/flux-llamacpp-c-api-native-generate-9f68_rqk/llamacpp_c_api_generate_smoke",
+      "/Volumes/RSnew_HardDisk/2T\u8bad\u7ec3ai\u8ba1\u5212/model-fixtures/tinyllama-1.1b-chat-v1.0/base/tinyllama-1.1b-chat-v1.0.Q2_K.gguf",
+      "/Volumes/RSnew_HardDisk/2T\u8bad\u7ec3ai\u8ba1\u5212/model-fixtures/tinyllama-1.1b-chat-v1.0/lora/Bob-tinyllma-law-lora-f16.gguf",
+      "Name one legal term about contract law.",
+      "6",
+      "128",
+      "4",
+      "1.000000"
+    ],
+    "native_generate_enabled": true,
+    "prompt_decode": "llama_decode",
+    "prompt_token_count": 9,
+    "returncode": 0,
+    "sampler": "llama_sampler_init_greedy",
+    "source": "flux/runtime/llamacpp_c_api_generate_smoke.c",
+    "stderr_excerpt": "",
+    "stdout_excerpt": "_on_eog=0\ngenerated_text_hex=20312e204120636f6e7472616374206973\ngenerated_text_preview= 1. A contract is\ngenerated_text_truncated=0\nbackend_initialized=1\nbackend_freed=1\nmodel_loaded=1\nmodel_freed=1\ncontext_created=1\ncontext_freed=1\nlora_loaded=1\nlora_attach_succeeded=1\nlora_detach_attempted=1\nlora_detached=1\nlora_freed=1\nsampler_created=1\nsampler_freed=1\nprompt_batch_created=1\nprompt_batch_freed=1\ngeneration_batch_created=1\ngeneration_batch_freed=1\nattach_result=0\ndetach_result=0\nprompt_decode_result=0\nlast_decode_result=0\nactive_lora_count_after_detach=0\ncleanup_order=llama_sampler_free,llama_batch_free_generation,llama_batch_free_prompt,llama_set_adapters_lora_NULL,llama_adapter_lora_free,llama_free,llama_model_free,llama_backend_free\nall_acquired_handles_released=1\nsupports_mmap=1\nsupports_mlock=1\nsupports_gpu_offload=1\nllama_max_devices=16\nmodel_size_bytes=481406976\nmodel_n_params=1100048384\nmodel_n_layer=22\nmodel_desc=llama 1B Q2_K - Medium\nvocab_n_tokens=32000\nggml_backend_load_all_us=57292\nbackend_init_us=1\nmodel_load_us=57008\ncontext_init_us=1461\nlora_load_us=2281\nlora_attach_us=2\ntokenize_us=42\nsampler_init_us=2\nprompt_decode_us=112860\nsampling_us=253\ngenerated_decode_us=100890\nfirst_token_us=112917\ngenerate_us=214034\nlora_detach_us=1\nsampler_free_us=4\nprompt_batch_free_us=0\ngeneration_batch_free_us=0\nlora_free_us=136\ncontext_free_us=166\nmodel_free_us=6862\nbackend_free_us=1\ntotal_us=339316\nrss_before_bytes=1933312\nrss_after_backend_init_bytes=44711936\nrss_after_model_load_bytes=534003712\nrss_after_context_init_bytes=540884992\nrss_after_lora_load_bytes=550158336\nrss_after_lora_attach_bytes=550158336\nrss_after_prompt_decode_bytes=554713088\nrss_after_generate_bytes=554762240\nrss_after_sampler_free_bytes=554762240\nrss_after_batches_free_bytes=554762240\nrss_after_lora_detach_bytes=554762240\nrss_after_lora_free_bytes=545685504\nrss_after_context_free_bytes=537935872\nrss_after_model_free_bytes=56393728\nrss_after_backend_free_bytes=56393728\nmax_rss_bytes=589545472\n",
+    "stopped_on_eog": false,
+    "tokenizer": "llama_tokenize"
+  },
+  "ok": true,
+  "operation": "Router.route -> AdapterRegistry.get -> AdapterCache.get_with_accounting -> Model.generate",
+  "prompt": "Name one legal term about contract law.",
+  "prompt_hash": "75c1149cd6b6271e01f753851d7d62e5715c926d89630146101dfd8e76c87c1b",
+  "registry": {
+    "count_by_domain": {
+      "code": 1,
+      "flux": 1,
+      "law": 1,
+      "security": 1
+    },
+    "count_by_status": {
+      "archive": 1,
+      "candidate": 2,
+      "stable": 1
+    },
+    "entry_count": 4,
+    "registry_ms": 0.797708,
+    "root": "/Volumes/Mac/2T\u8bad\u7ec3ai\u8ba1\u5212/Flux/flux/tests/fixtures/adapters",
+    "selected": {
+      "adapter_id": "law_tinyllama_real_lora_v1",
+      "base_model_id": "tinyllama-1.1b-chat-v1.0.Q2_K",
+      "domain": "law",
+      "path": "/Volumes/Mac/2T\u8bad\u7ec3ai\u8ba1\u5212/Flux/flux/tests/fixtures/adapters/candidate/law_tinyllama_real_lora_v1.adpt",
+      "status": "candidate",
+      "valid_from": "2026-07-08",
+      "version": "v1"
+    }
+  },
+  "router_decision": {
+    "as_of": "2026-07-08",
+    "base_model_id": "tinyllama-1.1b-chat-v1.0.Q2_K",
+    "domain_candidates": [
+      {
+        "domain": "law",
+        "matched_keywords": [
+          "law",
+          "legal",
+          "contract",
+          "term"
+        ],
+        "rationale": [
+          "domain=law",
+          "matched_keywords=law,legal,contract,term",
+          "keyword_score=3.900000"
+        ],
+        "score": 3.9
+      }
+    ],
+    "route_ms": 0.263167,
+    "router": "v0_keyword",
+    "ruleset": "phase12_law_native_e2e",
+    "selected_adapter_id": "law_tinyllama_real_lora_v1",
+    "selected_adapters": [
+      {
+        "adapter_id": "law_tinyllama_real_lora_v1",
+        "base_model_id": "tinyllama-1.1b-chat-v1.0.Q2_K",
+        "domain": "law",
+        "rationale": [
+          "domain=law",
+          "matched_keywords=law,legal,contract,term",
+          "keyword_score=3.900000",
+          "adapter=law_tinyllama_real_lora_v1",
+          "status=candidate boost=0.15",
+          "confidence=0.50"
+        ],
+        "score": 4.1,
+        "status": "candidate",
+        "version": "v1"
+      }
+    ],
+    "top_k": 1
+  },
+  "schema_version": 1,
+  "selected_adapter": {
+    "adapter_id": "law_tinyllama_real_lora_v1",
+    "approved_real_lora_bridge": {
+      "adapter_id": true,
+      "base_bytes": 483116416,
+      "base_path": "/Volumes/RSnew_HardDisk/2T\u8bad\u7ec3ai\u8ba1\u5212/model-fixtures/tinyllama-1.1b-chat-v1.0/base/tinyllama-1.1b-chat-v1.0.Q2_K.gguf",
+      "base_sha256": "030a469a63576d59f601ef5608846b7718eaa884dd820e9aa7493efec1788afa",
+      "domain": true,
+      "lora_bytes": 9023744,
+      "lora_path": "/Volumes/RSnew_HardDisk/2T\u8bad\u7ec3ai\u8ba1\u5212/model-fixtures/tinyllama-1.1b-chat-v1.0/lora/Bob-tinyllma-law-lora-f16.gguf",
+      "lora_sha256": "687a8a95e3fb9c48cf385db411d1e70d600a428f8410adc46158cab439f286cc",
+      "status": true
+    },
+    "base_model_id": "tinyllama-1.1b-chat-v1.0.Q2_K",
+    "bytes": 1728,
+    "dtype": "f16",
+    "metadata": {
+      "adapter_id": "law_tinyllama_real_lora_v1",
+      "base": "tinyllama-1.1b-chat-v1.0.Q2_K",
+      "confidence": 0.5,
+      "created_at": "2026-07-08T00:00:00Z",
+      "domain": "law",
+      "dtype": "f16",
+      "eval_score": {
+        "name": "real-llama-lora-attach-smoke",
+        "passed": true,
+        "score": 1.0,
+        "threshold": 1.0
+      },
+      "name": "TinyLlama Law Real LoRA Reference v1",
+      "rank": 8,
+      "runtime_bridge": {
+        "backend": "llama.cpp",
+        "base_model": {
+          "bytes": 483116416,
+          "model_id": "tinyllama-1.1b-chat-v1.0.Q2_K",
+          "payload": "gguf_base",
+          "sha256": "030a469a63576d59f601ef5608846b7718eaa884dd820e9aa7493efec1788afa",
+          "uri": "/Volumes/RSnew_HardDisk/2T\u8bad\u7ec3ai\u8ba1\u5212/model-fixtures/tinyllama-1.1b-chat-v1.0/base/tinyllama-1.1b-chat-v1.0.Q2_K.gguf"
+        },
+        "bytes": 9023744,
+        "kind": "external_gguf_lora",
+        "payload": "gguf_lora",
+        "sha256": "687a8a95e3fb9c48cf385db411d1e70d600a428f8410adc46158cab439f286cc",
+        "uri": "/Volumes/RSnew_HardDisk/2T\u8bad\u7ec3ai\u8ba1\u5212/model-fixtures/tinyllama-1.1b-chat-v1.0/lora/Bob-tinyllma-law-lora-f16.gguf"
+      },
+      "source_dataset": {
+        "name": "tinyllama-law-real-lora-smoke",
+        "rows": 1,
+        "sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+        "uri": "fixture://tinyllama-law-real-lora-smoke"
+      },
+      "status": "candidate",
+      "supersedes": [],
+      "valid_from": "2026-07-08",
+      "version": "v1"
+    },
+    "path": "/Volumes/Mac/2T\u8bad\u7ec3ai\u8ba1\u5212/Flux/flux/tests/fixtures/adapters/candidate/law_tinyllama_real_lora_v1.adpt",
+    "rank": 8,
+    "registry_domain": "law",
+    "registry_status": "candidate",
+    "registry_valid_from": "2026-07-08",
+    "registry_version": "v1",
+    "relative_path": "flux/tests/fixtures/adapters/candidate/law_tinyllama_real_lora_v1.adpt",
+    "runtime_bridge": {
+      "backend": "llama.cpp",
+      "base_model": {
+        "bytes": 483116416,
+        "model_id": "tinyllama-1.1b-chat-v1.0.Q2_K",
+        "payload": "gguf_base",
+        "sha256": "030a469a63576d59f601ef5608846b7718eaa884dd820e9aa7493efec1788afa",
+        "uri": "/Volumes/RSnew_HardDisk/2T\u8bad\u7ec3ai\u8ba1\u5212/model-fixtures/tinyllama-1.1b-chat-v1.0/base/tinyllama-1.1b-chat-v1.0.Q2_K.gguf"
+      },
+      "bytes": 9023744,
+      "kind": "external_gguf_lora",
+      "payload": "gguf_lora",
+      "sha256": "687a8a95e3fb9c48cf385db411d1e70d600a428f8410adc46158cab439f286cc",
+      "uri": "/Volumes/RSnew_HardDisk/2T\u8bad\u7ec3ai\u8ba1\u5212/model-fixtures/tinyllama-1.1b-chat-v1.0/lora/Bob-tinyllma-law-lora-f16.gguf"
+    },
+    "sha256": "6667a0a1afe9a8adb8ae83ce90d7cb6eed2de4c43c8870cd2c481c713a9c8913"
+  },
+  "task_id": "12.1 Router/Registry/Cache Native Generate E2E",
+  "timing_notes": "12.1 routes the prompt through the existing KeywordRouter and AdapterRegistry, opens the selected Law LoRA ADPT through AdapterCache/MMapAdapter semantics, then uses backend=llama.cpp-c-api for Model.open -> attach_adapter -> generate -> detach_adapter. The native C API detail has fallback_backend=null and no CLI fallback command.",
+  "trace_schema": {
+    "benchmark_fields": [
+      "adapter",
+      "domain",
+      "status",
+      "size_mib",
+      "load_ms",
+      "mmap_ms",
+      "prefetch_bytes",
+      "prefetch_ms",
+      "attach_ms",
+      "first_token_ms",
+      "generate_ms",
+      "detach_ms",
+      "kv_cache_bytes",
+      "kv_reuse_hit",
+      "kv_reuse_tokens",
+      "cache_hit",
+      "cache_items",
+      "mapped_mib",
+      "rss_mib",
+      "backend",
+      "base_model_id",
+      "prompt_hash",
+      "ok"
+    ],
+    "fields": [
+      "schema_version",
+      "task_id",
+      "created_at",
+      "ok",
+      "backend",
+      "operation",
+      "prompt",
+      "prompt_hash",
+      "max_tokens",
+      "limits",
+      "registry",
+      "router_decision",
+      "selected_adapter",
+      "cache",
+      "model_api",
+      "native_generate_detail",
+      "benchmark",
+      "cleanup",
+      "trace_schema",
+      "timing_notes"
+    ]
+  }
+}

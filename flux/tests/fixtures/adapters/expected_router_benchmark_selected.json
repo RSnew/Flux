@@ -1,0 +1,62 @@
+[
+  {
+    "cache_hits": [
+      false
+    ],
+    "case": "security_cold",
+    "selected_adapter_ids": [
+      "security_stable_v1"
+    ],
+    "selected_domains": [
+      "security"
+    ]
+  },
+  {
+    "cache_hits": [
+      false
+    ],
+    "case": "code_cold",
+    "selected_adapter_ids": [
+      "code_candidate_v1"
+    ],
+    "selected_domains": [
+      "code"
+    ]
+  },
+  {
+    "cache_hits": [
+      false
+    ],
+    "case": "flux_cold",
+    "selected_adapter_ids": [
+      "flux_archive_v1"
+    ],
+    "selected_domains": [
+      "flux"
+    ]
+  },
+  {
+    "cache_hits": [
+      false
+    ],
+    "case": "training_cold",
+    "selected_adapter_ids": [
+      "training_stable_v1"
+    ],
+    "selected_domains": [
+      "training"
+    ]
+  },
+  {
+    "cache_hits": [
+      true
+    ],
+    "case": "security_warm",
+    "selected_adapter_ids": [
+      "security_stable_v1"
+    ],
+    "selected_domains": [
+      "security"
+    ]
+  }
+]

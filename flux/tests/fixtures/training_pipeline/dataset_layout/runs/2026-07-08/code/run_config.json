@@ -1,0 +1,8 @@
+{
+  "base_model_id": "qwen2.5-1.5b",
+  "domain": "code",
+  "golden_set": "../../../golden/code/code_golden.jsonl",
+  "output_dir": ".",
+  "raw_dataset": "../../../data/domains/code/raw/code_smoke.jsonl",
+  "run_date": "2026-07-08"
+}

@@ -1,0 +1,215 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://flux.local/schemas/adpt-v1-metadata.schema.json",
+  "title": "ADPT v1 metadata",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "name",
+    "adapter_id",
+    "domain",
+    "base",
+    "status",
+    "version",
+    "valid_from",
+    "rank",
+    "dtype",
+    "confidence",
+    "supersedes",
+    "source_dataset",
+    "eval_score",
+    "created_at"
+  ],
+  "properties": {
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "adapter_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+    },
+    "domain": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+    },
+    "base": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "type": "string",
+      "enum": ["stable", "candidate", "archive", "deprecated"]
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^v[0-9][A-Za-z0-9._-]*$"
+    },
+    "valid_from": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}(-[0-9]{2})?$"
+    },
+    "rank": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "dtype": {
+      "type": "string",
+      "enum": ["f16", "bf16", "f32", "q4_0", "q5_0", "q8_0"]
+    },
+    "confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "supersedes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+      }
+    },
+    "source_dataset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "uri", "sha256", "rows"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "uri": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "rows": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "eval_score": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "score", "threshold", "passed"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "score": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "threshold": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "passed": {
+          "type": "boolean"
+        }
+      }
+    },
+    "runtime_bridge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "backend", "uri", "sha256", "payload"],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": ["external_gguf_lora"]
+        },
+        "backend": {
+          "type": "string",
+          "enum": ["llama.cpp"]
+        },
+        "uri": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "payload": {
+          "type": "string",
+          "enum": ["gguf_lora"]
+        },
+        "base_model": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["model_id", "uri", "sha256", "bytes", "payload"],
+          "properties": {
+            "model_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uri": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "bytes": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "payload": {
+              "type": "string",
+              "enum": ["gguf_base"]
+            }
+          }
+        }
+      }
+    },
+    "prefetch": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ranges"],
+      "properties": {
+        "ranges": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["label", "section", "offset", "length"],
+            "properties": {
+              "label": {
+                "type": "string",
+                "minLength": 1
+              },
+              "section": {
+                "type": "string",
+                "enum": ["tensor_data"]
+              },
+              "offset": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "length": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

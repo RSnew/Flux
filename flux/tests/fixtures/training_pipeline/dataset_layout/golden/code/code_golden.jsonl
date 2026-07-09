@@ -1,0 +1,2 @@
+{"case_id":"code-golden-001","input":"Describe a retry loop contract.","expected":"Mentions bounded attempts and final error reporting.","domain":"code"}
+{"case_id":"code-golden-002","input":"Describe parser error handling.","expected":"Mentions deterministic field or offset errors.","domain":"code"}

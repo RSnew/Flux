@@ -1,0 +1,11 @@
+{
+  "adapter_id": "security_stable_v1",
+  "base_model_id": "qwen2.5-1.5b",
+  "checksum_ok": true,
+  "domain": "security",
+  "dtype": "f16",
+  "rank": 8,
+  "size_mib": 0.001221,
+  "status": "stable",
+  "tensor_count": 2
+}

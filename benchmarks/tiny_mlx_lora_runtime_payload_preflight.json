@@ -1,0 +1,217 @@
+{
+  "input": {
+    "adapter_config": {
+      "batch_size": 1,
+      "dropout": 0.0,
+      "fine_tune_type": "lora",
+      "iters": 1,
+      "max_seq_length": 128,
+      "model": "/Volumes/Mac/2T训练ai计划/adapter-runtime/training/flux_code_candidate_v1/hf_cache/hub/models--mlx-community--Qwen2.5-3B-Instruct-4bit/snapshots/4f83f8f146fdf28b512a06562b671d7af4fab457",
+      "num_layers": 1,
+      "path": "/Volumes/Mac/2T训练ai计划/adapter-runtime/training/tiny_lora_smoke_14_2/candidate/mlx_qwen2_5_3b_source_gated_smoke/adapter_config.json",
+      "rank": 8,
+      "scale": 20.0,
+      "sha256": "sha256:8aae5988987235dcbab2484ab67db36b1a6cd0ef9d77433845d18ac12e4559bb"
+    },
+    "base_model": {
+      "config_sha256": "sha256:ceb97c46fe17f523ac42c0f0254fd18d9589f8725f0bbbe0bef541f8ef84547a",
+      "format": "mlx_hf_safetensors_snapshot",
+      "model_id_hint": "mlx-community/Qwen2.5-3B-Instruct-4bit",
+      "path": "/Volumes/Mac/2T训练ai计划/adapter-runtime/training/flux_code_candidate_v1/hf_cache/hub/models--mlx-community--Qwen2.5-3B-Instruct-4bit/snapshots/4f83f8f146fdf28b512a06562b671d7af4fab457"
+    },
+    "bridge_report": {
+      "path": "benchmarks/tiny_mlx_lora_candidate_runtime_bridge.json",
+      "sha256": "sha256:47083420455982c8c76307ae02515dfb80fa5ff67bce904f5cee8dcc69e70925",
+      "task_id": "14.3 Tiny MLX LoRA Candidate Runtime Bridge"
+    },
+    "candidate_manifest": {
+      "candidate_id": "tiny_mlx_qwen2_5_3b_lora_smoke_14_2",
+      "path": "/Volumes/Mac/2T训练ai计划/adapter-runtime/training/tiny_lora_smoke_14_2/candidate_training_manifest.json",
+      "run_id": "2026-07-08/tiny_lora_smoke_14_2",
+      "sha256": "sha256:9b117c393286be9ff46fc7278e49416ab2a22a53203911b0615790c8e5141cc7",
+      "status": "candidate",
+      "task_id": "14.2 Tiny MLX LoRA Training Smoke"
+    },
+    "primary_adapter": {
+      "bytes": 1664482,
+      "format": "mlx_lora_safetensors",
+      "path": "/Volumes/Mac/2T训练ai计划/adapter-runtime/training/tiny_lora_smoke_14_2/candidate/mlx_qwen2_5_3b_source_gated_smoke/adapters.safetensors",
+      "rank": 8,
+      "sha256": "sha256:f6b7be0a01562ffe74113833ae237dc29b84c092f58e2c310f3715a11b54f1f2",
+      "tuned_layers": [
+        35
+      ]
+    }
+  },
+  "local_tool_inventory": {
+    "known_tools": [
+      {
+        "bytes": 3819,
+        "exists": true,
+        "path": "/Volumes/Mac/2T训练ai计划/adapter-runtime/tools/safetensors_to_adpt_manifest.py",
+        "reason": "extracts safetensors tensors for ADPT manifest tooling; it does not emit llama.cpp GGUF LoRA",
+        "role": "metadata_raw_tensor_adpt_manifest",
+        "runtime_compatible_converter": false,
+        "sha256": "sha256:31b978e94fa36af7f5359ffa40d7faaaa84c8cb2933cb36e51e7e2546f06d04d"
+      },
+      {
+        "bytes": 5790,
+        "exists": true,
+        "path": "/Volumes/Mac/2T训练ai计划/adapter-runtime/tools/llama_lora_smoke.py",
+        "reason": "smokes an already existing GGUF LoRA; it is not a safetensors to GGUF converter",
+        "role": "llama_cpp_gguf_lora_smoke",
+        "runtime_compatible_converter": false,
+        "sha256": "sha256:f2746c6776301c7ee04ff689d513c01cf8381b1fd0134b7966483a3e46e375b4"
+      },
+      {
+        "bytes": 19973,
+        "exists": true,
+        "path": "/Volumes/Mac/2T训练ai计划/adapter-runtime/tools/adpt_pack.cpp",
+        "reason": "packages declared payloads; it does not convert MLX LoRA safetensors into a runtime GGUF LoRA",
+        "role": "adpt_package_builder",
+        "runtime_compatible_converter": false,
+        "sha256": "sha256:ae0809d86f58dca5a2e0b62dcdec6d8b3f4075075747598cc383a1cba2248660"
+      }
+    ],
+    "llama_cpp_root": {
+      "exists": false,
+      "path": "/Volumes/Mac/2T训练ai计划/llama.cpp"
+    }
+  },
+  "next_unblocked_task": "run the read-only test agent for 14.4 Tiny MLX LoRA Runtime-Compatible Payload Preflight",
+  "options": {
+    "converter": {
+      "candidate_files": [],
+      "missing_prerequisites": [
+        "no local validated safetensors-to-GGUF-LoRA converter was found",
+        "no conversion smoke has proved the converted payload can attach to the current llama.cpp C API backend"
+      ],
+      "option_id": "offline_mlx_lora_safetensors_to_llamacpp_gguf_lora_converter",
+      "required_capability": "convert the exact 14.2 MLX LoRA safetensors adapter into a llama.cpp GGUF LoRA compatible with the current external_gguf_lora ADPT bridge",
+      "searched_roots": [
+        "/Volumes/Mac/2T训练ai计划/llama.cpp",
+        "/Volumes/Mac/2T训练ai计划/adapter-runtime/tools",
+        "."
+      ],
+      "status": "not_available",
+      "validated_converter_found": false
+    },
+    "mlx_direct_backend": {
+      "adapter_dir": "/Volumes/Mac/2T训练ai计划/adapter-runtime/training/tiny_lora_smoke_14_2/candidate/mlx_qwen2_5_3b_source_gated_smoke",
+      "adapter_path": "/Volumes/Mac/2T训练ai计划/adapter-runtime/training/tiny_lora_smoke_14_2/candidate/mlx_qwen2_5_3b_source_gated_smoke/adapters.safetensors",
+      "bounded_generate_command_template": [
+        "/Volumes/Mac/2T训练ai计划/adapter-runtime/.venv-mlx/bin/python",
+        "-m",
+        "mlx_lm",
+        "generate",
+        "--model",
+        "/Volumes/Mac/2T训练ai计划/adapter-runtime/training/flux_code_candidate_v1/hf_cache/hub/models--mlx-community--Qwen2.5-3B-Instruct-4bit/snapshots/4f83f8f146fdf28b512a06562b671d7af4fab457",
+        "--adapter-path",
+        "/Volumes/Mac/2T训练ai计划/adapter-runtime/training/tiny_lora_smoke_14_2/candidate/mlx_qwen2_5_3b_source_gated_smoke",
+        "--prompt",
+        "Return one short confirmation.",
+        "--max-tokens",
+        "8",
+        "--temp",
+        "0",
+        "--seed",
+        "1",
+        "--max-kv-size",
+        "128",
+        "--verbose",
+        "False"
+      ],
+      "external_mlx_python": "/Volumes/Mac/2T训练ai计划/adapter-runtime/.venv-mlx/bin/python",
+      "generate_help_probe": {
+        "available": true,
+        "command": [
+          "/Volumes/Mac/2T训练ai计划/adapter-runtime/.venv-mlx/bin/python",
+          "-m",
+          "mlx_lm",
+          "generate",
+          "--help"
+        ],
+        "help_line_count": 86,
+        "help_sha256": "sha256:237888a56710ed1f0a709aaef160043e6762fc9e4825bfd15739ff3b2b0bb676",
+        "required_flags": {
+          "--adapter-path": true,
+          "--max-kv-size": true,
+          "--max-tokens": true,
+          "--model": true,
+          "--prompt": true,
+          "--seed": true,
+          "--temp": true
+        },
+        "returncode": 0,
+        "stdout_tail": " XTC_PROBABILITY]\n                   [--xtc-threshold XTC_THRESHOLD]\n                   [--min-tokens-to-keep MIN_TOKENS_TO_KEEP] [--seed SEED]\n                   [--ignore-chat-template] [--use-default-chat-template]\n                   [--chat-template-config CHAT_TEMPLATE_CONFIG]\n                   [--verbose VERBOSE] [--max-kv-size MAX_KV_SIZE]\n                   [--prompt-cache-file PROMPT_CACHE_FILE]\n                   [--quantize-activations] [--kv-bits KV_BITS]\n                   [--kv-group-size KV_GROUP_SIZE]\n                   [--quantized-kv-start QUANTIZED_KV_START]\n                   [--draft-model DRAFT_MODEL]\n                   [--num-draft-tokens NUM_DRAFT_TOKENS]\n\nLLM inference script\n\noptions:\n  -h, --help            show this help message and exit\n  --model MODEL         The path to the local model directory or Hugging Face\n                        repo. If no model is specified, then mlx-\n                        community/Llama-3.2-3B-Instruct-4bit is used.\n  --trust-remote-code   Enable trusting remote code for tokenizer\n  --adapter-path ADAPTER_PATH\n                        Optional path for the trained adapter weights and\n                        config.\n  --extra-eos-token EXTRA_EOS_TOKEN [EXTRA_EOS_TOKEN ...]\n                        Add tokens in the list of eos tokens that stop\n                        generation.\n  --system-prompt SYSTEM_PROMPT\n                        System prompt to be used for the chat template\n  --prompt PROMPT, -p PROMPT\n                        Message to be processed by the model ('-' reads from\n                        stdin)\n  --prefill-response PREFILL_RESPONSE\n                        Prefill response to be used for the chat template\n  --max-tokens MAX_TOKENS, -m MAX_TOKENS\n                        Maximum number of tokens to generate\n  --temp TEMP           Sampling temperature\n  --top-p TOP_P         Sampling top-p\n  --min-p MIN_P         Sampling min-p\n  --top-k TOP_K         Sampling top-k\n  --xtc-probability XTC_PROBABILITY\n                        Probability of XTC sampling to happen each next token\n  --xtc-threshold XTC_THRESHOLD\n                        Thresold the probs of each next token candidate to be\n                        sampled by XTC\n  --min-tokens-to-keep MIN_TOKENS_TO_KEEP\n                        Minimum tokens to keep for min-p sampling.\n  --seed SEED           PRNG seed\n  --ignore-chat-template\n                        Use the raw prompt without the tokenizer's chat\n                        template.\n  --use-default-chat-template\n                        Use the default chat template\n  --chat-template-config CHAT_TEMPLATE_CONFIG\n                        Additional config for `apply_chat_template`. Should be\n                        a dictionary of string keys to values represented as a\n                        JSON decodable string.\n  --verbose VERBOSE     Log verbose output when 'True' or 'T' or only print\n                        the response when 'False' or 'F'\n  --max-kv-size MAX_KV_SIZE\n                        Set the maximum key-value cache size\n  --prompt-cache-file PROMPT_CACHE_FILE\n                        A file containing saved KV caches to avoid recomputing\n                        them\n  --quantize-activations, -qa\n                        Quantize activations using the same quantization\n                        config as the corresponding layer.\n  --kv-bits KV_BITS     Number of bits for KV cache quantization. Defaults to\n                        no quantization.\n  --kv-group-size KV_GROUP_SIZE\n                        Group size for KV cache quantization.\n  --quantized-kv-start QUANTIZED_KV_START\n                        When --kv-bits is set, start quantizing the KV cache\n                        from this step onwards.\n  --draft-model DRAFT_MODEL\n                        A model to be used for speculative decoding.\n  --num-draft-tokens NUM_DRAFT_TOKENS\n                        Number of tokens to draft when using speculative\n                        decoding.\n"
+      },
+      "local_base_path": "/Volumes/Mac/2T训练ai计划/adapter-runtime/training/flux_code_candidate_v1/hf_cache/hub/models--mlx-community--Qwen2.5-3B-Instruct-4bit/snapshots/4f83f8f146fdf28b512a06562b671d7af4fab457",
+      "missing_prerequisites": [],
+      "offline_environment": {
+        "HF_DATASETS_OFFLINE": "1",
+        "HF_HOME": "/Volumes/Mac/2T训练ai计划/adapter-runtime/runtime_payload_preflight_hf_cache",
+        "HF_HUB_CACHE": "/Volumes/Mac/2T训练ai计划/adapter-runtime/runtime_payload_preflight_hf_cache/hub",
+        "HF_HUB_DISABLE_XET": "1",
+        "HF_HUB_OFFLINE": "1",
+        "TOKENIZERS_PARALLELISM": "false",
+        "TRANSFORMERS_OFFLINE": "1"
+      },
+      "option_id": "flux_mlx_direct_safetensors_generate_backend",
+      "package_versions": {
+        "available": true,
+        "mlx": {
+          "installed": true,
+          "version": "0.31.2"
+        },
+        "mlx-lm": {
+          "installed": true,
+          "version": "0.31.3"
+        }
+      },
+      "required_runtime_work": [
+        "add a minimal Flux MLX generate backend adapter or smoke runner",
+        "open the local MLX/HF safetensors base from the external volume",
+        "attach the 14.2 adapter via mlx_lm.generate --adapter-path",
+        "bound max tokens, seed, KV cache, timeout, and log/report paths"
+      ],
+      "status": "selected_next_path"
+    }
+  },
+  "policy_doc": "docs/tiny-mlx-lora-runtime-compatible-payload-preflight.md",
+  "preflight_decision": {
+    "blocked_prerequisites": [],
+    "decision": "use_mlx_direct_safetensors_backend",
+    "large_artifacts_copied_to_repo": false,
+    "next_implementation_task": "14.5 Tiny MLX LoRA Direct Generate Smoke",
+    "runtime_compatible_payload_created": false,
+    "selected_option_id": "flux_mlx_direct_safetensors_generate_backend",
+    "status": "selected_next_path",
+    "unsupported_adpt_package_created": false,
+    "why_converter_not_selected": [
+      "no local validated safetensors-to-GGUF-LoRA converter was found",
+      "no conversion smoke has proved the converted payload can attach to the current llama.cpp C API backend"
+    ],
+    "why_selected": [
+      "14.3 proved the 14.2 artifact is MLX LoRA safetensors and not current llama.cpp attachable",
+      "no local validated safetensors-to-GGUF-LoRA converter is available",
+      "the 14.1 external MLX venv is local and has mlx_lm.generate --adapter-path",
+      "the selected base and adapter artifacts remain on approved external 2T plan paths"
+    ]
+  },
+  "report_date": "2026-07-09",
+  "safety": {
+    "dataset_downloads_attempted": false,
+    "generation_run": false,
+    "gguf_payload_created": false,
+    "large_adapter_artifacts_copied_to_repo": false,
+    "model_downloads_attempted": false,
+    "network_access_attempted": false,
+    "packages_installed": false,
+    "system_disk_model_write_targets": [],
+    "system_disk_model_writes_attempted": false,
+    "training_rerun": false,
+    "unsupported_adpt_package_created": false
+  },
+  "schema_version": 1,
+  "task_id": "14.4 Tiny MLX LoRA Runtime-Compatible Payload Preflight"
+}

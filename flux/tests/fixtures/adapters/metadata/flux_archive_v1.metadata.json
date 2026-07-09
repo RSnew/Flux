@@ -1,0 +1,26 @@
+{
+  "name": "Flux Archive v1",
+  "adapter_id": "flux_archive_v1",
+  "domain": "flux",
+  "base": "qwen2.5-1.5b",
+  "status": "archive",
+  "version": "v1",
+  "valid_from": "2026-06-01",
+  "rank": 2,
+  "dtype": "f16",
+  "confidence": 0.66,
+  "supersedes": [],
+  "source_dataset": {
+    "name": "flux-synthetic-smoke",
+    "uri": "fixture://flux-synthetic-smoke",
+    "sha256": "5136a34d806a81056094bbf256234a1da8d2019435f80874634a2633205fa6be",
+    "rows": 5
+  },
+  "eval_score": {
+    "name": "flux-golden-smoke",
+    "score": 0.71,
+    "threshold": 0.75,
+    "passed": false
+  },
+  "created_at": "2026-07-08T00:00:00Z"
+}

@@ -1,0 +1,585 @@
+{
+  "adapter_package": {
+    "adapter_id": "law_tinyllama_real_lora_v1",
+    "bytes": 1728,
+    "path": "/Volumes/Mac/2T\u8bad\u7ec3ai\u8ba1\u5212/Flux/flux/tests/fixtures/adapters/candidate/law_tinyllama_real_lora_v1.adpt",
+    "sha256": "6667a0a1afe9a8adb8ae83ce90d7cb6eed2de4c43c8870cd2c481c713a9c8913"
+  },
+  "backend_capabilities": {
+    "llama.cpp-c-api": {
+      "attach_adapter": true,
+      "detach_adapter": true,
+      "fallback_backend": null,
+      "generate": true,
+      "native_generate_enabled": true,
+      "open": true,
+      "process_backend": false
+    },
+    "llama.cpp-cli": {
+      "attach_adapter": true,
+      "detach_adapter": true,
+      "generate": true,
+      "open": true,
+      "process_backend": true
+    }
+  },
+  "base_model": {
+    "bytes": 483116416,
+    "model_id": "tinyllama-1.1b-chat-v1.0.Q2_K",
+    "path": "/Volumes/RSnew_HardDisk/2T\u8bad\u7ec3ai\u8ba1\u5212/model-fixtures/tinyllama-1.1b-chat-v1.0/base/tinyllama-1.1b-chat-v1.0.Q2_K.gguf",
+    "sha256": "030a469a63576d59f601ef5608846b7718eaa884dd820e9aa7493efec1788afa"
+  },
+  "benchmarks": {
+    "llama.cpp-c-api": {
+      "adapter": "law_tinyllama_real_lora_v1",
+      "attach_ms": 205.207459,
+      "backend": "llama.cpp-c-api",
+      "base_model_id": "tinyllama-1.1b-chat-v1.0.Q2_K",
+      "cache_hit": false,
+      "cache_items": 1,
+      "detach_ms": 0.014292,
+      "domain": "law",
+      "first_token_ms": 52.671,
+      "generate_ms": 152.685,
+      "kv_cache_bytes": 0,
+      "kv_reuse_hit": false,
+      "kv_reuse_tokens": 0,
+      "load_ms": 10.924833,
+      "mapped_mib": 469.343079,
+      "mmap_ms": 5.430875,
+      "ok": true,
+      "prefetch_bytes": 128,
+      "prefetch_ms": 0.011791,
+      "prompt_hash": "c1bd7916cce5174b504856f53e3701fa74e06f4aebb2ec5c9f9d25646a85e3d3",
+      "rss_mib": 562.140625,
+      "size_mib": 0.001648,
+      "status": "candidate"
+    },
+    "llama.cpp-cli": {
+      "adapter": "law_tinyllama_real_lora_v1",
+      "attach_ms": 199.271875,
+      "backend": "llama.cpp-cli",
+      "base_model_id": "tinyllama-1.1b-chat-v1.0.Q2_K",
+      "cache_hit": false,
+      "cache_items": 1,
+      "detach_ms": 0.014292,
+      "domain": "law",
+      "first_token_ms": 222.70425,
+      "generate_ms": 47.694754,
+      "kv_cache_bytes": 0,
+      "kv_reuse_hit": false,
+      "kv_reuse_tokens": 0,
+      "load_ms": 2.625583,
+      "mapped_mib": 469.343079,
+      "mmap_ms": 2.5625,
+      "ok": true,
+      "prefetch_bytes": 128,
+      "prefetch_ms": 0.012417,
+      "prompt_hash": "c1bd7916cce5174b504856f53e3701fa74e06f4aebb2ec5c9f9d25646a85e3d3",
+      "rss_mib": 534.5625,
+      "size_mib": 0.001648,
+      "status": "candidate"
+    }
+  },
+  "c_api_generate": {
+    "adapter_id": "law_tinyllama_real_lora_v1",
+    "attach_detach_capable": true,
+    "base_model_path": "/Volumes/RSnew_HardDisk/2T\u8bad\u7ec3ai\u8ba1\u5212/model-fixtures/tinyllama-1.1b-chat-v1.0/base/tinyllama-1.1b-chat-v1.0.Q2_K.gguf",
+    "build_metadata": {
+      "cc": "cc",
+      "ggml_pkg_config_version": "0.10.2",
+      "llama_pkg_config_version": "0.0.9010",
+      "pkg_config_cflags_libs": "-I/opt/homebrew/Cellar/llama.cpp/9010/include -I/opt/homebrew/Cellar/ggml/0.10.2/include -L/opt/homebrew/Cellar/llama.cpp/9010/lib -lggml-base -lllama -L/opt/homebrew/Cellar/ggml/0.10.2/lib -lggml",
+      "pkg_config_modules": "llama ggml"
+    },
+    "cleanup_order": [
+      "llama_sampler_free",
+      "llama_batch_free_generation",
+      "llama_batch_free_prompt",
+      "llama_set_adapters_lora_NULL",
+      "llama_adapter_lora_free",
+      "llama_free",
+      "llama_model_free",
+      "llama_backend_free"
+    ],
+    "fallback_backend": null,
+    "fallback_reason": null,
+    "generated_decode_count": 6,
+    "generated_text": " 1 000",
+    "generated_text_hex": "203120303030",
+    "generated_text_preview": " 1 000",
+    "generated_text_sha256": "c424c03b8ea9fecd1c6f5891118c3d14eab475c419373de43e5d921abb85a9bf",
+    "generated_text_truncated": false,
+    "generated_token_decode": "llama_decode",
+    "generated_token_ids": [
+      29871,
+      29896,
+      29871,
+      29900,
+      29900,
+      29900
+    ],
+    "generated_tokens": 6,
+    "lora_path": "/Volumes/RSnew_HardDisk/2T\u8bad\u7ec3ai\u8ba1\u5212/model-fixtures/tinyllama-1.1b-chat-v1.0/lora/Bob-tinyllma-law-lora-f16.gguf",
+    "lora_scale": 1.0,
+    "metrics": {
+      "block_input_operations": null,
+      "block_output_operations": null,
+      "elapsed_ms": 1058.134584,
+      "first_token_ms": 52.671,
+      "generate_ms": 152.685,
+      "generated_decode_ms": 99.751,
+      "generation_tps": 39.296591,
+      "mapped_bytes": 492140160,
+      "mapped_mib": 469.341431,
+      "max_rss_bytes": 589447168,
+      "output_sha256": "e7871d3cf4c74fff198885d51133e9bd0308feca49f0f4c4ee8c296244fffee3",
+      "page_faults": null,
+      "peak_memory_footprint_bytes": null,
+      "prompt_decode_ms": 52.629,
+      "prompt_tps": null,
+      "rss_mib": 562.140625,
+      "sampling_ms": 0.282,
+      "swaps": null,
+      "wall_ms": 1058.134584
+    },
+    "model_n_gpu_layers": 0,
+    "model_use_mlock": false,
+    "model_use_mmap": true,
+    "native_command": [
+      "/var/folders/p8/v0cd0h550sl4chzltdq2nlsr0000gn/T/flux-llamacpp-c-api-native-generate-96c01psp/llamacpp_c_api_generate_smoke",
+      "/Volumes/RSnew_HardDisk/2T\u8bad\u7ec3ai\u8ba1\u5212/model-fixtures/tinyllama-1.1b-chat-v1.0/base/tinyllama-1.1b-chat-v1.0.Q2_K.gguf",
+      "/Volumes/RSnew_HardDisk/2T\u8bad\u7ec3ai\u8ba1\u5212/model-fixtures/tinyllama-1.1b-chat-v1.0/lora/Bob-tinyllma-law-lora-f16.gguf",
+      "Say ok.",
+      "6",
+      "128",
+      "4",
+      "1.000000"
+    ],
+    "native_generate_enabled": true,
+    "prompt_decode": "llama_decode",
+    "prompt_token_count": 4,
+    "returncode": 0,
+    "sampler": "llama_sampler_init_greedy",
+    "source": "flux/runtime/llamacpp_c_api_generate_smoke.c",
+    "stderr_excerpt": "",
+    "stdout_excerpt": "ted_decode_count=6\ntokens_generated=6\ngenerated_token_ids=29871,29896,29871,29900,29900,29900\nlast_token=29900\nstopped_on_eog=0\ngenerated_text_hex=203120303030\ngenerated_text_preview= 1 000\ngenerated_text_truncated=0\nbackend_initialized=1\nbackend_freed=1\nmodel_loaded=1\nmodel_freed=1\ncontext_created=1\ncontext_freed=1\nlora_loaded=1\nlora_attach_succeeded=1\nlora_detach_attempted=1\nlora_detached=1\nlora_freed=1\nsampler_created=1\nsampler_freed=1\nprompt_batch_freed=1\ngeneration_batch_freed=1\nattach_result=0\ndetach_result=0\nprompt_decode_result=0\nlast_decode_result=0\nactive_lora_count_after_detach=0\ncleanup_order=llama_sampler_free,llama_batch_free_generation,llama_batch_free_prompt,llama_set_adapters_lora_NULL,llama_adapter_lora_free,llama_free,llama_model_free,llama_backend_free\nsupports_mmap=1\nsupports_mlock=1\nsupports_gpu_offload=1\nllama_max_devices=16\nmodel_size_bytes=481406976\nmodel_n_params=1100048384\nmodel_n_layer=22\nmodel_desc=llama 1B Q2_K - Medium\nvocab_n_tokens=32000\nggml_backend_load_all_us=49730\nbackend_init_us=1\nmodel_load_us=56466\ncontext_init_us=1460\nlora_load_us=2237\nlora_attach_us=1\ntokenize_us=14\nsampler_init_us=2\nprompt_decode_us=52629\nsampling_us=282\ngenerated_decode_us=99751\nfirst_token_us=52671\ngenerate_us=152685\nlora_detach_us=2\nsampler_free_us=3\nprompt_batch_free_us=1\ngeneration_batch_free_us=0\nlora_free_us=132\ncontext_free_us=140\nmodel_free_us=6528\nbackend_free_us=1\ntotal_us=269427\nrss_before_bytes=1916928\nrss_after_backend_init_bytes=44548096\nrss_after_model_load_bytes=533905408\nrss_after_context_init_bytes=540852224\nrss_after_lora_load_bytes=550125568\nrss_after_lora_attach_bytes=550125568\nrss_after_prompt_decode_bytes=553943040\nrss_after_generate_bytes=553975808\nrss_after_sampler_free_bytes=553975808\nrss_after_batches_free_bytes=553975808\nrss_after_lora_detach_bytes=553975808\nrss_after_lora_free_bytes=544899072\nrss_after_context_free_bytes=537935872\nrss_after_model_free_bytes=56393728\nrss_after_backend_free_bytes=56393728\nmax_rss_bytes=589447168\n",
+    "stopped_on_eog": false,
+    "tokenizer": "llama_tokenize"
+  },
+  "created_at": "2026-07-08T10:07:01Z",
+  "detach_semantics": {
+    "identical_empty_state": true,
+    "llama.cpp-c-api": [],
+    "llama.cpp-cli": []
+  },
+  "generated_text": {
+    "llama.cpp-c-api": " 1 000",
+    "llama.cpp-cli": "Yes, the article mentions that"
+  },
+  "llama_cli_path": "/opt/homebrew/bin/llama-cli",
+  "llama_cli_version": "version: 9010 (d05fe1d7d)\nbuilt with AppleClang 21.0.0.21000099 for Darwin arm64",
+  "lora_adapter": {
+    "adapter_id": "law_tinyllama_real_lora_v1",
+    "bytes": 9023744,
+    "path": "/Volumes/RSnew_HardDisk/2T\u8bad\u7ec3ai\u8ba1\u5212/model-fixtures/tinyllama-1.1b-chat-v1.0/lora/Bob-tinyllma-law-lora-f16.gguf",
+    "sha256": "687a8a95e3fb9c48cf385db411d1e70d600a428f8410adc46158cab439f286cc"
+  },
+  "max_tokens": 6,
+  "metrics": {
+    "llama.cpp-c-api": {
+      "adpt_mapped_mib": 0.001648,
+      "attach_ms": 205.207459,
+      "cache_hit": false,
+      "cache_items": 1,
+      "detach_ms": 0.014292,
+      "first_token_ms": 52.671,
+      "generate_ms": 152.685,
+      "gguf_mapped_mib": 469.341431,
+      "load_ms": 10.924833,
+      "mapped_mib": 469.343079,
+      "max_rss_bytes": 589447168,
+      "mmap_ms": 5.430875,
+      "model_open_ms": 5.493958,
+      "native_wall_ms": 1058.134584,
+      "rss_mib": 562.140625,
+      "wall_ms": 1551.510791
+    },
+    "llama.cpp-cli": {
+      "adpt_mapped_mib": 0.001648,
+      "attach_ms": 199.271875,
+      "cache_hit": false,
+      "cache_items": 1,
+      "detach_ms": 0.014292,
+      "first_token_ms": 222.70425,
+      "generate_ms": 47.694754,
+      "gguf_mapped_mib": 469.341431,
+      "load_ms": 2.625583,
+      "mapped_mib": 469.343079,
+      "max_rss_bytes": 560529408,
+      "mmap_ms": 2.5625,
+      "model_open_ms": 0.063083,
+      "process_wall_ms": 560.0,
+      "rss_mib": 534.5625,
+      "wall_ms": 975.714541
+    }
+  },
+  "model_api": {
+    "llama.cpp-c-api": {
+      "attach": {
+        "attached_adapters": [
+          {
+            "adapter_id": "law_tinyllama_real_lora_v1",
+            "base_model_id": "tinyllama-1.1b-chat-v1.0.Q2_K",
+            "domain": "law",
+            "dtype": "f16",
+            "rank": 8,
+            "runtime_bridge": {
+              "backend": "llama.cpp",
+              "base_model": {
+                "bytes": 483116416,
+                "model_id": "tinyllama-1.1b-chat-v1.0.Q2_K",
+                "payload": "gguf_base",
+                "sha256": "030a469a63576d59f601ef5608846b7718eaa884dd820e9aa7493efec1788afa",
+                "uri": "/Volumes/RSnew_HardDisk/2T\u8bad\u7ec3ai\u8ba1\u5212/model-fixtures/tinyllama-1.1b-chat-v1.0/base/tinyllama-1.1b-chat-v1.0.Q2_K.gguf"
+              },
+              "bytes": 9023744,
+              "kind": "external_gguf_lora",
+              "payload": "gguf_lora",
+              "sha256": "687a8a95e3fb9c48cf385db411d1e70d600a428f8410adc46158cab439f286cc",
+              "uri": "/Volumes/RSnew_HardDisk/2T\u8bad\u7ec3ai\u8ba1\u5212/model-fixtures/tinyllama-1.1b-chat-v1.0/lora/Bob-tinyllma-law-lora-f16.gguf"
+            },
+            "scale": 1.0,
+            "status": "candidate"
+          }
+        ],
+        "backend": "llama.cpp-c-api",
+        "base_model_id": "tinyllama-1.1b-chat-v1.0.Q2_K",
+        "ok": true,
+        "operation": "Model.attach_adapter"
+      },
+      "detach": {
+        "attached_adapters": [],
+        "backend": "llama.cpp-c-api",
+        "base_model_id": "tinyllama-1.1b-chat-v1.0.Q2_K",
+        "ok": true,
+        "operation": "Model.detach_adapter"
+      },
+      "generate": {
+        "attached_adapters": [
+          {
+            "adapter_id": "law_tinyllama_real_lora_v1",
+            "base_model_id": "tinyllama-1.1b-chat-v1.0.Q2_K",
+            "domain": "law",
+            "dtype": "f16",
+            "rank": 8,
+            "runtime_bridge": {
+              "backend": "llama.cpp",
+              "base_model": {
+                "bytes": 483116416,
+                "model_id": "tinyllama-1.1b-chat-v1.0.Q2_K",
+                "payload": "gguf_base",
+                "sha256": "030a469a63576d59f601ef5608846b7718eaa884dd820e9aa7493efec1788afa",
+                "uri": "/Volumes/RSnew_HardDisk/2T\u8bad\u7ec3ai\u8ba1\u5212/model-fixtures/tinyllama-1.1b-chat-v1.0/base/tinyllama-1.1b-chat-v1.0.Q2_K.gguf"
+              },
+              "bytes": 9023744,
+              "kind": "external_gguf_lora",
+              "payload": "gguf_lora",
+              "sha256": "687a8a95e3fb9c48cf385db411d1e70d600a428f8410adc46158cab439f286cc",
+              "uri": "/Volumes/RSnew_HardDisk/2T\u8bad\u7ec3ai\u8ba1\u5212/model-fixtures/tinyllama-1.1b-chat-v1.0/lora/Bob-tinyllma-law-lora-f16.gguf"
+            },
+            "scale": 1.0,
+            "status": "candidate"
+          }
+        ],
+        "backend": "llama.cpp-c-api",
+        "base_model_id": "tinyllama-1.1b-chat-v1.0.Q2_K",
+        "llama_cpp_c_api": {
+          "adapter_id": "law_tinyllama_real_lora_v1",
+          "attach_detach_capable": true,
+          "base_model_path": "/Volumes/RSnew_HardDisk/2T\u8bad\u7ec3ai\u8ba1\u5212/model-fixtures/tinyllama-1.1b-chat-v1.0/base/tinyllama-1.1b-chat-v1.0.Q2_K.gguf",
+          "build_metadata": {
+            "cc": "cc",
+            "ggml_pkg_config_version": "0.10.2",
+            "llama_pkg_config_version": "0.0.9010",
+            "pkg_config_cflags_libs": "-I/opt/homebrew/Cellar/llama.cpp/9010/include -I/opt/homebrew/Cellar/ggml/0.10.2/include -L/opt/homebrew/Cellar/llama.cpp/9010/lib -lggml-base -lllama -L/opt/homebrew/Cellar/ggml/0.10.2/lib -lggml",
+            "pkg_config_modules": "llama ggml"
+          },
+          "cleanup_order": [
+            "llama_sampler_free",
+            "llama_batch_free_generation",
+            "llama_batch_free_prompt",
+            "llama_set_adapters_lora_NULL",
+            "llama_adapter_lora_free",
+            "llama_free",
+            "llama_model_free",
+            "llama_backend_free"
+          ],
+          "fallback_backend": null,
+          "fallback_reason": null,
+          "generated_decode_count": 6,
+          "generated_text": " 1 000",
+          "generated_text_hex": "203120303030",
+          "generated_text_preview": " 1 000",
+          "generated_text_sha256": "c424c03b8ea9fecd1c6f5891118c3d14eab475c419373de43e5d921abb85a9bf",
+          "generated_text_truncated": false,
+          "generated_token_decode": "llama_decode",
+          "generated_token_ids": [
+            29871,
+            29896,
+            29871,
+            29900,
+            29900,
+            29900
+          ],
+          "generated_tokens": 6,
+          "lora_path": "/Volumes/RSnew_HardDisk/2T\u8bad\u7ec3ai\u8ba1\u5212/model-fixtures/tinyllama-1.1b-chat-v1.0/lora/Bob-tinyllma-law-lora-f16.gguf",
+          "lora_scale": 1.0,
+          "metrics": {
+            "block_input_operations": null,
+            "block_output_operations": null,
+            "elapsed_ms": 1058.134584,
+            "first_token_ms": 52.671,
+            "generate_ms": 152.685,
+            "generated_decode_ms": 99.751,
+            "generation_tps": 39.296591,
+            "mapped_bytes": 492140160,
+            "mapped_mib": 469.341431,
+            "max_rss_bytes": 589447168,
+            "output_sha256": "e7871d3cf4c74fff198885d51133e9bd0308feca49f0f4c4ee8c296244fffee3",
+            "page_faults": null,
+            "peak_memory_footprint_bytes": null,
+            "prompt_decode_ms": 52.629,
+            "prompt_tps": null,
+            "rss_mib": 562.140625,
+            "sampling_ms": 0.282,
+            "swaps": null,
+            "wall_ms": 1058.134584
+          },
+          "model_n_gpu_layers": 0,
+          "model_use_mlock": false,
+          "model_use_mmap": true,
+          "native_command": [
+            "/var/folders/p8/v0cd0h550sl4chzltdq2nlsr0000gn/T/flux-llamacpp-c-api-native-generate-96c01psp/llamacpp_c_api_generate_smoke",
+            "/Volumes/RSnew_HardDisk/2T\u8bad\u7ec3ai\u8ba1\u5212/model-fixtures/tinyllama-1.1b-chat-v1.0/base/tinyllama-1.1b-chat-v1.0.Q2_K.gguf",
+            "/Volumes/RSnew_HardDisk/2T\u8bad\u7ec3ai\u8ba1\u5212/model-fixtures/tinyllama-1.1b-chat-v1.0/lora/Bob-tinyllma-law-lora-f16.gguf",
+            "Say ok.",
+            "6",
+            "128",
+            "4",
+            "1.000000"
+          ],
+          "native_generate_enabled": true,
+          "prompt_decode": "llama_decode",
+          "prompt_token_count": 4,
+          "returncode": 0,
+          "sampler": "llama_sampler_init_greedy",
+          "source": "flux/runtime/llamacpp_c_api_generate_smoke.c",
+          "stderr_excerpt": "",
+          "stdout_excerpt": "ted_decode_count=6\ntokens_generated=6\ngenerated_token_ids=29871,29896,29871,29900,29900,29900\nlast_token=29900\nstopped_on_eog=0\ngenerated_text_hex=203120303030\ngenerated_text_preview= 1 000\ngenerated_text_truncated=0\nbackend_initialized=1\nbackend_freed=1\nmodel_loaded=1\nmodel_freed=1\ncontext_created=1\ncontext_freed=1\nlora_loaded=1\nlora_attach_succeeded=1\nlora_detach_attempted=1\nlora_detached=1\nlora_freed=1\nsampler_created=1\nsampler_freed=1\nprompt_batch_freed=1\ngeneration_batch_freed=1\nattach_result=0\ndetach_result=0\nprompt_decode_result=0\nlast_decode_result=0\nactive_lora_count_after_detach=0\ncleanup_order=llama_sampler_free,llama_batch_free_generation,llama_batch_free_prompt,llama_set_adapters_lora_NULL,llama_adapter_lora_free,llama_free,llama_model_free,llama_backend_free\nsupports_mmap=1\nsupports_mlock=1\nsupports_gpu_offload=1\nllama_max_devices=16\nmodel_size_bytes=481406976\nmodel_n_params=1100048384\nmodel_n_layer=22\nmodel_desc=llama 1B Q2_K - Medium\nvocab_n_tokens=32000\nggml_backend_load_all_us=49730\nbackend_init_us=1\nmodel_load_us=56466\ncontext_init_us=1460\nlora_load_us=2237\nlora_attach_us=1\ntokenize_us=14\nsampler_init_us=2\nprompt_decode_us=52629\nsampling_us=282\ngenerated_decode_us=99751\nfirst_token_us=52671\ngenerate_us=152685\nlora_detach_us=2\nsampler_free_us=3\nprompt_batch_free_us=1\ngeneration_batch_free_us=0\nlora_free_us=132\ncontext_free_us=140\nmodel_free_us=6528\nbackend_free_us=1\ntotal_us=269427\nrss_before_bytes=1916928\nrss_after_backend_init_bytes=44548096\nrss_after_model_load_bytes=533905408\nrss_after_context_init_bytes=540852224\nrss_after_lora_load_bytes=550125568\nrss_after_lora_attach_bytes=550125568\nrss_after_prompt_decode_bytes=553943040\nrss_after_generate_bytes=553975808\nrss_after_sampler_free_bytes=553975808\nrss_after_batches_free_bytes=553975808\nrss_after_lora_detach_bytes=553975808\nrss_after_lora_free_bytes=544899072\nrss_after_context_free_bytes=537935872\nrss_after_model_free_bytes=56393728\nrss_after_backend_free_bytes=56393728\nmax_rss_bytes=589447168\n",
+          "stopped_on_eog": false,
+          "tokenizer": "llama_tokenize"
+        },
+        "max_tokens": 6,
+        "ok": true,
+        "operation": "Model.generate",
+        "prompt_hash": "c1bd7916cce5174b504856f53e3701fa74e06f4aebb2ec5c9f9d25646a85e3d3",
+        "text": " 1 000"
+      },
+      "open": {
+        "backend": "llama.cpp-c-api",
+        "backend_available": true,
+        "base_model_id": "tinyllama-1.1b-chat-v1.0.Q2_K",
+        "base_path": "/Volumes/RSnew_HardDisk/2T\u8bad\u7ec3ai\u8ba1\u5212/model-fixtures/tinyllama-1.1b-chat-v1.0/base/tinyllama-1.1b-chat-v1.0.Q2_K.gguf",
+        "ok": true,
+        "operation": "Model.open"
+      }
+    },
+    "llama.cpp-cli": {
+      "attach": {
+        "attached_adapters": [
+          {
+            "adapter_id": "law_tinyllama_real_lora_v1",
+            "base_model_id": "tinyllama-1.1b-chat-v1.0.Q2_K",
+            "domain": "law",
+            "dtype": "f16",
+            "rank": 8,
+            "runtime_bridge": {
+              "backend": "llama.cpp",
+              "base_model": {
+                "bytes": 483116416,
+                "model_id": "tinyllama-1.1b-chat-v1.0.Q2_K",
+                "payload": "gguf_base",
+                "sha256": "030a469a63576d59f601ef5608846b7718eaa884dd820e9aa7493efec1788afa",
+                "uri": "/Volumes/RSnew_HardDisk/2T\u8bad\u7ec3ai\u8ba1\u5212/model-fixtures/tinyllama-1.1b-chat-v1.0/base/tinyllama-1.1b-chat-v1.0.Q2_K.gguf"
+              },
+              "bytes": 9023744,
+              "kind": "external_gguf_lora",
+              "payload": "gguf_lora",
+              "sha256": "687a8a95e3fb9c48cf385db411d1e70d600a428f8410adc46158cab439f286cc",
+              "uri": "/Volumes/RSnew_HardDisk/2T\u8bad\u7ec3ai\u8ba1\u5212/model-fixtures/tinyllama-1.1b-chat-v1.0/lora/Bob-tinyllma-law-lora-f16.gguf"
+            },
+            "scale": 1.0,
+            "status": "candidate"
+          }
+        ],
+        "backend": "llama.cpp-cli",
+        "base_model_id": "tinyllama-1.1b-chat-v1.0.Q2_K",
+        "ok": true,
+        "operation": "Model.attach_adapter"
+      },
+      "detach": {
+        "attached_adapters": [],
+        "backend": "llama.cpp-cli",
+        "base_model_id": "tinyllama-1.1b-chat-v1.0.Q2_K",
+        "ok": true,
+        "operation": "Model.detach_adapter"
+      },
+      "generate": {
+        "attached_adapters": [
+          {
+            "adapter_id": "law_tinyllama_real_lora_v1",
+            "base_model_id": "tinyllama-1.1b-chat-v1.0.Q2_K",
+            "domain": "law",
+            "dtype": "f16",
+            "rank": 8,
+            "runtime_bridge": {
+              "backend": "llama.cpp",
+              "base_model": {
+                "bytes": 483116416,
+                "model_id": "tinyllama-1.1b-chat-v1.0.Q2_K",
+                "payload": "gguf_base",
+                "sha256": "030a469a63576d59f601ef5608846b7718eaa884dd820e9aa7493efec1788afa",
+                "uri": "/Volumes/RSnew_HardDisk/2T\u8bad\u7ec3ai\u8ba1\u5212/model-fixtures/tinyllama-1.1b-chat-v1.0/base/tinyllama-1.1b-chat-v1.0.Q2_K.gguf"
+              },
+              "bytes": 9023744,
+              "kind": "external_gguf_lora",
+              "payload": "gguf_lora",
+              "sha256": "687a8a95e3fb9c48cf385db411d1e70d600a428f8410adc46158cab439f286cc",
+              "uri": "/Volumes/RSnew_HardDisk/2T\u8bad\u7ec3ai\u8ba1\u5212/model-fixtures/tinyllama-1.1b-chat-v1.0/lora/Bob-tinyllma-law-lora-f16.gguf"
+            },
+            "scale": 1.0,
+            "status": "candidate"
+          }
+        ],
+        "backend": "llama.cpp-cli",
+        "base_model_id": "tinyllama-1.1b-chat-v1.0.Q2_K",
+        "llama_cpp_cli": {
+          "adapter_id": "law_tinyllama_real_lora_v1",
+          "base_model_path": "/Volumes/RSnew_HardDisk/2T\u8bad\u7ec3ai\u8ba1\u5212/model-fixtures/tinyllama-1.1b-chat-v1.0/base/tinyllama-1.1b-chat-v1.0.Q2_K.gguf",
+          "command": [
+            "/opt/homebrew/bin/llama-cli",
+            "-m",
+            "/Volumes/RSnew_HardDisk/2T\u8bad\u7ec3ai\u8ba1\u5212/model-fixtures/tinyllama-1.1b-chat-v1.0/base/tinyllama-1.1b-chat-v1.0.Q2_K.gguf",
+            "--lora",
+            "/Volumes/RSnew_HardDisk/2T\u8bad\u7ec3ai\u8ba1\u5212/model-fixtures/tinyllama-1.1b-chat-v1.0/lora/Bob-tinyllma-law-lora-f16.gguf",
+            "-p",
+            "Say ok.",
+            "-n",
+            "6",
+            "--no-warmup",
+            "--mmap",
+            "--single-turn",
+            "--simple-io",
+            "--no-display-prompt",
+            "--seed",
+            "1",
+            "--temp",
+            "0",
+            "-t",
+            "4",
+            "-c",
+            "128",
+            "--offline"
+          ],
+          "environment": {
+            "HF_HOME": "/Volumes/RSnew_HardDisk/2T\u8bad\u7ec3ai\u8ba1\u5212/model-fixtures/hf-home",
+            "HF_HUB_CACHE": "/Volumes/RSnew_HardDisk/2T\u8bad\u7ec3ai\u8ba1\u5212/model-fixtures/hf-cache",
+            "LLAMA_CACHE": "/Volumes/RSnew_HardDisk/2T\u8bad\u7ec3ai\u8ba1\u5212/model-fixtures/llama-cache"
+          },
+          "llama_cli_path": "/opt/homebrew/bin/llama-cli",
+          "lora_path": "/Volumes/RSnew_HardDisk/2T\u8bad\u7ec3ai\u8ba1\u5212/model-fixtures/tinyllama-1.1b-chat-v1.0/lora/Bob-tinyllma-law-lora-f16.gguf",
+          "lora_scale": 1.0,
+          "metrics": {
+            "block_input_operations": 0,
+            "block_output_operations": 0,
+            "elapsed_ms": 568.449625,
+            "first_token_ms": 222.70425,
+            "generate_ms": 47.694754,
+            "generation_tps": 125.8,
+            "mapped_bytes": 492140160,
+            "mapped_mib": 469.341431,
+            "max_rss_bytes": 560529408,
+            "output_sha256": "5e33af3f0490550a9c7699ce172c411e76d78b850afff61fd070f68f5428b2ed",
+            "page_faults": 12,
+            "peak_memory_footprint_bytes": 92963872,
+            "prompt_tps": 571.4,
+            "rss_mib": 534.5625,
+            "swaps": 0,
+            "wall_ms": 560.0
+          },
+          "output_excerpt": "oad_backend: loaded CPU backend from /opt/homebrew/Cellar/ggml/0.10.2/libexec/libggml-cpu-apple_m4.so\n\nLoading model... \n\n\n\u2584\u2584 \u2584\u2584\n\u2588\u2588 \u2588\u2588\n\u2588\u2588 \u2588\u2588  \u2580\u2580\u2588\u2584 \u2588\u2588\u2588\u2584\u2588\u2588\u2588\u2584  \u2580\u2580\u2588\u2584    \u2584\u2588\u2588\u2588\u2588 \u2588\u2588\u2588\u2588\u2584 \u2588\u2588\u2588\u2588\u2584\n\u2588\u2588 \u2588\u2588 \u2584\u2588\u2580\u2588\u2588 \u2588\u2588 \u2588\u2588 \u2588\u2588 \u2584\u2588\u2580\u2588\u2588    \u2588\u2588    \u2588\u2588 \u2588\u2588 \u2588\u2588 \u2588\u2588\n\u2588\u2588 \u2588\u2588 \u2580\u2588\u2584\u2588\u2588 \u2588\u2588 \u2588\u2588 \u2588\u2588 \u2580\u2588\u2584\u2588\u2588 \u2588\u2588 \u2580\u2588\u2588\u2588\u2588 \u2588\u2588\u2588\u2588\u2580 \u2588\u2588\u2588\u2588\u2580\n                                    \u2588\u2588    \u2588\u2588\n                                    \u2580\u2580    \u2580\u2580\n\nbuild      : b9010-d05fe1d7d\nmodel      : tinyllama-1.1b-chat-v1.0.Q2_K.gguf\nmodalities : text\n\navailable commands:\n  /exit or Ctrl+C     stop or exit\n  /regen              regenerate the last response\n  /clear              clear the chat history\n  /read <file>        add a text file\n  /glob <pattern>     add text files using globbing pattern\n\n\n> Say ok.\n\nYes, the article mentions thatcommon_memory_breakdown_print: | memory breakdown [MiB] | total    free    self   model   context   compute    unaccounted |\ncommon_memory_breakdown_print: |   - MTL0 (Apple M4)    | 18186 = 17694 + ( 482 =   459 +       5 +      17) +           9 |\ncommon_memory_breakdown_print: |   - Host               |                    22 =    20 +       0 +       2                |\nggml_metal_free: deallocating\n\n\n[ Prompt: 571.4 t/s | Generation: 125.8 t/s ]\n\nExiting...\n        0.56 real         0.09 user         0.06 sys\n           560529408  maximum resident set size\n                   0  average shared memory size\n                   0  average unshared data size\n                   0  average unshared stack size\n               35282  page reclaims\n                  12  page faults\n                   0  swaps\n                   0  block input operations\n                   0  block output operations\n                   0  messages sent\n                   0  messages received\n                   0  signals received\n                  34  voluntary context switches\n                 218  involuntary context switches\n          2160020806  instructions retired\n           619139039  cycles elapsed\n            92963872  peak memory footprint\n",
+          "returncode": 0,
+          "timed_command": [
+            "/usr/bin/time",
+            "-l",
+            "/opt/homebrew/bin/llama-cli",
+            "-m",
+            "/Volumes/RSnew_HardDisk/2T\u8bad\u7ec3ai\u8ba1\u5212/model-fixtures/tinyllama-1.1b-chat-v1.0/base/tinyllama-1.1b-chat-v1.0.Q2_K.gguf",
+            "--lora",
+            "/Volumes/RSnew_HardDisk/2T\u8bad\u7ec3ai\u8ba1\u5212/model-fixtures/tinyllama-1.1b-chat-v1.0/lora/Bob-tinyllma-law-lora-f16.gguf",
+            "-p",
+            "Say ok.",
+            "-n",
+            "6",
+            "--no-warmup",
+            "--mmap",
+            "--single-turn",
+            "--simple-io",
+            "--no-display-prompt",
+            "--seed",
+            "1",
+            "--temp",
+            "0",
+            "-t",
+            "4",
+            "-c",
+            "128",
+            "--offline"
+          ]
+        },
+        "max_tokens": 6,
+        "ok": true,
+        "operation": "Model.generate",
+        "prompt_hash": "c1bd7916cce5174b504856f53e3701fa74e06f4aebb2ec5c9f9d25646a85e3d3",
+        "text": "Yes, the article mentions that"
+      },
+      "open": {
+        "backend": "llama.cpp-cli",
+        "backend_available": true,
+        "base_model_id": "tinyllama-1.1b-chat-v1.0.Q2_K",
+        "base_path": "/Volumes/RSnew_HardDisk/2T\u8bad\u7ec3ai\u8ba1\u5212/model-fixtures/tinyllama-1.1b-chat-v1.0/base/tinyllama-1.1b-chat-v1.0.Q2_K.gguf",
+        "ok": true,
+        "operation": "Model.open"
+      }
+    }
+  },
+  "ok": true,
+  "prompt": "Say ok.",
+  "prompt_hash": "c1bd7916cce5174b504856f53e3701fa74e06f4aebb2ec5c9f9d25646a85e3d3",
+  "runtime_flags": {
+    "llama.cpp-c-api": {
+      "n_gpu_layers": 0,
+      "use_mlock": false,
+      "use_mmap": true
+    },
+    "llama.cpp-cli": {
+      "n_gpu_layers": null,
+      "use_mlock": false,
+      "use_mmap": true
+    }
+  },
+  "schema_version": 1,
+  "task_id": "11.2 Flux C API Native Generate Backend",
+  "timing_notes": "11.2 keeps llama.cpp-cli as a comparison backend only. backend=llama.cpp-c-api now uses the native in-process C API generation path for Model.generate and records no CLI fallback command while preserving attach/detach state semantics."
+}

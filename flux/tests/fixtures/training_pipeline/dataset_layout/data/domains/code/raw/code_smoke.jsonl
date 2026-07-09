@@ -1,0 +1,2 @@
+{"source_id":"code-smoke-001","prompt":"Write a bounded retry loop.","response":"Use an explicit attempt limit and return the final error after the last attempt."}
+{"source_id":"code-smoke-002","prompt":"How should file parsing report errors?","response":"Return deterministic errors that include the failing field or offset."}

@@ -1,0 +1,225 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://flux.local/schemas/golden_regression_report.schema.json",
+  "title": "Golden Regression Report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "report_kind",
+    "created_at",
+    "manifest_path",
+    "run_id",
+    "domain",
+    "base_model_id",
+    "candidate",
+    "stable",
+    "eval",
+    "cases"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "report_kind": {
+      "const": "golden_regression_report"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "manifest_path": {
+      "type": "string",
+      "minLength": 1
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "domain": {
+      "type": "string",
+      "minLength": 1
+    },
+    "base_model_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "candidate": {
+      "$ref": "#/$defs/adapter_summary"
+    },
+    "stable": {
+      "$ref": "#/$defs/adapter_summary"
+    },
+    "eval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "eval_name",
+        "metric",
+        "golden_set",
+        "threshold",
+        "candidate_score",
+        "stable_score",
+        "score_delta",
+        "passed",
+        "promotion_blocked",
+        "decision",
+        "block_reasons"
+      ],
+      "properties": {
+        "eval_name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "metric": {
+          "type": "string",
+          "minLength": 1
+        },
+        "golden_set": {
+          "type": "string",
+          "minLength": 1
+        },
+        "threshold": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "candidate_score": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "stable_score": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "score_delta": {
+          "type": "number"
+        },
+        "passed": {
+          "type": "boolean"
+        },
+        "promotion_blocked": {
+          "type": "boolean"
+        },
+        "decision": {
+          "enum": [
+            "promote_allowed",
+            "blocked"
+          ]
+        },
+        "block_reasons": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "cases": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "case_id",
+          "domain",
+          "prompt_hash",
+          "expected_hash",
+          "candidate_output",
+          "stable_output",
+          "candidate_match",
+          "stable_match",
+          "candidate_regressed"
+        ],
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "domain": {
+            "type": "string",
+            "minLength": 1
+          },
+          "prompt_hash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "expected_hash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "candidate_output": {
+            "type": "string"
+          },
+          "stable_output": {
+            "type": "string"
+          },
+          "candidate_match": {
+            "type": "boolean"
+          },
+          "stable_match": {
+            "type": "boolean"
+          },
+          "candidate_regressed": {
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "adapter_summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "adapter_id",
+        "path",
+        "status",
+        "version",
+        "score",
+        "matched_cases",
+        "total_cases"
+      ],
+      "properties": {
+        "adapter_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "stable",
+            "candidate",
+            "archive",
+            "deprecated"
+          ]
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "score": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "matched_cases": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "total_cases": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}

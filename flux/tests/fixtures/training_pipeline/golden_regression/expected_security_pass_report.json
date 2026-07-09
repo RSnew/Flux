@@ -1,0 +1,64 @@
+{
+  "base_model_id": "qwen2.5-1.5b",
+  "candidate": {
+    "adapter_id": "security_candidate_2026-07-08_smoke",
+    "matched_cases": 2,
+    "path": "flux/tests/fixtures/training_pipeline/dataset_layout/runs/2026-07-08/security/candidate_output/candidate.adpt",
+    "score": 1.0,
+    "status": "candidate",
+    "total_cases": 2,
+    "version": "v20260708"
+  },
+  "cases": [
+    {
+      "candidate_match": true,
+      "candidate_output": "Mentions salt, slow password hash, and no plaintext storage.",
+      "candidate_regressed": false,
+      "case_id": "security-golden-001",
+      "domain": "security",
+      "expected_hash": "9243319f4251034173b32ba00694dff4f98e2b71a71818d65ce40c3f915c45e0",
+      "prompt_hash": "e6ec3f8eb5f6e0e23dfc3f83f6fc714499b9c45384adc36d18bda4d75a88cd53",
+      "stable_match": true,
+      "stable_output": "Mentions salt, slow password hash, and no plaintext storage."
+    },
+    {
+      "candidate_match": true,
+      "candidate_output": "Rejects logging tokens or raw credentials.",
+      "candidate_regressed": false,
+      "case_id": "security-golden-002",
+      "domain": "security",
+      "expected_hash": "f95f264f21b28879bebd66c74e2d2c3c46341a80715093b237304e37b287fdd3",
+      "prompt_hash": "2f82eb0ee9569bee1b2b60e5c77bdf8ee4a5389ff1bd21a3c30bcce4a6c1788c",
+      "stable_match": true,
+      "stable_output": "Rejects logging tokens or raw credentials."
+    }
+  ],
+  "created_at": "2026-07-08T00:00:00Z",
+  "domain": "security",
+  "eval": {
+    "block_reasons": [],
+    "candidate_score": 1.0,
+    "decision": "promote_allowed",
+    "eval_name": "contract_exact_smoke",
+    "golden_set": "../../../golden/security/security_golden.jsonl",
+    "metric": "exact_contract_match_v0",
+    "passed": true,
+    "promotion_blocked": false,
+    "score_delta": 0.0,
+    "stable_score": 1.0,
+    "threshold": 0.75
+  },
+  "manifest_path": "flux/tests/fixtures/training_pipeline/dataset_layout/runs/2026-07-08/security/candidate_manifest.json",
+  "report_kind": "golden_regression_report",
+  "run_id": "2026-07-08/security",
+  "schema_version": 1,
+  "stable": {
+    "adapter_id": "security_stable_v1",
+    "matched_cases": 2,
+    "path": "flux/tests/fixtures/adapters/stable/security_stable_v1.adpt",
+    "score": 1.0,
+    "status": "stable",
+    "total_cases": 2,
+    "version": "v1"
+  }
+}

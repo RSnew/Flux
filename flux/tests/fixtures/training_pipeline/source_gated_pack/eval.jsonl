@@ -1,0 +1,4 @@
+{"case_id":"code-golden-001","domain":"code","expected":"Mentions bounded attempts and final error reporting.","input":"Describe a retry loop contract.","source_id":"code-golden-001"}
+{"case_id":"code-golden-002","domain":"code","expected":"Mentions deterministic field or offset errors.","input":"Describe parser error handling.","source_id":"code-golden-002"}
+{"case_id":"security-golden-001","domain":"security","expected":"Mentions salt, slow password hash, and no plaintext storage.","input":"Explain safe password hashing.","source_id":"security-golden-001"}
+{"case_id":"security-golden-002","domain":"security","expected":"Rejects logging tokens or raw credentials.","input":"Review an auth log policy.","source_id":"security-golden-002"}

@@ -1,0 +1,225 @@
+[
+  {
+    "case": "security",
+    "domain_scores": [
+      {
+        "domain": "security",
+        "matched_keywords": [
+          "password",
+          "hashing",
+          "audit"
+        ],
+        "rationale": [
+          "router=v1_embedding_stub",
+          "embedding_backend=fake-task-embedding-v1",
+          "domain=security",
+          "similarity=0.522233",
+          "matched_terms=password,hashing,audit"
+        ],
+        "score": 0.522233
+      }
+    ],
+    "prompt": "password hashing audit",
+    "prompt_embedding": {
+      "backend": "fake-task-embedding-v1",
+      "dimensions": 40,
+      "source_terms": [
+        "password",
+        "hashing",
+        "audit"
+      ]
+    },
+    "selected": [
+      {
+        "adapter_id": "security_stable_v1",
+        "base_model_id": "qwen2.5-1.5b",
+        "domain": "security",
+        "rationale": [
+          "router=v1_embedding_stub",
+          "embedding_backend=fake-task-embedding-v1",
+          "domain=security",
+          "similarity=0.522233",
+          "matched_terms=password,hashing,audit",
+          "adapter=security_stable_v1",
+          "status=stable boost=0.30",
+          "confidence=0.91"
+        ],
+        "score": 0.913233,
+        "status": "stable",
+        "version": "v1"
+      }
+    ]
+  },
+  {
+    "case": "code",
+    "domain_scores": [
+      {
+        "domain": "code",
+        "matched_keywords": [
+          "code",
+          "python",
+          "json",
+          "exception"
+        ],
+        "rationale": [
+          "router=v1_embedding_stub",
+          "embedding_backend=fake-task-embedding-v1",
+          "domain=code",
+          "similarity=0.632456",
+          "matched_terms=code,python,json,exception"
+        ],
+        "score": 0.632456
+      }
+    ],
+    "prompt": "python code json exception",
+    "prompt_embedding": {
+      "backend": "fake-task-embedding-v1",
+      "dimensions": 40,
+      "source_terms": [
+        "code",
+        "python",
+        "json",
+        "exception"
+      ]
+    },
+    "selected": [
+      {
+        "adapter_id": "code_candidate_v1",
+        "base_model_id": "qwen2.5-1.5b",
+        "domain": "code",
+        "rationale": [
+          "router=v1_embedding_stub",
+          "embedding_backend=fake-task-embedding-v1",
+          "domain=code",
+          "similarity=0.632456",
+          "matched_terms=code,python,json,exception",
+          "adapter=code_candidate_v1",
+          "status=candidate boost=0.15",
+          "confidence=0.74"
+        ],
+        "score": 0.856456,
+        "status": "candidate",
+        "version": "v1"
+      }
+    ]
+  },
+  {
+    "case": "flux",
+    "domain_scores": [
+      {
+        "domain": "flux",
+        "matched_keywords": [
+          "flux",
+          "native app",
+          "runtime bridge",
+          "apc"
+        ],
+        "rationale": [
+          "router=v1_embedding_stub",
+          "embedding_backend=fake-task-embedding-v1",
+          "domain=flux",
+          "similarity=0.707107",
+          "matched_terms=flux,native app,runtime bridge,apc"
+        ],
+        "score": 0.707107
+      }
+    ],
+    "prompt": "flux native app runtime bridge apc",
+    "prompt_embedding": {
+      "backend": "fake-task-embedding-v1",
+      "dimensions": 40,
+      "source_terms": [
+        "flux",
+        "native app",
+        "runtime bridge",
+        "apc"
+      ]
+    },
+    "selected": [
+      {
+        "adapter_id": "flux_archive_v1",
+        "base_model_id": "qwen2.5-1.5b",
+        "domain": "flux",
+        "rationale": [
+          "router=v1_embedding_stub",
+          "embedding_backend=fake-task-embedding-v1",
+          "domain=flux",
+          "similarity=0.707107",
+          "matched_terms=flux,native app,runtime bridge,apc",
+          "adapter=flux_archive_v1",
+          "status=archive boost=0.00",
+          "confidence=0.66"
+        ],
+        "score": 0.773107,
+        "status": "archive",
+        "version": "v1"
+      }
+    ]
+  },
+  {
+    "case": "training",
+    "domain_scores": [
+      {
+        "domain": "training",
+        "matched_keywords": [
+          "training",
+          "fine tuning",
+          "dataset",
+          "eval",
+          "promote"
+        ],
+        "rationale": [
+          "router=v1_embedding_stub",
+          "embedding_backend=fake-task-embedding-v1",
+          "domain=training",
+          "similarity=0.674200",
+          "matched_terms=training,fine tuning,dataset,eval,promote"
+        ],
+        "score": 0.6742
+      }
+    ],
+    "prompt": "training fine tuning dataset eval promote",
+    "prompt_embedding": {
+      "backend": "fake-task-embedding-v1",
+      "dimensions": 40,
+      "source_terms": [
+        "training",
+        "fine tuning",
+        "dataset",
+        "eval",
+        "promote"
+      ]
+    },
+    "selected": [
+      {
+        "adapter_id": "training_stable_v1",
+        "base_model_id": "qwen2.5-1.5b",
+        "domain": "training",
+        "rationale": [
+          "router=v1_embedding_stub",
+          "embedding_backend=fake-task-embedding-v1",
+          "domain=training",
+          "similarity=0.674200",
+          "matched_terms=training,fine tuning,dataset,eval,promote",
+          "adapter=training_stable_v1",
+          "status=stable boost=0.30",
+          "confidence=0.84"
+        ],
+        "score": 1.0582,
+        "status": "stable",
+        "version": "v1"
+      }
+    ]
+  },
+  {
+    "case": "unmatched",
+    "domain_scores": [],
+    "prompt": "make a grocery list",
+    "prompt_embedding": {
+      "backend": "fake-task-embedding-v1",
+      "dimensions": 40,
+      "source_terms": []
+    },
+    "selected": []
+  }
+]

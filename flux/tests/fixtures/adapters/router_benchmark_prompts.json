@@ -1,0 +1,22 @@
+[
+  {
+    "case": "security_cold",
+    "prompt": "password hashing audit"
+  },
+  {
+    "case": "code_cold",
+    "prompt": "python code json exception"
+  },
+  {
+    "case": "flux_cold",
+    "prompt": "flux native app runtime bridge apc"
+  },
+  {
+    "case": "training_cold",
+    "prompt": "training fine tuning dataset eval promote"
+  },
+  {
+    "case": "security_warm",
+    "prompt": "password hashing audit"
+  }
+]

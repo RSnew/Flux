@@ -1,0 +1,41 @@
+{
+  "name": "TinyLlama Law Real LoRA Reference v1",
+  "adapter_id": "law_tinyllama_real_lora_v1",
+  "domain": "law",
+  "base": "tinyllama-1.1b-chat-v1.0.Q2_K",
+  "status": "candidate",
+  "version": "v1",
+  "valid_from": "2026-07-08",
+  "rank": 8,
+  "dtype": "f16",
+  "confidence": 0.5,
+  "supersedes": [],
+  "source_dataset": {
+    "name": "tinyllama-law-real-lora-smoke",
+    "uri": "fixture://tinyllama-law-real-lora-smoke",
+    "sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+    "rows": 1
+  },
+  "eval_score": {
+    "name": "real-llama-lora-attach-smoke",
+    "score": 1.0,
+    "threshold": 1.0,
+    "passed": true
+  },
+  "runtime_bridge": {
+    "kind": "external_gguf_lora",
+    "backend": "llama.cpp",
+    "uri": "/Volumes/RSnew_HardDisk/2T\u8bad\u7ec3ai\u8ba1\u5212/model-fixtures/tinyllama-1.1b-chat-v1.0/lora/Bob-tinyllma-law-lora-f16.gguf",
+    "sha256": "687a8a95e3fb9c48cf385db411d1e70d600a428f8410adc46158cab439f286cc",
+    "bytes": 9023744,
+    "payload": "gguf_lora",
+    "base_model": {
+      "model_id": "tinyllama-1.1b-chat-v1.0.Q2_K",
+      "uri": "/Volumes/RSnew_HardDisk/2T\u8bad\u7ec3ai\u8ba1\u5212/model-fixtures/tinyllama-1.1b-chat-v1.0/base/tinyllama-1.1b-chat-v1.0.Q2_K.gguf",
+      "sha256": "030a469a63576d59f601ef5608846b7718eaa884dd820e9aa7493efec1788afa",
+      "bytes": 483116416,
+      "payload": "gguf_base"
+    }
+  },
+  "created_at": "2026-07-08T00:00:00Z"
+}

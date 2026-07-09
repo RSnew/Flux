@@ -1,0 +1,212 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.flux/2t/training-data-source-manifest.schema.json",
+  "title": "2T Training Data Source Manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "manifest_kind",
+    "created_at",
+    "policy_doc",
+    "schema_doc",
+    "scope",
+    "sources"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "manifest_kind": {
+      "const": "training_data_source_manifest"
+    },
+    "created_at": {
+      "type": "string",
+      "pattern": "^20[0-9]{2}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    },
+    "policy_doc": {
+      "type": "string",
+      "minLength": 1
+    },
+    "schema_doc": {
+      "type": "string",
+      "minLength": 1
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repo_fixture_root",
+        "external_model_fixture_root",
+        "historical_lora_root"
+      ],
+      "properties": {
+        "repo_fixture_root": {
+          "type": "string",
+          "minLength": 1
+        },
+        "external_model_fixture_root": {
+          "type": "string",
+          "minLength": 1
+        },
+        "historical_lora_root": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/source"
+      }
+    }
+  },
+  "$defs": {
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_id",
+        "name",
+        "category",
+        "artifact_type",
+        "location",
+        "trainable",
+        "license",
+        "permission_status",
+        "allowed_uses",
+        "permission_evidence"
+      ],
+      "properties": {
+        "source_id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._:-]*$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "category": {
+          "enum": [
+            "smoke_training_fixture",
+            "golden_regression_fixture",
+            "runtime_only_model_fixture",
+            "runtime_only_adapter_fixture",
+            "historical_experiment_artifact"
+          ]
+        },
+        "artifact_type": {
+          "enum": [
+            "jsonl_row",
+            "golden_jsonl_row",
+            "gguf_base",
+            "gguf_lora",
+            "adpt_fixture",
+            "local_lora_safetensors_inventory"
+          ]
+        },
+        "location": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "path"
+          ],
+          "properties": {
+            "kind": {
+              "enum": [
+                "jsonl_row",
+                "file",
+                "directory"
+              ]
+            },
+            "path": {
+              "type": "string",
+              "minLength": 1
+            },
+            "jsonl_field": {
+              "type": "string",
+              "minLength": 1
+            },
+            "jsonl_value": {
+              "type": "string",
+              "minLength": 1
+            },
+            "bytes": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "external": {
+              "type": "boolean"
+            },
+            "hash_verified_by": {
+              "type": "string",
+              "minLength": 1
+            },
+            "inventory_doc": {
+              "type": "string",
+              "minLength": 1
+            },
+            "observed_safetensors_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "observed_adapter_config_count": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "trainable": {
+          "type": "boolean"
+        },
+        "license": {
+          "type": "string",
+          "minLength": 1
+        },
+        "permission_status": {
+          "type": "string",
+          "minLength": 1
+        },
+        "allowed_uses": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "enum": [
+              "train_smoke",
+              "training",
+              "regression_test",
+              "golden_regression",
+              "promotion_gate",
+              "runtime_smoke",
+              "integration_test",
+              "parser_fixture",
+              "router_fixture",
+              "inventory_only"
+            ]
+          }
+        },
+        "prohibited_uses": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "permission_evidence": {
+          "type": "string",
+          "minLength": 1
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

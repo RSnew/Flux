@@ -1,0 +1,312 @@
+{
+  "adapter_summary": {
+    "format": "mlx_lora_safetensors",
+    "rank": 8,
+    "scale": 20.0,
+    "tensor_count": 14,
+    "tensor_dtype": [
+      "F32"
+    ],
+    "tuned_layer_count": 1,
+    "tuned_layers": [
+      35
+    ],
+    "tuned_modules": [
+      "mlp.down_proj",
+      "mlp.gate_proj",
+      "mlp.up_proj",
+      "self_attn.k_proj",
+      "self_attn.o_proj",
+      "self_attn.q_proj",
+      "self_attn.v_proj"
+    ]
+  },
+  "base_model_compatibility": {
+    "adapter_base_path": "/Volumes/Mac/2T训练ai计划/adapter-runtime/training/flux_code_candidate_v1/hf_cache/hub/models--mlx-community--Qwen2.5-3B-Instruct-4bit/snapshots/4f83f8f146fdf28b512a06562b671d7af4fab457",
+    "base_path_matches_training_manifest": true,
+    "compatibility_status": "not_attachable_without_conversion_or_mlx_backend",
+    "model_id_hint": "mlx-community/Qwen2.5-3B-Instruct-4bit",
+    "runtime_base_payload_required": "gguf_base",
+    "runtime_generation_backend": "llama.cpp-c-api",
+    "train_base_format": "mlx_hf_safetensors_snapshot",
+    "train_base_path": "/Volumes/Mac/2T训练ai计划/adapter-runtime/training/flux_code_candidate_v1/hf_cache/hub/models--mlx-community--Qwen2.5-3B-Instruct-4bit/snapshots/4f83f8f146fdf28b512a06562b671d7af4fab457"
+  },
+  "bridge_decision": {
+    "adpt_reference_package_created": false,
+    "can_reference_mlx_safetensors_directly_in_current_adpt_runtime": false,
+    "decision": "runtime_compatible_payload_required",
+    "missing_prerequisites": [
+      "current ADPT runtime_bridge schema accepts external_gguf_lora only",
+      "current llama.cpp C API backend expects a GGUF base and GGUF LoRA payload for attach/generate",
+      "no local offline MLX LoRA safetensors to llama.cpp GGUF LoRA converter is validated in this repo",
+      "no Flux MLX generation backend exists that can attach the 14.2 safetensors adapter directly"
+    ],
+    "next_repair_task": "14.4 Tiny MLX LoRA Runtime-Compatible Payload Preflight",
+    "repository_only_metadata_written": true,
+    "smallest_safe_bridge_path": "Produce an offline runtime-compatible adapter payload, preferably a llama.cpp GGUF LoRA that can be referenced by the existing ADPT external_gguf_lora bridge, or add an MLX runtime backend that can attach the existing safetensors adapter directly.",
+    "status": "blocked"
+  },
+  "input": {
+    "adapter_config": {
+      "batch_size": 1,
+      "dropout": 0.0,
+      "fine_tune_type": "lora",
+      "iters": 1,
+      "max_seq_length": 128,
+      "model": "/Volumes/Mac/2T训练ai计划/adapter-runtime/training/flux_code_candidate_v1/hf_cache/hub/models--mlx-community--Qwen2.5-3B-Instruct-4bit/snapshots/4f83f8f146fdf28b512a06562b671d7af4fab457",
+      "num_layers": 1,
+      "path": "/Volumes/Mac/2T训练ai计划/adapter-runtime/training/tiny_lora_smoke_14_2/candidate/mlx_qwen2_5_3b_source_gated_smoke/adapter_config.json",
+      "rank": 8,
+      "scale": 20.0,
+      "sha256": "sha256:8aae5988987235dcbab2484ab67db36b1a6cd0ef9d77433845d18ac12e4559bb"
+    },
+    "base_model": {
+      "config_sha256": "sha256:ceb97c46fe17f523ac42c0f0254fd18d9589f8725f0bbbe0bef541f8ef84547a",
+      "format": "mlx_hf_safetensors_snapshot",
+      "model_id_hint": "mlx-community/Qwen2.5-3B-Instruct-4bit",
+      "path": "/Volumes/Mac/2T训练ai计划/adapter-runtime/training/flux_code_candidate_v1/hf_cache/hub/models--mlx-community--Qwen2.5-3B-Instruct-4bit/snapshots/4f83f8f146fdf28b512a06562b671d7af4fab457"
+    },
+    "candidate_manifest": {
+      "candidate_id": "tiny_mlx_qwen2_5_3b_lora_smoke_14_2",
+      "path": "/Volumes/Mac/2T训练ai计划/adapter-runtime/training/tiny_lora_smoke_14_2/candidate_training_manifest.json",
+      "run_id": "2026-07-08/tiny_lora_smoke_14_2",
+      "sha256": "sha256:9b117c393286be9ff46fc7278e49416ab2a22a53203911b0615790c8e5141cc7",
+      "status": "candidate",
+      "task_id": "14.2 Tiny MLX LoRA Training Smoke"
+    },
+    "primary_adapter": {
+      "bytes": 1664482,
+      "format": "safetensors",
+      "header_len": 1498,
+      "header_sha256": "sha256:4c62b2a84a0da835fe39c51cab2795c03dc5877cb09143acf1643b17edc1704c",
+      "metadata": null,
+      "path": "/Volumes/Mac/2T训练ai计划/adapter-runtime/training/tiny_lora_smoke_14_2/candidate/mlx_qwen2_5_3b_source_gated_smoke/adapters.safetensors",
+      "sha256": "sha256:f6b7be0a01562ffe74113833ae237dc29b84c092f58e2c310f3715a11b54f1f2",
+      "tensor_count": 14,
+      "tensor_dtypes": [
+        "F32"
+      ],
+      "tensors": [
+        {
+          "byte_len": 352256,
+          "data_offsets": [
+            65536,
+            417792
+          ],
+          "dtype": "F32",
+          "name": "model.layers.35.mlp.down_proj.lora_a",
+          "shape": [
+            11008,
+            8
+          ]
+        },
+        {
+          "byte_len": 65536,
+          "data_offsets": [
+            0,
+            65536
+          ],
+          "dtype": "F32",
+          "name": "model.layers.35.mlp.down_proj.lora_b",
+          "shape": [
+            8,
+            2048
+          ]
+        },
+        {
+          "byte_len": 65536,
+          "data_offsets": [
+            1187840,
+            1253376
+          ],
+          "dtype": "F32",
+          "name": "model.layers.35.mlp.gate_proj.lora_a",
+          "shape": [
+            2048,
+            8
+          ]
+        },
+        {
+          "byte_len": 352256,
+          "data_offsets": [
+            417792,
+            770048
+          ],
+          "dtype": "F32",
+          "name": "model.layers.35.mlp.gate_proj.lora_b",
+          "shape": [
+            8,
+            11008
+          ]
+        },
+        {
+          "byte_len": 65536,
+          "data_offsets": [
+            1122304,
+            1187840
+          ],
+          "dtype": "F32",
+          "name": "model.layers.35.mlp.up_proj.lora_a",
+          "shape": [
+            2048,
+            8
+          ]
+        },
+        {
+          "byte_len": 352256,
+          "data_offsets": [
+            770048,
+            1122304
+          ],
+          "dtype": "F32",
+          "name": "model.layers.35.mlp.up_proj.lora_b",
+          "shape": [
+            8,
+            11008
+          ]
+        },
+        {
+          "byte_len": 65536,
+          "data_offsets": [
+            1531904,
+            1597440
+          ],
+          "dtype": "F32",
+          "name": "model.layers.35.self_attn.k_proj.lora_a",
+          "shape": [
+            2048,
+            8
+          ]
+        },
+        {
+          "byte_len": 8192,
+          "data_offsets": [
+            1384448,
+            1392640
+          ],
+          "dtype": "F32",
+          "name": "model.layers.35.self_attn.k_proj.lora_b",
+          "shape": [
+            8,
+            256
+          ]
+        },
+        {
+          "byte_len": 65536,
+          "data_offsets": [
+            1400832,
+            1466368
+          ],
+          "dtype": "F32",
+          "name": "model.layers.35.self_attn.o_proj.lora_a",
+          "shape": [
+            2048,
+            8
+          ]
+        },
+        {
+          "byte_len": 65536,
+          "data_offsets": [
+            1318912,
+            1384448
+          ],
+          "dtype": "F32",
+          "name": "model.layers.35.self_attn.o_proj.lora_b",
+          "shape": [
+            8,
+            2048
+          ]
+        },
+        {
+          "byte_len": 65536,
+          "data_offsets": [
+            1466368,
+            1531904
+          ],
+          "dtype": "F32",
+          "name": "model.layers.35.self_attn.q_proj.lora_a",
+          "shape": [
+            2048,
+            8
+          ]
+        },
+        {
+          "byte_len": 65536,
+          "data_offsets": [
+            1253376,
+            1318912
+          ],
+          "dtype": "F32",
+          "name": "model.layers.35.self_attn.q_proj.lora_b",
+          "shape": [
+            8,
+            2048
+          ]
+        },
+        {
+          "byte_len": 65536,
+          "data_offsets": [
+            1597440,
+            1662976
+          ],
+          "dtype": "F32",
+          "name": "model.layers.35.self_attn.v_proj.lora_a",
+          "shape": [
+            2048,
+            8
+          ]
+        },
+        {
+          "byte_len": 8192,
+          "data_offsets": [
+            1392640,
+            1400832
+          ],
+          "dtype": "F32",
+          "name": "model.layers.35.self_attn.v_proj.lora_b",
+          "shape": [
+            8,
+            256
+          ]
+        }
+      ],
+      "tuned_layers": [
+        35
+      ],
+      "tuned_modules": [
+        "mlp.down_proj",
+        "mlp.gate_proj",
+        "mlp.up_proj",
+        "self_attn.k_proj",
+        "self_attn.o_proj",
+        "self_attn.q_proj",
+        "self_attn.v_proj"
+      ]
+    },
+    "source_gated_pack": {
+      "eval_sha256": "sha256:af8eb31b1dc535c76aa2ac39471e13f0d22647da4b0bade378df7ba85b9f8330",
+      "path": "flux/tests/fixtures/training_pipeline/source_gated_pack/tiny_2t_smoke_pack.v1.json",
+      "sha256": "sha256:2e4b4b9816a5f71967f5ae737446d7662e7c72bb58005d6d0ef24ad85bb22689",
+      "train_sha256": "sha256:e5e21b168be57de6ffcd3d700e4f182bf7e63395584c1f65f7be0e4cfcc95b0c"
+    },
+    "training_report": {
+      "path": "benchmarks/tiny_mlx_lora_training_smoke.json",
+      "sha256": "sha256:71359d3a5326199486efadd8a30006df7a7138677c8628a32d02b389e644bb00"
+    }
+  },
+  "next_unblocked_task": "run the read-only test agent for 14.3 Tiny MLX LoRA Candidate Runtime Bridge",
+  "policy_doc": "docs/tiny-mlx-lora-candidate-runtime-bridge.md",
+  "report_date": "2026-07-09",
+  "safety": {
+    "dataset_downloads_attempted": false,
+    "large_adapter_artifacts_copied_to_repo": false,
+    "model_downloads_attempted": false,
+    "network_access_attempted": false,
+    "packages_installed": false,
+    "system_disk_model_write_targets": [],
+    "system_disk_model_writes_attempted": false,
+    "training_rerun": false
+  },
+  "schema_version": 1,
+  "task_id": "14.3 Tiny MLX LoRA Candidate Runtime Bridge"
+}

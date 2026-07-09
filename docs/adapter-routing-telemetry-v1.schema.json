@@ -1,0 +1,254 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://flux.local/schemas/adapter-routing-telemetry-v1.schema.json",
+  "title": "Adapter routing telemetry JSONL event v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "event_type",
+    "schema_version",
+    "request_id",
+    "created_at",
+    "router",
+    "backend",
+    "base_model_id",
+    "prompt_hash",
+    "top_k",
+    "domain_candidates",
+    "selected_adapters",
+    "cache",
+    "latency_ms",
+    "user_outcome",
+    "eval"
+  ],
+  "properties": {
+    "event_type": {
+      "const": "adapter_routing"
+    },
+    "schema_version": {
+      "const": 1
+    },
+    "request_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "created_at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "router": {
+      "type": "string",
+      "minLength": 1
+    },
+    "backend": {
+      "type": "string",
+      "minLength": 1
+    },
+    "base_model_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "prompt_hash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "top_k": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "domain_candidates": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/domain_candidate"
+      }
+    },
+    "selected_adapters": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/selected_adapter"
+      }
+    },
+    "cache": {
+      "$ref": "#/$defs/cache"
+    },
+    "latency_ms": {
+      "$ref": "#/$defs/latency_ms"
+    },
+    "user_outcome": {
+      "$ref": "#/$defs/user_outcome"
+    },
+    "eval": {
+      "$ref": "#/$defs/eval"
+    }
+  },
+  "$defs": {
+    "string_array": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "domain_candidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["domain", "matched_keywords", "rationale", "score"],
+      "properties": {
+        "domain": {
+          "type": "string",
+          "minLength": 1
+        },
+        "matched_keywords": {
+          "$ref": "#/$defs/string_array"
+        },
+        "rationale": {
+          "$ref": "#/$defs/string_array"
+        },
+        "score": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "selected_adapter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "adapter_id",
+        "base_model_id",
+        "cache_hit",
+        "domain",
+        "rationale",
+        "score",
+        "status",
+        "version"
+      ],
+      "properties": {
+        "adapter_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "base_model_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "cache_hit": {
+          "type": "boolean"
+        },
+        "domain": {
+          "type": "string",
+          "minLength": 1
+        },
+        "rationale": {
+          "$ref": "#/$defs/string_array"
+        },
+        "score": {
+          "type": "number",
+          "minimum": 0
+        },
+        "status": {
+          "type": "string",
+          "enum": ["stable", "candidate", "archive", "deprecated"]
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "cache": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cache_items", "evictions", "hits", "mapped_mib", "misses", "rss_mib"],
+      "properties": {
+        "cache_items": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "evictions": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "hits": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "mapped_mib": {
+          "type": "number",
+          "minimum": 0
+        },
+        "misses": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "rss_mib": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "latency_ms": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["attach_ms", "cache_ms", "registry_ms", "route_ms", "total_ms"],
+      "properties": {
+        "attach_ms": {
+          "type": "number",
+          "minimum": 0
+        },
+        "cache_ms": {
+          "type": "number",
+          "minimum": 0
+        },
+        "registry_ms": {
+          "type": "number",
+          "minimum": 0
+        },
+        "route_ms": {
+          "type": "number",
+          "minimum": 0
+        },
+        "total_ms": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "user_outcome": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["accepted", "label", "rating"],
+      "properties": {
+        "accepted": {
+          "type": ["boolean", "null"]
+        },
+        "label": {
+          "type": ["string", "null"],
+          "minLength": 1
+        },
+        "rating": {
+          "type": ["integer", "null"],
+          "minimum": 1,
+          "maximum": 5
+        }
+      }
+    },
+    "eval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["eval_name", "eval_score", "passed"],
+      "properties": {
+        "eval_name": {
+          "type": ["string", "null"],
+          "minLength": 1
+        },
+        "eval_score": {
+          "type": ["number", "null"]
+        },
+        "passed": {
+          "type": ["boolean", "null"]
+        }
+      }
+    }
+  }
+}

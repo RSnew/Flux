@@ -1,0 +1,423 @@
+{
+  "schema_version": 1,
+  "manifest_kind": "training_data_source_manifest",
+  "created_at": "2026-07-08T00:00:00Z",
+  "policy_doc": "docs/training-data-source-policy.md",
+  "schema_doc": "docs/training-data-source-manifest.schema.json",
+  "scope": {
+    "repo_fixture_root": "flux/tests/fixtures/training_pipeline/dataset_layout",
+    "external_model_fixture_root": "/Volumes/RSnew_HardDisk/2T\u8bad\u7ec3ai\u8ba1\u5212/model-fixtures",
+    "historical_lora_root": "/Volumes/Mac/2T\u8bad\u7ec3ai\u8ba1\u5212/adapter-runtime/training/flux_code_candidate_v1/candidate"
+  },
+  "sources": [
+    {
+      "source_id": "security-smoke-001",
+      "name": "Security smoke training row 001",
+      "category": "smoke_training_fixture",
+      "artifact_type": "jsonl_row",
+      "location": {
+        "kind": "jsonl_row",
+        "path": "flux/tests/fixtures/training_pipeline/dataset_layout/data/domains/security/raw/security_smoke.jsonl",
+        "jsonl_field": "source_id",
+        "jsonl_value": "security-smoke-001",
+        "bytes": 328,
+        "sha256": "95f5dcf28cb295877f98d163b65491a4e23875bf6adff81f327dabad1000bb45"
+      },
+      "trainable": true,
+      "license": "project-local-synthetic-test-fixture",
+      "permission_status": "repo-authored",
+      "allowed_uses": [
+        "train_smoke",
+        "training",
+        "regression_test"
+      ],
+      "prohibited_uses": [
+        "production_training",
+        "redistribution_as_dataset"
+      ],
+      "permission_evidence": "Synthetic row authored for repository training-pipeline smoke tests."
+    },
+    {
+      "source_id": "security-smoke-002",
+      "name": "Security smoke training row 002",
+      "category": "smoke_training_fixture",
+      "artifact_type": "jsonl_row",
+      "location": {
+        "kind": "jsonl_row",
+        "path": "flux/tests/fixtures/training_pipeline/dataset_layout/data/domains/security/raw/security_smoke.jsonl",
+        "jsonl_field": "source_id",
+        "jsonl_value": "security-smoke-002",
+        "bytes": 328,
+        "sha256": "95f5dcf28cb295877f98d163b65491a4e23875bf6adff81f327dabad1000bb45"
+      },
+      "trainable": true,
+      "license": "project-local-synthetic-test-fixture",
+      "permission_status": "repo-authored",
+      "allowed_uses": [
+        "train_smoke",
+        "training",
+        "regression_test"
+      ],
+      "prohibited_uses": [
+        "production_training",
+        "redistribution_as_dataset"
+      ],
+      "permission_evidence": "Synthetic row authored for repository training-pipeline smoke tests."
+    },
+    {
+      "source_id": "code-smoke-001",
+      "name": "Code smoke training row 001",
+      "category": "smoke_training_fixture",
+      "artifact_type": "jsonl_row",
+      "location": {
+        "kind": "jsonl_row",
+        "path": "flux/tests/fixtures/training_pipeline/dataset_layout/data/domains/code/raw/code_smoke.jsonl",
+        "jsonl_field": "source_id",
+        "jsonl_value": "code-smoke-001",
+        "bytes": 328,
+        "sha256": "bf21200c1dbe59eb10a1348b99f768091ab342075e10ee3a8b6f87c8d58d91df"
+      },
+      "trainable": true,
+      "license": "project-local-synthetic-test-fixture",
+      "permission_status": "repo-authored",
+      "allowed_uses": [
+        "train_smoke",
+        "training",
+        "regression_test"
+      ],
+      "prohibited_uses": [
+        "production_training",
+        "redistribution_as_dataset"
+      ],
+      "permission_evidence": "Synthetic row authored for repository training-pipeline smoke tests."
+    },
+    {
+      "source_id": "code-smoke-002",
+      "name": "Code smoke training row 002",
+      "category": "smoke_training_fixture",
+      "artifact_type": "jsonl_row",
+      "location": {
+        "kind": "jsonl_row",
+        "path": "flux/tests/fixtures/training_pipeline/dataset_layout/data/domains/code/raw/code_smoke.jsonl",
+        "jsonl_field": "source_id",
+        "jsonl_value": "code-smoke-002",
+        "bytes": 328,
+        "sha256": "bf21200c1dbe59eb10a1348b99f768091ab342075e10ee3a8b6f87c8d58d91df"
+      },
+      "trainable": true,
+      "license": "project-local-synthetic-test-fixture",
+      "permission_status": "repo-authored",
+      "allowed_uses": [
+        "train_smoke",
+        "training",
+        "regression_test"
+      ],
+      "prohibited_uses": [
+        "production_training",
+        "redistribution_as_dataset"
+      ],
+      "permission_evidence": "Synthetic row authored for repository training-pipeline smoke tests."
+    },
+    {
+      "source_id": "security-golden-001",
+      "name": "Security golden regression case 001",
+      "category": "golden_regression_fixture",
+      "artifact_type": "golden_jsonl_row",
+      "location": {
+        "kind": "jsonl_row",
+        "path": "flux/tests/fixtures/training_pipeline/dataset_layout/golden/security/security_golden.jsonl",
+        "jsonl_field": "case_id",
+        "jsonl_value": "security-golden-001",
+        "bytes": 316,
+        "sha256": "e72e51c83a9ba19f669e76ab1bd1457b49d945848a5599bff32cd824a2678b2a"
+      },
+      "trainable": false,
+      "license": "project-local-synthetic-test-fixture",
+      "permission_status": "repo-authored-eval-only",
+      "allowed_uses": [
+        "golden_regression",
+        "promotion_gate"
+      ],
+      "prohibited_uses": [
+        "training",
+        "fine_tuning",
+        "production_training"
+      ],
+      "permission_evidence": "Synthetic golden row authored for deterministic promotion-gate regression tests."
+    },
+    {
+      "source_id": "security-golden-002",
+      "name": "Security golden regression case 002",
+      "category": "golden_regression_fixture",
+      "artifact_type": "golden_jsonl_row",
+      "location": {
+        "kind": "jsonl_row",
+        "path": "flux/tests/fixtures/training_pipeline/dataset_layout/golden/security/security_golden.jsonl",
+        "jsonl_field": "case_id",
+        "jsonl_value": "security-golden-002",
+        "bytes": 316,
+        "sha256": "e72e51c83a9ba19f669e76ab1bd1457b49d945848a5599bff32cd824a2678b2a"
+      },
+      "trainable": false,
+      "license": "project-local-synthetic-test-fixture",
+      "permission_status": "repo-authored-eval-only",
+      "allowed_uses": [
+        "golden_regression",
+        "promotion_gate"
+      ],
+      "prohibited_uses": [
+        "training",
+        "fine_tuning",
+        "production_training"
+      ],
+      "permission_evidence": "Synthetic golden row authored for deterministic promotion-gate regression tests."
+    },
+    {
+      "source_id": "code-golden-001",
+      "name": "Code golden regression case 001",
+      "category": "golden_regression_fixture",
+      "artifact_type": "golden_jsonl_row",
+      "location": {
+        "kind": "jsonl_row",
+        "path": "flux/tests/fixtures/training_pipeline/dataset_layout/golden/code/code_golden.jsonl",
+        "jsonl_field": "case_id",
+        "jsonl_value": "code-golden-001",
+        "bytes": 302,
+        "sha256": "f7cd61b31049f17fbe06a31dbcfa290b73a3dccd067e781c077b9ef5c1cb211b"
+      },
+      "trainable": false,
+      "license": "project-local-synthetic-test-fixture",
+      "permission_status": "repo-authored-eval-only",
+      "allowed_uses": [
+        "golden_regression",
+        "promotion_gate"
+      ],
+      "prohibited_uses": [
+        "training",
+        "fine_tuning",
+        "production_training"
+      ],
+      "permission_evidence": "Synthetic golden row authored for deterministic promotion-gate regression tests."
+    },
+    {
+      "source_id": "code-golden-002",
+      "name": "Code golden regression case 002",
+      "category": "golden_regression_fixture",
+      "artifact_type": "golden_jsonl_row",
+      "location": {
+        "kind": "jsonl_row",
+        "path": "flux/tests/fixtures/training_pipeline/dataset_layout/golden/code/code_golden.jsonl",
+        "jsonl_field": "case_id",
+        "jsonl_value": "code-golden-002",
+        "bytes": 302,
+        "sha256": "f7cd61b31049f17fbe06a31dbcfa290b73a3dccd067e781c077b9ef5c1cb211b"
+      },
+      "trainable": false,
+      "license": "project-local-synthetic-test-fixture",
+      "permission_status": "repo-authored-eval-only",
+      "allowed_uses": [
+        "golden_regression",
+        "promotion_gate"
+      ],
+      "prohibited_uses": [
+        "training",
+        "fine_tuning",
+        "production_training"
+      ],
+      "permission_evidence": "Synthetic golden row authored for deterministic promotion-gate regression tests."
+    },
+    {
+      "source_id": "runtime-tinyllama-base-gguf",
+      "name": "TinyLlama Q2_K base GGUF runtime fixture",
+      "category": "runtime_only_model_fixture",
+      "artifact_type": "gguf_base",
+      "location": {
+        "kind": "file",
+        "path": "/Volumes/RSnew_HardDisk/2T\u8bad\u7ec3ai\u8ba1\u5212/model-fixtures/tinyllama-1.1b-chat-v1.0/base/tinyllama-1.1b-chat-v1.0.Q2_K.gguf",
+        "bytes": 483116416,
+        "sha256": "030a469a63576d59f601ef5608846b7718eaa884dd820e9aa7493efec1788afa",
+        "external": true,
+        "hash_verified_by": "docs/real-llama-fixture-acquisition-result.md"
+      },
+      "trainable": false,
+      "license": "model-card-unknown-local-copy",
+      "permission_status": "model-card-unknown-runtime-smoke-only",
+      "allowed_uses": [
+        "runtime_smoke",
+        "integration_test"
+      ],
+      "prohibited_uses": [
+        "training",
+        "fine_tuning",
+        "production_training",
+        "redistribution_as_dataset"
+      ],
+      "permission_evidence": "Local approved runtime fixture from Phase 8 acquisition; license/model-card review is not recorded in this repo."
+    },
+    {
+      "source_id": "runtime-tinyllama-law-lora-gguf",
+      "name": "TinyLlama Law GGUF LoRA runtime fixture",
+      "category": "runtime_only_model_fixture",
+      "artifact_type": "gguf_lora",
+      "location": {
+        "kind": "file",
+        "path": "/Volumes/RSnew_HardDisk/2T\u8bad\u7ec3ai\u8ba1\u5212/model-fixtures/tinyllama-1.1b-chat-v1.0/lora/Bob-tinyllma-law-lora-f16.gguf",
+        "bytes": 9023744,
+        "sha256": "687a8a95e3fb9c48cf385db411d1e70d600a428f8410adc46158cab439f286cc",
+        "external": true,
+        "hash_verified_by": "docs/real-llama-fixture-acquisition-result.md"
+      },
+      "trainable": false,
+      "license": "model-card-unknown-local-copy",
+      "permission_status": "model-card-unknown-runtime-smoke-only",
+      "allowed_uses": [
+        "runtime_smoke",
+        "integration_test"
+      ],
+      "prohibited_uses": [
+        "training",
+        "fine_tuning",
+        "production_training",
+        "redistribution_as_dataset"
+      ],
+      "permission_evidence": "Local approved runtime fixture from Phase 8 acquisition; license/model-card review is not recorded in this repo."
+    },
+    {
+      "source_id": "runtime-law-tinyllama-adpt-bridge",
+      "name": "Law TinyLlama ADPT runtime bridge fixture",
+      "category": "runtime_only_adapter_fixture",
+      "artifact_type": "adpt_fixture",
+      "location": {
+        "kind": "file",
+        "path": "flux/tests/fixtures/adapters/candidate/law_tinyllama_real_lora_v1.adpt",
+        "bytes": 1728,
+        "sha256": "6667a0a1afe9a8adb8ae83ce90d7cb6eed2de4c43c8870cd2c481c713a9c8913"
+      },
+      "trainable": false,
+      "license": "model-card-unknown-local-copy",
+      "permission_status": "model-card-unknown-runtime-smoke-only",
+      "allowed_uses": [
+        "runtime_smoke",
+        "integration_test",
+        "parser_fixture",
+        "router_fixture"
+      ],
+      "prohibited_uses": [
+        "training",
+        "fine_tuning",
+        "production_training",
+        "redistribution_as_dataset"
+      ],
+      "permission_evidence": "ADPT bridge points to the approved TinyLlama/Law runtime-only GGUF fixture pair."
+    },
+    {
+      "source_id": "runtime-security-stable-v1-adpt",
+      "name": "Security stable ADPT control-plane fixture",
+      "category": "runtime_only_adapter_fixture",
+      "artifact_type": "adpt_fixture",
+      "location": {
+        "kind": "file",
+        "path": "flux/tests/fixtures/adapters/stable/security_stable_v1.adpt",
+        "bytes": 1280,
+        "sha256": "7cc83737faa31ff01e99e5d1aa30a6108bcb7b85e4e861885f12f4d55d8ce7c3"
+      },
+      "trainable": false,
+      "license": "project-local-synthetic-test-fixture",
+      "permission_status": "repo-generated-runtime-fixture",
+      "allowed_uses": [
+        "runtime_smoke",
+        "parser_fixture",
+        "router_fixture",
+        "regression_test"
+      ],
+      "prohibited_uses": [
+        "training",
+        "fine_tuning",
+        "production_training"
+      ],
+      "permission_evidence": "Generated ADPT fixture used for parser, registry, router, and cache tests."
+    },
+    {
+      "source_id": "runtime-code-candidate-v1-adpt",
+      "name": "Code candidate ADPT control-plane fixture",
+      "category": "runtime_only_adapter_fixture",
+      "artifact_type": "adpt_fixture",
+      "location": {
+        "kind": "file",
+        "path": "flux/tests/fixtures/adapters/candidate/code_candidate_v1.adpt",
+        "bytes": 1024,
+        "sha256": "f4a065234129bda1bcce5eaec6c3566c3a7b035113edddcb358cce41505fb194"
+      },
+      "trainable": false,
+      "license": "project-local-synthetic-test-fixture",
+      "permission_status": "repo-generated-runtime-fixture",
+      "allowed_uses": [
+        "runtime_smoke",
+        "parser_fixture",
+        "router_fixture",
+        "regression_test"
+      ],
+      "prohibited_uses": [
+        "training",
+        "fine_tuning",
+        "production_training"
+      ],
+      "permission_evidence": "Generated ADPT fixture used for parser, registry, router, and cache tests."
+    },
+    {
+      "source_id": "runtime-flux-archive-v1-adpt",
+      "name": "Flux archive ADPT control-plane fixture",
+      "category": "runtime_only_adapter_fixture",
+      "artifact_type": "adpt_fixture",
+      "location": {
+        "kind": "file",
+        "path": "flux/tests/fixtures/adapters/archive/flux_archive_v1.adpt",
+        "bytes": 1024,
+        "sha256": "8cb84e57967147101b4bd672285cecc8048e2b7561bc60d03c3c02f87f3c11c4"
+      },
+      "trainable": false,
+      "license": "project-local-synthetic-test-fixture",
+      "permission_status": "repo-generated-runtime-fixture",
+      "allowed_uses": [
+        "runtime_smoke",
+        "parser_fixture",
+        "router_fixture",
+        "regression_test"
+      ],
+      "prohibited_uses": [
+        "training",
+        "fine_tuning",
+        "production_training"
+      ],
+      "permission_evidence": "Generated ADPT fixture used for parser, registry, router, and cache tests."
+    },
+    {
+      "source_id": "historical-flux-code-candidate-v1-mlx-lora-artifacts",
+      "name": "Historical local MLX LoRA experiment artifacts",
+      "category": "historical_experiment_artifact",
+      "artifact_type": "local_lora_safetensors_inventory",
+      "location": {
+        "kind": "directory",
+        "path": "/Volumes/Mac/2T\u8bad\u7ec3ai\u8ba1\u5212/adapter-runtime/training/flux_code_candidate_v1/candidate",
+        "inventory_doc": "docs/real-llama-artifact-inventory.md",
+        "observed_safetensors_count": 30,
+        "observed_adapter_config_count": 7
+      },
+      "trainable": false,
+      "license": "unknown-license-local-historical-artifact",
+      "permission_status": "license-unknown-historical-local-output",
+      "allowed_uses": [
+        "inventory_only"
+      ],
+      "prohibited_uses": [
+        "training",
+        "fine_tuning",
+        "runtime_attach",
+        "promotion_training",
+        "redistribution"
+      ],
+      "permission_evidence": "Read-only inventory summarized from docs/real-llama-artifact-inventory.md; no source license review is recorded.",
+      "notes": "Contains 30 local LoRA-style safetensors and 7 adapter_config.json files under seven MLX experiment subdirectories."
+    }
+  ]
+}

@@ -35,6 +35,7 @@ if(LLVM_FOUND)
         passes instcombine scalaropts transformutils
         analysis target mc
     )
+    list(REMOVE_DUPLICATES LLVM_LIBS)
 
     set(FLUX_HAS_LLVM_FLAG ON)
     message(STATUS "  LLVM JIT: ENABLED")
@@ -97,6 +98,91 @@ if(FLUX_HAS_LLVM_FLAG)
     )
 
     target_link_libraries(flux ${LLVM_LIBS})
+endif()
+
+add_executable(adapter_runtime_worker
+    runtime/adapter_runtime_worker.c
+)
+target_include_directories(adapter_runtime_worker PRIVATE
+    "${CMAKE_CURRENT_SOURCE_DIR}/runtime"
+)
+
+# Phase 10 native llama.cpp shim probe. The validator builds this target's
+# source in a temporary directory with: pkg-config --cflags --libs llama ggml
+find_package(PkgConfig QUIET)
+if(PkgConfig_FOUND)
+    pkg_check_modules(LLAMACPP_NATIVE_SHIM QUIET llama ggml)
+endif()
+
+if(LLAMACPP_NATIVE_SHIM_FOUND)
+    add_executable(llamacpp_native_shim_probe EXCLUDE_FROM_ALL
+        runtime/llamacpp_native_shim_probe.c
+    )
+    target_include_directories(llamacpp_native_shim_probe PRIVATE
+        ${LLAMACPP_NATIVE_SHIM_INCLUDE_DIRS}
+    )
+    target_link_directories(llamacpp_native_shim_probe PRIVATE
+        ${LLAMACPP_NATIVE_SHIM_LIBRARY_DIRS}
+    )
+    target_link_libraries(llamacpp_native_shim_probe PRIVATE
+        ${LLAMACPP_NATIVE_SHIM_LIBRARIES}
+    )
+    target_compile_definitions(llamacpp_native_shim_probe PRIVATE
+        LLAMACPP_NATIVE_SHIM_LLAMA_PKG_VERSION="${LLAMACPP_NATIVE_SHIM_llama_VERSION}"
+        LLAMACPP_NATIVE_SHIM_GGML_PKG_VERSION="${LLAMACPP_NATIVE_SHIM_ggml_VERSION}"
+    )
+
+    add_executable(llamacpp_base_open_smoke EXCLUDE_FROM_ALL
+        runtime/llamacpp_base_open_smoke.c
+    )
+    target_include_directories(llamacpp_base_open_smoke PRIVATE
+        ${LLAMACPP_NATIVE_SHIM_INCLUDE_DIRS}
+    )
+    target_link_directories(llamacpp_base_open_smoke PRIVATE
+        ${LLAMACPP_NATIVE_SHIM_LIBRARY_DIRS}
+    )
+    target_link_libraries(llamacpp_base_open_smoke PRIVATE
+        ${LLAMACPP_NATIVE_SHIM_LIBRARIES}
+    )
+
+    add_executable(llamacpp_lora_attach_smoke EXCLUDE_FROM_ALL
+        runtime/llamacpp_lora_attach_smoke.c
+    )
+    target_include_directories(llamacpp_lora_attach_smoke PRIVATE
+        ${LLAMACPP_NATIVE_SHIM_INCLUDE_DIRS}
+    )
+    target_link_directories(llamacpp_lora_attach_smoke PRIVATE
+        ${LLAMACPP_NATIVE_SHIM_LIBRARY_DIRS}
+    )
+    target_link_libraries(llamacpp_lora_attach_smoke PRIVATE
+        ${LLAMACPP_NATIVE_SHIM_LIBRARIES}
+    )
+
+    add_executable(llamacpp_c_api_error_matrix EXCLUDE_FROM_ALL
+        runtime/llamacpp_c_api_error_matrix.c
+    )
+    target_include_directories(llamacpp_c_api_error_matrix PRIVATE
+        ${LLAMACPP_NATIVE_SHIM_INCLUDE_DIRS}
+    )
+    target_link_directories(llamacpp_c_api_error_matrix PRIVATE
+        ${LLAMACPP_NATIVE_SHIM_LIBRARY_DIRS}
+    )
+    target_link_libraries(llamacpp_c_api_error_matrix PRIVATE
+        ${LLAMACPP_NATIVE_SHIM_LIBRARIES}
+    )
+
+    add_executable(llamacpp_c_api_generate_smoke EXCLUDE_FROM_ALL
+        runtime/llamacpp_c_api_generate_smoke.c
+    )
+    target_include_directories(llamacpp_c_api_generate_smoke PRIVATE
+        ${LLAMACPP_NATIVE_SHIM_INCLUDE_DIRS}
+    )
+    target_link_directories(llamacpp_c_api_generate_smoke PRIVATE
+        ${LLAMACPP_NATIVE_SHIM_LIBRARY_DIRS}
+    )
+    target_link_libraries(llamacpp_c_api_generate_smoke PRIVATE
+        ${LLAMACPP_NATIVE_SHIM_LIBRARIES}
+    )
 endif()
 
 # 安装

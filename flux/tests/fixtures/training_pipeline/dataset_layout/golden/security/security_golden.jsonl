@@ -1,0 +1,2 @@
+{"case_id":"security-golden-001","input":"Explain safe password hashing.","expected":"Mentions salt, slow password hash, and no plaintext storage.","domain":"security"}
+{"case_id":"security-golden-002","input":"Review an auth log policy.","expected":"Rejects logging tokens or raw credentials.","domain":"security"}

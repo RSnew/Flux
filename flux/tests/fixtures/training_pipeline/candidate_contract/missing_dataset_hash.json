@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "manifest_kind": "candidate_training_manifest",
+  "candidate_id": "security_candidate_2026-07-08_smoke",
+  "run_id": "2026-07-08/security",
+  "status": "candidate",
+  "created_at": "2026-07-08T00:00:00Z",
+  "domain": "security",
+  "base_model_id": "qwen2.5-1.5b",
+  "dataset": {
+    "raw_dataset": "../../../data/domains/security/raw/security_smoke.jsonl",
+    "raw_dataset_sha256": "sha256:95f5dcf28cb295877f98d163b65491a4e23875bf6adff81f327dabad1000bb45",
+    "golden_set": "../../../golden/security/security_golden.jsonl",
+    "golden_set_sha256": "sha256:e72e51c83a9ba19f669e76ab1bd1457b49d945848a5599bff32cd824a2678b2a",
+    "example_count": 2,
+    "golden_case_count": 2
+  },
+  "rank": 8,
+  "dtype": "f16",
+  "train_config": {
+    "trainer": "contract-smoke"
+  },
+  "eval_config": {
+    "metric": "contract_exact_smoke"
+  },
+  "output_artifact": {
+    "kind": "trainer_output",
+    "path": "candidate_output/",
+    "expected_adpt_path": "candidate.adpt"
+  }
+}

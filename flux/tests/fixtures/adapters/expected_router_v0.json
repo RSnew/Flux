@@ -1,0 +1,164 @@
+[
+  {
+    "case": "security",
+    "domain_scores": [
+      {
+        "domain": "security",
+        "matched_keywords": [
+          "password",
+          "hashing",
+          "audit"
+        ],
+        "rationale": [
+          "domain=security",
+          "matched_keywords=password,hashing,audit",
+          "keyword_score=2.700000"
+        ],
+        "score": 2.7
+      }
+    ],
+    "prompt": "password hashing audit",
+    "selected": [
+      {
+        "adapter_id": "security_stable_v1",
+        "base_model_id": "qwen2.5-1.5b",
+        "domain": "security",
+        "rationale": [
+          "domain=security",
+          "matched_keywords=password,hashing,audit",
+          "keyword_score=2.700000",
+          "adapter=security_stable_v1",
+          "status=stable boost=0.30",
+          "confidence=0.91"
+        ],
+        "score": 3.091,
+        "status": "stable",
+        "version": "v1"
+      }
+    ]
+  },
+  {
+    "case": "code",
+    "domain_scores": [
+      {
+        "domain": "code",
+        "matched_keywords": [
+          "code",
+          "python",
+          "json",
+          "exception"
+        ],
+        "rationale": [
+          "domain=code",
+          "matched_keywords=code,python,json,exception",
+          "keyword_score=3.300000"
+        ],
+        "score": 3.3
+      }
+    ],
+    "prompt": "python code json exception",
+    "selected": [
+      {
+        "adapter_id": "code_candidate_v1",
+        "base_model_id": "qwen2.5-1.5b",
+        "domain": "code",
+        "rationale": [
+          "domain=code",
+          "matched_keywords=code,python,json,exception",
+          "keyword_score=3.300000",
+          "adapter=code_candidate_v1",
+          "status=candidate boost=0.15",
+          "confidence=0.74"
+        ],
+        "score": 3.524,
+        "status": "candidate",
+        "version": "v1"
+      }
+    ]
+  },
+  {
+    "case": "flux",
+    "domain_scores": [
+      {
+        "domain": "flux",
+        "matched_keywords": [
+          "flux",
+          "native app",
+          "runtime bridge",
+          "apc"
+        ],
+        "rationale": [
+          "domain=flux",
+          "matched_keywords=flux,native app,runtime bridge,apc",
+          "keyword_score=3.800000"
+        ],
+        "score": 3.8
+      }
+    ],
+    "prompt": "flux native app runtime bridge apc",
+    "selected": [
+      {
+        "adapter_id": "flux_archive_v1",
+        "base_model_id": "qwen2.5-1.5b",
+        "domain": "flux",
+        "rationale": [
+          "domain=flux",
+          "matched_keywords=flux,native app,runtime bridge,apc",
+          "keyword_score=3.800000",
+          "adapter=flux_archive_v1",
+          "status=archive boost=0.00",
+          "confidence=0.66"
+        ],
+        "score": 3.866,
+        "status": "archive",
+        "version": "v1"
+      }
+    ]
+  },
+  {
+    "case": "training",
+    "domain_scores": [
+      {
+        "domain": "training",
+        "matched_keywords": [
+          "training",
+          "fine tuning",
+          "dataset",
+          "eval",
+          "promote"
+        ],
+        "rationale": [
+          "domain=training",
+          "matched_keywords=training,fine tuning,dataset,eval,promote",
+          "keyword_score=4.400000"
+        ],
+        "score": 4.4
+      }
+    ],
+    "prompt": "training fine tuning dataset eval promote",
+    "selected": [
+      {
+        "adapter_id": "training_stable_v1",
+        "base_model_id": "qwen2.5-1.5b",
+        "domain": "training",
+        "rationale": [
+          "domain=training",
+          "matched_keywords=training,fine tuning,dataset,eval,promote",
+          "keyword_score=4.400000",
+          "adapter=training_stable_v1",
+          "status=stable boost=0.30",
+          "confidence=0.84"
+        ],
+        "score": 4.784,
+        "status": "stable",
+        "version": "v1"
+      }
+    ]
+  },
+  {
+    "case": "unmatched",
+    "domain_scores": [],
+    "prompt": "make a grocery list",
+    "selected": []
+  }
+]

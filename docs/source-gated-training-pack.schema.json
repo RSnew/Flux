@@ -1,0 +1,220 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.flux/2t/source-gated-training-pack.schema.json",
+  "title": "2T Source-Gated Tiny Training Pack",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "manifest_kind",
+    "pack_id",
+    "version",
+    "date",
+    "created_at",
+    "policy_doc",
+    "schema_doc",
+    "domains",
+    "source_manifest_ref",
+    "downstream_intended_use",
+    "limits",
+    "train",
+    "eval"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "manifest_kind": {
+      "const": "source_gated_tiny_training_pack"
+    },
+    "pack_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._:-]*$"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "date": {
+      "type": "string",
+      "pattern": "^20[0-9]{2}-[0-9]{2}-[0-9]{2}$"
+    },
+    "created_at": {
+      "type": "string",
+      "pattern": "^20[0-9]{2}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    },
+    "policy_doc": {
+      "type": "string",
+      "minLength": 1
+    },
+    "schema_doc": {
+      "type": "string",
+      "minLength": 1
+    },
+    "domains": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "source_manifest_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "sha256"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "downstream_intended_use": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "training",
+          "train_smoke",
+          "candidate_training_contract_validation",
+          "golden_regression_reference"
+        ]
+      }
+    },
+    "limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "max_train_rows",
+        "max_eval_rows",
+        "max_total_pack_bytes"
+      ],
+      "properties": {
+        "max_train_rows": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "max_eval_rows": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "max_total_pack_bytes": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "train": {
+      "$ref": "#/$defs/split"
+    },
+    "eval": {
+      "$ref": "#/$defs/split"
+    }
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "split": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "row_count",
+        "byte_count",
+        "sha256",
+        "rows"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "row_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "byte_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "rows": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/row"
+          }
+        }
+      }
+    },
+    "row": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "row_id",
+        "source_id",
+        "domain",
+        "source_path",
+        "source_row_field",
+        "source_row_value",
+        "source_row_hash",
+        "source_row_bytes",
+        "pack_row_hash",
+        "pack_row_bytes"
+      ],
+      "properties": {
+        "row_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "domain": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_row_field": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_row_value": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_row_hash": {
+          "$ref": "#/$defs/sha256"
+        },
+        "source_row_bytes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "pack_row_hash": {
+          "$ref": "#/$defs/sha256"
+        },
+        "pack_row_bytes": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}

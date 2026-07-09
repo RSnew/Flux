@@ -1,0 +1,308 @@
+{
+  "artifacts": {
+    "external_run_root": "/Volumes/Mac/2T训练ai计划/adapter-runtime/generation/flux_mlx_direct_backend_14_6",
+    "log_file": {
+      "bytes": 548,
+      "path": "/Volumes/Mac/2T训练ai计划/adapter-runtime/generation/flux_mlx_direct_backend_14_6/logs/flux_mlx_direct_generate_backend.log",
+      "sha256": "sha256:359f789cb2cee0f3389f7feca089bb22434d099e2fd6190d559c88ff644eec21"
+    },
+    "run_manifest": {
+      "path": "/Volumes/Mac/2T训练ai计划/adapter-runtime/generation/flux_mlx_direct_backend_14_6/flux_mlx_backend_run_manifest.json",
+      "sha256": "sha256:51337f869c07ddb5831a6963006b14706fd8a1911074bd0060c1b83dbbcba0a1"
+    }
+  },
+  "backend_adapter": {
+    "backend": "flux-mlx-direct",
+    "backend_id": "mlx_lm.generate",
+    "native_generate_enabled": false,
+    "open_attach_generate_detach": [
+      "Model.open",
+      "Model.attach_adapter",
+      "Model.generate",
+      "Model.detach_adapter"
+    ],
+    "preserves_model_api_envelope": true,
+    "process_backend": true
+  },
+  "benchmark": {
+    "adapter": "tiny_mlx_qwen2_5_3b_lora_smoke_14_2",
+    "attach_ms": 1.069208,
+    "backend": "flux-mlx-direct",
+    "base_model_id": "mlx-community/Qwen2.5-3B-Instruct-4bit",
+    "cache_hit": false,
+    "cache_items": 0,
+    "detach_ms": 0.007125,
+    "domain": "training",
+    "first_token_ms": 2765.38,
+    "generate_ms": 2765.38,
+    "kv_cache_bytes": 0,
+    "kv_reuse_hit": false,
+    "kv_reuse_tokens": 0,
+    "load_ms": 0.01925,
+    "mapped_mib": 1657.445499,
+    "mmap_ms": 0.0,
+    "ok": true,
+    "prefetch_bytes": 0,
+    "prefetch_ms": 0.0,
+    "prompt_hash": "83e89094053719c78f8a02aa0a19801ff82492ba6ba60070b2cdb5b91d4cad44",
+    "rss_mib": 0.0,
+    "size_mib": 1.587374,
+    "status": "candidate"
+  },
+  "command_construction": {
+    "bounded_generation": true,
+    "command": [
+      "/Volumes/Mac/2T训练ai计划/adapter-runtime/.venv-mlx/bin/python",
+      "-m",
+      "mlx_lm",
+      "generate",
+      "--model",
+      "/Volumes/Mac/2T训练ai计划/adapter-runtime/training/flux_code_candidate_v1/hf_cache/hub/models--mlx-community--Qwen2.5-3B-Instruct-4bit/snapshots/4f83f8f146fdf28b512a06562b671d7af4fab457",
+      "--adapter-path",
+      "/Volumes/Mac/2T训练ai计划/adapter-runtime/training/tiny_lora_smoke_14_2/candidate/mlx_qwen2_5_3b_source_gated_smoke",
+      "--prompt",
+      "Return one short confirmation.",
+      "--max-tokens",
+      "8",
+      "--temp",
+      "0",
+      "--seed",
+      "1",
+      "--max-kv-size",
+      "128",
+      "--verbose",
+      "False"
+    ],
+    "matches_14_5_command": true,
+    "timeout_seconds": 900.0
+  },
+  "input": {
+    "adapter_config": {
+      "batch_size": 1,
+      "dropout": 0.0,
+      "fine_tune_type": "lora",
+      "iters": 1,
+      "max_seq_length": 128,
+      "model": "/Volumes/Mac/2T训练ai计划/adapter-runtime/training/flux_code_candidate_v1/hf_cache/hub/models--mlx-community--Qwen2.5-3B-Instruct-4bit/snapshots/4f83f8f146fdf28b512a06562b671d7af4fab457",
+      "num_layers": 1,
+      "path": "/Volumes/Mac/2T训练ai计划/adapter-runtime/training/tiny_lora_smoke_14_2/candidate/mlx_qwen2_5_3b_source_gated_smoke/adapter_config.json",
+      "rank": 8,
+      "scale": 20.0,
+      "sha256": "sha256:8aae5988987235dcbab2484ab67db36b1a6cd0ef9d77433845d18ac12e4559bb"
+    },
+    "base_model": {
+      "config_sha256": "sha256:ceb97c46fe17f523ac42c0f0254fd18d9589f8725f0bbbe0bef541f8ef84547a",
+      "format": "mlx_hf_safetensors_snapshot",
+      "model_id_hint": "mlx-community/Qwen2.5-3B-Instruct-4bit",
+      "path": "/Volumes/Mac/2T训练ai计划/adapter-runtime/training/flux_code_candidate_v1/hf_cache/hub/models--mlx-community--Qwen2.5-3B-Instruct-4bit/snapshots/4f83f8f146fdf28b512a06562b671d7af4fab457"
+    },
+    "candidate_manifest": {
+      "candidate_id": "tiny_mlx_qwen2_5_3b_lora_smoke_14_2",
+      "path": "/Volumes/Mac/2T训练ai计划/adapter-runtime/training/tiny_lora_smoke_14_2/candidate_training_manifest.json",
+      "run_id": "2026-07-08/tiny_lora_smoke_14_2",
+      "sha256": "sha256:9b117c393286be9ff46fc7278e49416ab2a22a53203911b0615790c8e5141cc7",
+      "status": "candidate",
+      "task_id": "14.2 Tiny MLX LoRA Training Smoke"
+    },
+    "direct_generate_report": {
+      "path": "benchmarks/tiny_mlx_lora_direct_generate_smoke.json",
+      "sha256": "sha256:aa92462b06f60b7473190bd196075586c889a724e02aca5d9887c88d01f7d6b7",
+      "task_id": "14.5 Tiny MLX LoRA Direct Generate Smoke"
+    },
+    "primary_adapter": {
+      "bytes": 1664482,
+      "format": "mlx_lora_safetensors",
+      "path": "/Volumes/Mac/2T训练ai计划/adapter-runtime/training/tiny_lora_smoke_14_2/candidate/mlx_qwen2_5_3b_source_gated_smoke/adapters.safetensors",
+      "rank": 8,
+      "sha256": "sha256:f6b7be0a01562ffe74113833ae237dc29b84c092f58e2c310f3715a11b54f1f2",
+      "tuned_layers": [
+        35
+      ]
+    }
+  },
+  "metrics": {
+    "attach_ms": 1.069208,
+    "detach_ms": 0.007125,
+    "model_open_ms": 0.01925
+  },
+  "model_api": {
+    "adapter_close": {
+      "adapter": {
+        "adapter_id": "tiny_mlx_qwen2_5_3b_lora_smoke_14_2",
+        "base_model_id": "mlx-community/Qwen2.5-3B-Instruct-4bit",
+        "domain": "training",
+        "dtype": "f32",
+        "rank": 8,
+        "status": "candidate"
+      },
+      "backend": "flux-mlx-direct",
+      "ok": true,
+      "operation": "Adapter.close"
+    },
+    "attach": {
+      "attached_adapters": [
+        {
+          "adapter_id": "tiny_mlx_qwen2_5_3b_lora_smoke_14_2",
+          "base_model_id": "mlx-community/Qwen2.5-3B-Instruct-4bit",
+          "domain": "training",
+          "dtype": "f32",
+          "rank": 8,
+          "scale": 1.0,
+          "status": "candidate"
+        }
+      ],
+      "backend": "flux-mlx-direct",
+      "base_model_id": "mlx-community/Qwen2.5-3B-Instruct-4bit",
+      "ok": true,
+      "operation": "Model.attach_adapter"
+    },
+    "detach": {
+      "attached_adapters": [],
+      "backend": "flux-mlx-direct",
+      "base_model_id": "mlx-community/Qwen2.5-3B-Instruct-4bit",
+      "ok": true,
+      "operation": "Model.detach_adapter"
+    },
+    "generate": {
+      "attached_adapters": [
+        {
+          "adapter_id": "tiny_mlx_qwen2_5_3b_lora_smoke_14_2",
+          "base_model_id": "mlx-community/Qwen2.5-3B-Instruct-4bit",
+          "domain": "training",
+          "dtype": "f32",
+          "rank": 8,
+          "scale": 1.0,
+          "status": "candidate"
+        }
+      ],
+      "backend": "flux-mlx-direct",
+      "base_model_id": "mlx-community/Qwen2.5-3B-Instruct-4bit",
+      "max_tokens": 8,
+      "mlx_lm": {
+        "adapter_config_path": "/Volumes/Mac/2T训练ai计划/adapter-runtime/training/tiny_lora_smoke_14_2/candidate/mlx_qwen2_5_3b_source_gated_smoke/adapter_config.json",
+        "adapter_dir": "/Volumes/Mac/2T训练ai计划/adapter-runtime/training/tiny_lora_smoke_14_2/candidate/mlx_qwen2_5_3b_source_gated_smoke",
+        "adapter_id": "tiny_mlx_qwen2_5_3b_lora_smoke_14_2",
+        "adapter_path": "/Volumes/Mac/2T训练ai计划/adapter-runtime/training/tiny_lora_smoke_14_2/candidate/mlx_qwen2_5_3b_source_gated_smoke/adapters.safetensors",
+        "backend_id": "mlx_lm.generate",
+        "base_model_path": "/Volumes/Mac/2T训练ai计划/adapter-runtime/training/flux_code_candidate_v1/hf_cache/hub/models--mlx-community--Qwen2.5-3B-Instruct-4bit/snapshots/4f83f8f146fdf28b512a06562b671d7af4fab457",
+        "bounded_generation": {
+          "max_kv_size": 128,
+          "max_tokens": 8,
+          "seed": 1,
+          "temperature": "0"
+        },
+        "command": [
+          "/Volumes/Mac/2T训练ai计划/adapter-runtime/.venv-mlx/bin/python",
+          "-m",
+          "mlx_lm",
+          "generate",
+          "--model",
+          "/Volumes/Mac/2T训练ai计划/adapter-runtime/training/flux_code_candidate_v1/hf_cache/hub/models--mlx-community--Qwen2.5-3B-Instruct-4bit/snapshots/4f83f8f146fdf28b512a06562b671d7af4fab457",
+          "--adapter-path",
+          "/Volumes/Mac/2T训练ai计划/adapter-runtime/training/tiny_lora_smoke_14_2/candidate/mlx_qwen2_5_3b_source_gated_smoke",
+          "--prompt",
+          "Return one short confirmation.",
+          "--max-tokens",
+          "8",
+          "--temp",
+          "0",
+          "--seed",
+          "1",
+          "--max-kv-size",
+          "128",
+          "--verbose",
+          "False"
+        ],
+        "environment": {
+          "HF_DATASETS_OFFLINE": "1",
+          "HF_HOME": "/Volumes/Mac/2T训练ai计划/adapter-runtime/generation/flux_mlx_direct_backend_14_6/hf_cache",
+          "HF_HUB_CACHE": "/Volumes/Mac/2T训练ai计划/adapter-runtime/generation/flux_mlx_direct_backend_14_6/hf_cache/hub",
+          "HF_HUB_DISABLE_XET": "1",
+          "HF_HUB_OFFLINE": "1",
+          "HOME": "/Volumes/Mac/2T训练ai计划/adapter-runtime/generation/flux_mlx_direct_backend_14_6/home",
+          "NO_COLOR": "1",
+          "TMPDIR": "/Volumes/Mac/2T训练ai计划/adapter-runtime/generation/flux_mlx_direct_backend_14_6/tmp",
+          "TOKENIZERS_PARALLELISM": "false",
+          "TRANSFORMERS_CACHE": "/Volumes/Mac/2T训练ai计划/adapter-runtime/generation/flux_mlx_direct_backend_14_6/hf_cache/transformers",
+          "TRANSFORMERS_OFFLINE": "1",
+          "XDG_CACHE_HOME": "/Volumes/Mac/2T训练ai计划/adapter-runtime/generation/flux_mlx_direct_backend_14_6/xdg_cache"
+        },
+        "finished_at": "2026-07-09T01:35:28+0800",
+        "generated_text": "确认已收到。",
+        "generated_text_chars": 6,
+        "generated_text_sha256": "8c08cb567112d8d8e79a0641f2df7724f77214c46b8ac6db0bde2cc1f8e528f7",
+        "log_file": "/Volumes/Mac/2T训练ai计划/adapter-runtime/generation/flux_mlx_direct_backend_14_6/logs/flux_mlx_direct_generate_backend.log",
+        "log_sha256": "359f789cb2cee0f3389f7feca089bb22434d099e2fd6190d559c88ff644eec21",
+        "lora_scale": 1.0,
+        "max_kv_size": 128,
+        "max_tokens": 8,
+        "metrics": {
+          "block_input_operations": null,
+          "block_output_operations": null,
+          "elapsed_ms": 2765.38,
+          "first_token_ms": 2765.38,
+          "generate_ms": 2765.38,
+          "generation_tps": null,
+          "mapped_bytes": 1737957572,
+          "mapped_mib": 1657.445499,
+          "max_rss_bytes": 0,
+          "output_sha256": "2ce558793f4f7cd5d0e2884fd39ace21d721dffbd1bc40219a8dedc4f87abd7c",
+          "page_faults": null,
+          "peak_memory_footprint_bytes": null,
+          "prompt_tps": null,
+          "rss_mib": 0.0,
+          "swaps": null,
+          "wall_ms": 2765.38
+        },
+        "native_generate_enabled": false,
+        "process_backend": true,
+        "python": "/Volumes/Mac/2T训练ai计划/adapter-runtime/.venv-mlx/bin/python",
+        "returncode": 0,
+        "seed": 1,
+        "started_at": "2026-07-09T01:35:25+0800",
+        "stdout_excerpt": "确认已收到。\n",
+        "temperature": "0",
+        "timed_out": false,
+        "timeout_seconds": 900.0
+      },
+      "ok": true,
+      "operation": "Model.generate",
+      "prompt_hash": "83e89094053719c78f8a02aa0a19801ff82492ba6ba60070b2cdb5b91d4cad44",
+      "text": "确认已收到。"
+    },
+    "open": {
+      "backend": "flux-mlx-direct",
+      "backend_available": true,
+      "base_model_id": "mlx-community/Qwen2.5-3B-Instruct-4bit",
+      "base_path": "/Volumes/Mac/2T训练ai计划/adapter-runtime/training/flux_code_candidate_v1/hf_cache/hub/models--mlx-community--Qwen2.5-3B-Instruct-4bit/snapshots/4f83f8f146fdf28b512a06562b671d7af4fab457",
+      "ok": true,
+      "open_ms": 0.01925,
+      "operation": "Model.open"
+    }
+  },
+  "next_unblocked_task": "run the read-only test agent for 14.6 Flux MLX Direct Generate Backend Adapter",
+  "policy_doc": "docs/tiny-mlx-lora-flux-backend-adapter.md",
+  "report_date": "2026-07-09",
+  "result": {
+    "execution_mode": "executed_flux_mlx_backend_generate",
+    "failure_report": null,
+    "status": "passed"
+  },
+  "safety": {
+    "adapter_payload_converted": false,
+    "dataset_downloads_attempted": false,
+    "execution_mode": "executed_flux_mlx_backend_generate",
+    "gguf_payload_created": false,
+    "large_adapter_artifacts_copied_to_repo": false,
+    "model_downloads_attempted": false,
+    "network_access_attempted": false,
+    "packages_installed": false,
+    "system_disk_model_write_targets": [],
+    "system_disk_model_writes_attempted": false,
+    "training_rerun": false,
+    "uses_existing_14_1_base": true,
+    "uses_existing_14_2_adapter": true
+  },
+  "schema_version": 1,
+  "task_id": "14.6 Flux MLX Direct Generate Backend Adapter"
+}

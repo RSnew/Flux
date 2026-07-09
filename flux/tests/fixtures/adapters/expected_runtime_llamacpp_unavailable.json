@@ -1,0 +1,15 @@
+{
+  "backend": "llama.cpp",
+  "error": {
+    "code": "backend_unavailable",
+    "details": {
+      "base_model_id": "qwen2.5-1.5b",
+      "base_path": "/models/qwen2.5-1.5b.gguf",
+      "required_backend": "llama.cpp"
+    },
+    "message": "llama.cpp backend is unavailable in this runtime contract stub",
+    "retryable": false
+  },
+  "ok": false,
+  "operation": "Model.open"
+}

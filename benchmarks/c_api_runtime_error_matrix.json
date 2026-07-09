@@ -1,0 +1,737 @@
+{
+  "adapter_package": {
+    "adapter_id": "law_tinyllama_real_lora_v1",
+    "bytes": 1728,
+    "path": "/Volumes/Mac/2T\u8bad\u7ec3ai\u8ba1\u5212/Flux/flux/tests/fixtures/adapters/candidate/law_tinyllama_real_lora_v1.adpt",
+    "runtime_bridge": {
+      "backend": "llama.cpp",
+      "base_model": {
+        "bytes": 483116416,
+        "model_id": "tinyllama-1.1b-chat-v1.0.Q2_K",
+        "payload": "gguf_base",
+        "sha256": "030a469a63576d59f601ef5608846b7718eaa884dd820e9aa7493efec1788afa",
+        "uri": "/Volumes/RSnew_HardDisk/2T\u8bad\u7ec3ai\u8ba1\u5212/model-fixtures/tinyllama-1.1b-chat-v1.0/base/tinyllama-1.1b-chat-v1.0.Q2_K.gguf"
+      },
+      "bytes": 9023744,
+      "kind": "external_gguf_lora",
+      "payload": "gguf_lora",
+      "sha256": "687a8a95e3fb9c48cf385db411d1e70d600a428f8410adc46158cab439f286cc",
+      "uri": "/Volumes/RSnew_HardDisk/2T\u8bad\u7ec3ai\u8ba1\u5212/model-fixtures/tinyllama-1.1b-chat-v1.0/lora/Bob-tinyllma-law-lora-f16.gguf"
+    },
+    "sha256": "6667a0a1afe9a8adb8ae83ce90d7cb6eed2de4c43c8870cd2c481c713a9c8913"
+  },
+  "backend": "llama.cpp-c-api",
+  "base_model": {
+    "bytes": 483116416,
+    "model_id": "tinyllama-1.1b-chat-v1.0.Q2_K",
+    "path": "/Volumes/RSnew_HardDisk/2T\u8bad\u7ec3ai\u8ba1\u5212/model-fixtures/tinyllama-1.1b-chat-v1.0/base/tinyllama-1.1b-chat-v1.0.Q2_K.gguf",
+    "sha256": "030a469a63576d59f601ef5608846b7718eaa884dd820e9aa7493efec1788afa"
+  },
+  "build_metadata": {
+    "c_standard": "c11",
+    "cc": "cc",
+    "ggml_pkg_config_version": "0.10.2",
+    "ggml_prefix": "/opt/homebrew/Cellar/ggml/0.10.2",
+    "llama_pkg_config_version": "0.0.9010",
+    "llama_prefix": "/opt/homebrew/Cellar/llama.cpp/9010",
+    "pkg_config_cflags_libs": "-I/opt/homebrew/Cellar/llama.cpp/9010/include -I/opt/homebrew/Cellar/ggml/0.10.2/include -L/opt/homebrew/Cellar/llama.cpp/9010/lib -lggml-base -lllama -L/opt/homebrew/Cellar/ggml/0.10.2/lib -lggml",
+    "pkg_config_modules": "llama ggml",
+    "source": "flux/runtime/llamacpp_c_api_error_matrix.c"
+  },
+  "cases": [
+    {
+      "case_id": "missing_base_file",
+      "category": "pre_native_validation",
+      "cleanup": {
+        "acquired_handles": [],
+        "all_acquired_handles_released": true,
+        "cleanup_order": [],
+        "double_detach_guarded": false,
+        "double_free_guarded": false,
+        "released_handles": []
+      },
+      "command": [],
+      "error_response": {
+        "backend": "llama.cpp-c-api",
+        "error": {
+          "code": "artifact_not_found",
+          "details": {
+            "path": "/Volumes/RSnew_HardDisk/2T\u8bad\u7ec3ai\u8ba1\u5212/model-fixtures/tinyllama-1.1b-chat-v1.0/base/missing-base-for-10-6.gguf"
+          },
+          "message": "runtime_bridge base model file not found",
+          "retryable": false
+        },
+        "ok": false,
+        "operation": "Model.attach_adapter"
+      },
+      "expected_error_code": "artifact_not_found",
+      "lifecycle": {
+        "active_lora_count_after_cleanup": 0,
+        "adapter_double_free_guarded": false,
+        "adapter_freed": false,
+        "attach_result": -1,
+        "backend_double_free_guarded": false,
+        "backend_freed": false,
+        "backend_initialized": false,
+        "context_create_attempted": false,
+        "context_created": false,
+        "context_double_free_guarded": false,
+        "context_freed": false,
+        "detach_result": -1,
+        "lora_attach_attempted": false,
+        "lora_attach_native_call_attempted": false,
+        "lora_attach_succeeded": false,
+        "lora_detach_attempted": false,
+        "lora_detached": false,
+        "lora_load_attempted": false,
+        "lora_loaded": false,
+        "model_double_free_guarded": false,
+        "model_freed": false,
+        "model_loaded": false,
+        "second_detach_attempted": false,
+        "second_detach_guarded": false,
+        "second_detach_result": -1,
+        "tokens_generated": 0
+      },
+      "native_returncode": null,
+      "notes": "Rejected before llama.cpp native handles were acquired.",
+      "ok": false
+    },
+    {
+      "case_id": "missing_lora_file",
+      "category": "pre_native_validation",
+      "cleanup": {
+        "acquired_handles": [],
+        "all_acquired_handles_released": true,
+        "cleanup_order": [],
+        "double_detach_guarded": false,
+        "double_free_guarded": false,
+        "released_handles": []
+      },
+      "command": [],
+      "error_response": {
+        "backend": "llama.cpp-c-api",
+        "error": {
+          "code": "artifact_not_found",
+          "details": {
+            "path": "/Volumes/RSnew_HardDisk/2T\u8bad\u7ec3ai\u8ba1\u5212/model-fixtures/tinyllama-1.1b-chat-v1.0/lora/missing-lora-for-10-6.gguf"
+          },
+          "message": "runtime_bridge LoRA file not found",
+          "retryable": false
+        },
+        "ok": false,
+        "operation": "Model.attach_adapter"
+      },
+      "expected_error_code": "artifact_not_found",
+      "lifecycle": {
+        "active_lora_count_after_cleanup": 0,
+        "adapter_double_free_guarded": false,
+        "adapter_freed": false,
+        "attach_result": -1,
+        "backend_double_free_guarded": false,
+        "backend_freed": false,
+        "backend_initialized": false,
+        "context_create_attempted": false,
+        "context_created": false,
+        "context_double_free_guarded": false,
+        "context_freed": false,
+        "detach_result": -1,
+        "lora_attach_attempted": false,
+        "lora_attach_native_call_attempted": false,
+        "lora_attach_succeeded": false,
+        "lora_detach_attempted": false,
+        "lora_detached": false,
+        "lora_load_attempted": false,
+        "lora_loaded": false,
+        "model_double_free_guarded": false,
+        "model_freed": false,
+        "model_loaded": false,
+        "second_detach_attempted": false,
+        "second_detach_guarded": false,
+        "second_detach_result": -1,
+        "tokens_generated": 0
+      },
+      "native_returncode": null,
+      "notes": "Rejected before llama.cpp native handles were acquired.",
+      "ok": false
+    },
+    {
+      "case_id": "wrong_lora_sha256",
+      "category": "pre_native_validation",
+      "cleanup": {
+        "acquired_handles": [],
+        "all_acquired_handles_released": true,
+        "cleanup_order": [],
+        "double_detach_guarded": false,
+        "double_free_guarded": false,
+        "released_handles": []
+      },
+      "command": [],
+      "error_response": {
+        "backend": "llama.cpp-c-api",
+        "error": {
+          "code": "artifact_hash_mismatch",
+          "details": {
+            "actual_sha256": "687a8a95e3fb9c48cf385db411d1e70d600a428f8410adc46158cab439f286cc",
+            "expected_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+            "path": "/Volumes/RSnew_HardDisk/2T\u8bad\u7ec3ai\u8ba1\u5212/model-fixtures/tinyllama-1.1b-chat-v1.0/lora/Bob-tinyllma-law-lora-f16.gguf"
+          },
+          "message": "runtime_bridge LoRA SHA-256 does not match runtime_bridge metadata",
+          "retryable": false
+        },
+        "ok": false,
+        "operation": "Model.attach_adapter"
+      },
+      "expected_error_code": "artifact_hash_mismatch",
+      "lifecycle": {
+        "active_lora_count_after_cleanup": 0,
+        "adapter_double_free_guarded": false,
+        "adapter_freed": false,
+        "attach_result": -1,
+        "backend_double_free_guarded": false,
+        "backend_freed": false,
+        "backend_initialized": false,
+        "context_create_attempted": false,
+        "context_created": false,
+        "context_double_free_guarded": false,
+        "context_freed": false,
+        "detach_result": -1,
+        "lora_attach_attempted": false,
+        "lora_attach_native_call_attempted": false,
+        "lora_attach_succeeded": false,
+        "lora_detach_attempted": false,
+        "lora_detached": false,
+        "lora_load_attempted": false,
+        "lora_loaded": false,
+        "model_double_free_guarded": false,
+        "model_freed": false,
+        "model_loaded": false,
+        "second_detach_attempted": false,
+        "second_detach_guarded": false,
+        "second_detach_result": -1,
+        "tokens_generated": 0
+      },
+      "native_returncode": null,
+      "notes": "Rejected before llama.cpp native handles were acquired.",
+      "ok": false
+    },
+    {
+      "case_id": "wrong_base_sha256",
+      "category": "pre_native_validation",
+      "cleanup": {
+        "acquired_handles": [],
+        "all_acquired_handles_released": true,
+        "cleanup_order": [],
+        "double_detach_guarded": false,
+        "double_free_guarded": false,
+        "released_handles": []
+      },
+      "command": [],
+      "error_response": {
+        "backend": "llama.cpp-c-api",
+        "error": {
+          "code": "artifact_hash_mismatch",
+          "details": {
+            "actual_sha256": "030a469a63576d59f601ef5608846b7718eaa884dd820e9aa7493efec1788afa",
+            "expected_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+            "path": "/Volumes/RSnew_HardDisk/2T\u8bad\u7ec3ai\u8ba1\u5212/model-fixtures/tinyllama-1.1b-chat-v1.0/base/tinyllama-1.1b-chat-v1.0.Q2_K.gguf"
+          },
+          "message": "runtime_bridge base model SHA-256 does not match runtime_bridge metadata",
+          "retryable": false
+        },
+        "ok": false,
+        "operation": "Model.attach_adapter"
+      },
+      "expected_error_code": "artifact_hash_mismatch",
+      "lifecycle": {
+        "active_lora_count_after_cleanup": 0,
+        "adapter_double_free_guarded": false,
+        "adapter_freed": false,
+        "attach_result": -1,
+        "backend_double_free_guarded": false,
+        "backend_freed": false,
+        "backend_initialized": false,
+        "context_create_attempted": false,
+        "context_created": false,
+        "context_double_free_guarded": false,
+        "context_freed": false,
+        "detach_result": -1,
+        "lora_attach_attempted": false,
+        "lora_attach_native_call_attempted": false,
+        "lora_attach_succeeded": false,
+        "lora_detach_attempted": false,
+        "lora_detached": false,
+        "lora_load_attempted": false,
+        "lora_loaded": false,
+        "model_double_free_guarded": false,
+        "model_freed": false,
+        "model_loaded": false,
+        "second_detach_attempted": false,
+        "second_detach_guarded": false,
+        "second_detach_result": -1,
+        "tokens_generated": 0
+      },
+      "native_returncode": null,
+      "notes": "Rejected before llama.cpp native handles were acquired.",
+      "ok": false
+    },
+    {
+      "case_id": "incompatible_base_id",
+      "category": "pre_native_validation",
+      "cleanup": {
+        "acquired_handles": [],
+        "all_acquired_handles_released": true,
+        "cleanup_order": [],
+        "double_detach_guarded": false,
+        "double_free_guarded": false,
+        "released_handles": []
+      },
+      "command": [],
+      "error_response": {
+        "backend": "llama.cpp-c-api",
+        "error": {
+          "code": "incompatible_adapter",
+          "details": {
+            "adapter_base_model_id": "tinyllama-1.1b-chat-v1.0.Q2_K",
+            "adapter_id": "law_tinyllama_real_lora_v1",
+            "model_base_model_id": "tinyllama-wrong-base"
+          },
+          "message": "adapter base_model_id does not match model base_model_id",
+          "retryable": false
+        },
+        "ok": false,
+        "operation": "Model.attach_adapter"
+      },
+      "expected_error_code": "incompatible_adapter",
+      "lifecycle": {
+        "active_lora_count_after_cleanup": 0,
+        "adapter_double_free_guarded": false,
+        "adapter_freed": false,
+        "attach_result": -1,
+        "backend_double_free_guarded": false,
+        "backend_freed": false,
+        "backend_initialized": false,
+        "context_create_attempted": false,
+        "context_created": false,
+        "context_double_free_guarded": false,
+        "context_freed": false,
+        "detach_result": -1,
+        "lora_attach_attempted": false,
+        "lora_attach_native_call_attempted": false,
+        "lora_attach_succeeded": false,
+        "lora_detach_attempted": false,
+        "lora_detached": false,
+        "lora_load_attempted": false,
+        "lora_loaded": false,
+        "model_double_free_guarded": false,
+        "model_freed": false,
+        "model_loaded": false,
+        "second_detach_attempted": false,
+        "second_detach_guarded": false,
+        "second_detach_result": -1,
+        "tokens_generated": 0
+      },
+      "native_returncode": null,
+      "notes": "Rejected before llama.cpp native handles were acquired.",
+      "ok": false
+    },
+    {
+      "case_id": "failed_context_creation",
+      "category": "native_lifecycle",
+      "cleanup": {
+        "acquired_handles": [
+          "backend",
+          "model"
+        ],
+        "all_acquired_handles_released": true,
+        "cleanup_order": [
+          "llama_model_free",
+          "llama_backend_free"
+        ],
+        "double_detach_guarded": false,
+        "double_free_guarded": false,
+        "released_handles": [
+          "backend",
+          "model"
+        ]
+      },
+      "command": [
+        "/var/folders/p8/v0cd0h550sl4chzltdq2nlsr0000gn/T/flux-llamacpp-c-api-errors-akw17p1j/llamacpp_c_api_error_matrix",
+        "failed_context_creation",
+        "/Volumes/RSnew_HardDisk/2T\u8bad\u7ec3ai\u8ba1\u5212/model-fixtures/tinyllama-1.1b-chat-v1.0/base/tinyllama-1.1b-chat-v1.0.Q2_K.gguf",
+        "/Volumes/RSnew_HardDisk/2T\u8bad\u7ec3ai\u8ba1\u5212/model-fixtures/tinyllama-1.1b-chat-v1.0/lora/Bob-tinyllma-law-lora-f16.gguf",
+        "128",
+        "4"
+      ],
+      "error_response": {
+        "backend": "llama.cpp-c-api",
+        "error": {
+          "code": "context_creation_failed",
+          "details": {
+            "acquired_handles": [
+              "backend",
+              "model"
+            ],
+            "active_lora_count_after_cleanup": 0,
+            "all_acquired_handles_released": true,
+            "case_id": "failed_context_creation",
+            "failure_injection": true,
+            "failure_stage": "llama_init_from_model",
+            "released_handles": [
+              "backend",
+              "model"
+            ],
+            "return_code": 3,
+            "tokens_generated": 0
+          },
+          "message": "deterministic context creation failure injection",
+          "retryable": false
+        },
+        "ok": false,
+        "operation": "Model.open"
+      },
+      "expected_error_code": "context_creation_failed",
+      "lifecycle": {
+        "active_lora_count_after_cleanup": 0,
+        "adapter_double_free_guarded": false,
+        "adapter_freed": false,
+        "attach_result": -1,
+        "backend_double_free_guarded": false,
+        "backend_freed": true,
+        "backend_initialized": true,
+        "context_create_attempted": true,
+        "context_created": false,
+        "context_double_free_guarded": false,
+        "context_freed": false,
+        "detach_result": -1,
+        "lora_attach_attempted": false,
+        "lora_attach_native_call_attempted": false,
+        "lora_attach_succeeded": false,
+        "lora_detach_attempted": false,
+        "lora_detached": false,
+        "lora_load_attempted": false,
+        "lora_loaded": false,
+        "model_double_free_guarded": false,
+        "model_freed": true,
+        "model_loaded": true,
+        "second_detach_attempted": false,
+        "second_detach_guarded": false,
+        "second_detach_result": -1,
+        "tokens_generated": 0
+      },
+      "metrics": {
+        "mapped_bytes": 492140160,
+        "mapped_mib": 469.341431,
+        "max_rss_bytes": 589463552,
+        "rss_after_cleanup_bytes": 52396032,
+        "rss_after_context_init_bytes": 0,
+        "rss_after_lora_attach_bytes": 0,
+        "rss_after_lora_load_bytes": 0,
+        "rss_after_model_load_bytes": 533921792,
+        "rss_before_bytes": 1949696,
+        "rss_mib": 562.15625
+      },
+      "native_returncode": 3,
+      "native_stdout": "llamacpp_c_api_error_matrix failed\nschema_version=1\ncase_id=failed_context_creation\nbackend=llama.cpp-c-api\noperation=Model.open\nerror_code=context_creation_failed\nmessage=deterministic context creation failure injection\nretryable=0\nreturn_code=3\nmodel_path=/Volumes/RSnew_HardDisk/2T\u8bad\u7ec3ai\u8ba1\u5212/model-fixtures/tinyllama-1.1b-chat-v1.0/base/tinyllama-1.1b-chat-v1.0.Q2_K.gguf\nlora_path=/Volumes/RSnew_HardDisk/2T\u8bad\u7ec3ai\u8ba1\u5212/model-fixtures/tinyllama-1.1b-chat-v1.0/lora/Bob-tinyllma-law-lora-f16.gguf\nrequested_n_ctx=128\nrequested_n_threads=4\nactual_n_ctx=0\nactual_n_threads=0\nfailure_injection=1\nfailure_stage=llama_init_from_model\nmodel_use_mmap=1\nmodel_use_mlock=0\nmodel_n_gpu_layers=0\nbackend_initialized=1\nbackend_freed=1\nmodel_loaded=1\nmodel_freed=1\ncontext_create_attempted=1\ncontext_created=0\ncontext_freed=0\nlora_load_attempted=0\nlora_loaded=0\nlora_attach_attempted=0\nlora_attach_native_call_attempted=0\nlora_attach_succeeded=0\nlora_detach_attempted=0\nlora_detached=0\nsecond_detach_attempted=0\nsecond_detach_guarded=0\nadapter_freed=0\nadapter_double_free_guarded=0\ncontext_double_free_guarded=0\nmodel_double_free_guarded=0\nbackend_double_free_guarded=0\nattach_result=-1\ndetach_result=-1\nsecond_detach_result=-1\nactive_lora_count_after_cleanup=0\ntokens_generated=0\ncleanup_order=llama_model_free,llama_backend_free\nall_acquired_handles_released=1\nmodel_size_bytes=481406976\nmodel_n_params=1100048384\nmodel_n_layer=22\nggml_backend_load_all_us=45954\nbackend_init_us=1\nmodel_load_us=56376\ncontext_init_us=0\nlora_load_us=0\nlora_attach_us=0\nlora_detach_us=0\nadapter_free_us=0\ncontext_free_us=0\nmodel_free_us=6464\nbackend_free_us=7\ntotal_us=108814\nrss_before_bytes=1949696\nrss_after_model_load_bytes=533921792\nrss_after_context_init_bytes=0\nrss_after_lora_load_bytes=0\nrss_after_lora_attach_bytes=0\nrss_after_cleanup_bytes=52396032\nmax_rss_bytes=589463552\nsupports_mmap=1\nsupports_mlock=1\nsupports_gpu_offload=1\n",
+      "notes": "Native C API path used deterministic failure injection for context/attach failure cases and wrapper guardrails for double detach/free checks.",
+      "ok": false,
+      "stderr_excerpt": "",
+      "timing_ms": {
+        "adapter_free_ms": 0.0,
+        "backend_free_ms": 0.007,
+        "backend_init_ms": 0.001,
+        "context_free_ms": 0.0,
+        "context_init_ms": 0.0,
+        "ggml_backend_load_all_ms": 45.954,
+        "lora_attach_ms": 0.0,
+        "lora_detach_ms": 0.0,
+        "lora_load_ms": 0.0,
+        "model_free_ms": 6.464,
+        "model_load_ms": 56.376,
+        "total_ms": 108.814
+      }
+    },
+    {
+      "case_id": "failed_lora_attach",
+      "category": "native_lifecycle",
+      "cleanup": {
+        "acquired_handles": [
+          "backend",
+          "model",
+          "context",
+          "lora_adapter"
+        ],
+        "all_acquired_handles_released": true,
+        "cleanup_order": [
+          "llama_adapter_lora_free",
+          "llama_free",
+          "llama_model_free",
+          "llama_backend_free"
+        ],
+        "double_detach_guarded": false,
+        "double_free_guarded": false,
+        "released_handles": [
+          "backend",
+          "model",
+          "context",
+          "lora_adapter"
+        ]
+      },
+      "command": [
+        "/var/folders/p8/v0cd0h550sl4chzltdq2nlsr0000gn/T/flux-llamacpp-c-api-errors-akw17p1j/llamacpp_c_api_error_matrix",
+        "failed_lora_attach",
+        "/Volumes/RSnew_HardDisk/2T\u8bad\u7ec3ai\u8ba1\u5212/model-fixtures/tinyllama-1.1b-chat-v1.0/base/tinyllama-1.1b-chat-v1.0.Q2_K.gguf",
+        "/Volumes/RSnew_HardDisk/2T\u8bad\u7ec3ai\u8ba1\u5212/model-fixtures/tinyllama-1.1b-chat-v1.0/lora/Bob-tinyllma-law-lora-f16.gguf",
+        "128",
+        "4"
+      ],
+      "error_response": {
+        "backend": "llama.cpp-c-api",
+        "error": {
+          "code": "lora_attach_failed",
+          "details": {
+            "acquired_handles": [
+              "backend",
+              "model",
+              "context",
+              "lora_adapter"
+            ],
+            "active_lora_count_after_cleanup": 0,
+            "all_acquired_handles_released": true,
+            "case_id": "failed_lora_attach",
+            "failure_injection": true,
+            "failure_stage": "llama_set_adapters_lora",
+            "released_handles": [
+              "backend",
+              "model",
+              "context",
+              "lora_adapter"
+            ],
+            "return_code": 5,
+            "tokens_generated": 0
+          },
+          "message": "llama_set_adapters_lora returned a non-zero status",
+          "retryable": false
+        },
+        "ok": false,
+        "operation": "Model.attach_adapter"
+      },
+      "expected_error_code": "lora_attach_failed",
+      "lifecycle": {
+        "active_lora_count_after_cleanup": 0,
+        "adapter_double_free_guarded": false,
+        "adapter_freed": true,
+        "attach_result": -9001,
+        "backend_double_free_guarded": false,
+        "backend_freed": true,
+        "backend_initialized": true,
+        "context_create_attempted": true,
+        "context_created": true,
+        "context_double_free_guarded": false,
+        "context_freed": true,
+        "detach_result": -1,
+        "lora_attach_attempted": true,
+        "lora_attach_native_call_attempted": false,
+        "lora_attach_succeeded": false,
+        "lora_detach_attempted": false,
+        "lora_detached": false,
+        "lora_load_attempted": true,
+        "lora_loaded": true,
+        "model_double_free_guarded": false,
+        "model_freed": true,
+        "model_loaded": true,
+        "second_detach_attempted": false,
+        "second_detach_guarded": false,
+        "second_detach_result": -1,
+        "tokens_generated": 0
+      },
+      "metrics": {
+        "mapped_bytes": 492140160,
+        "mapped_mib": 469.341431,
+        "max_rss_bytes": 589512704,
+        "rss_after_cleanup_bytes": 53673984,
+        "rss_after_context_init_bytes": 540901376,
+        "rss_after_lora_attach_bytes": 550207488,
+        "rss_after_lora_load_bytes": 550207488,
+        "rss_after_model_load_bytes": 533970944,
+        "rss_before_bytes": 1949696,
+        "rss_mib": 562.203125
+      },
+      "native_returncode": 5,
+      "native_stdout": "llamacpp_c_api_error_matrix failed\nschema_version=1\ncase_id=failed_lora_attach\nbackend=llama.cpp-c-api\noperation=Model.attach_adapter\nerror_code=lora_attach_failed\nmessage=llama_set_adapters_lora returned a non-zero status\nretryable=0\nreturn_code=5\nmodel_path=/Volumes/RSnew_HardDisk/2T\u8bad\u7ec3ai\u8ba1\u5212/model-fixtures/tinyllama-1.1b-chat-v1.0/base/tinyllama-1.1b-chat-v1.0.Q2_K.gguf\nlora_path=/Volumes/RSnew_HardDisk/2T\u8bad\u7ec3ai\u8ba1\u5212/model-fixtures/tinyllama-1.1b-chat-v1.0/lora/Bob-tinyllma-law-lora-f16.gguf\nrequested_n_ctx=128\nrequested_n_threads=4\nactual_n_ctx=256\nactual_n_threads=4\nfailure_injection=1\nfailure_stage=llama_set_adapters_lora\nmodel_use_mmap=1\nmodel_use_mlock=0\nmodel_n_gpu_layers=0\nbackend_initialized=1\nbackend_freed=1\nmodel_loaded=1\nmodel_freed=1\ncontext_create_attempted=1\ncontext_created=1\ncontext_freed=1\nlora_load_attempted=1\nlora_loaded=1\nlora_attach_attempted=1\nlora_attach_native_call_attempted=0\nlora_attach_succeeded=0\nlora_detach_attempted=0\nlora_detached=0\nsecond_detach_attempted=0\nsecond_detach_guarded=0\nadapter_freed=1\nadapter_double_free_guarded=0\ncontext_double_free_guarded=0\nmodel_double_free_guarded=0\nbackend_double_free_guarded=0\nattach_result=-9001\ndetach_result=-1\nsecond_detach_result=-1\nactive_lora_count_after_cleanup=0\ntokens_generated=0\ncleanup_order=llama_adapter_lora_free,llama_free,llama_model_free,llama_backend_free\nall_acquired_handles_released=1\nmodel_size_bytes=481406976\nmodel_n_params=1100048384\nmodel_n_layer=22\nggml_backend_load_all_us=44416\nbackend_init_us=1\nmodel_load_us=56017\ncontext_init_us=1511\nlora_load_us=2319\nlora_attach_us=0\nlora_detach_us=0\nadapter_free_us=52\ncontext_free_us=89\nmodel_free_us=6549\nbackend_free_us=5\ntotal_us=110976\nrss_before_bytes=1949696\nrss_after_model_load_bytes=533970944\nrss_after_context_init_bytes=540901376\nrss_after_lora_load_bytes=550207488\nrss_after_lora_attach_bytes=550207488\nrss_after_cleanup_bytes=53673984\nmax_rss_bytes=589512704\nsupports_mmap=1\nsupports_mlock=1\nsupports_gpu_offload=1\n",
+      "notes": "Native C API path used deterministic failure injection for context/attach failure cases and wrapper guardrails for double detach/free checks.",
+      "ok": false,
+      "stderr_excerpt": "",
+      "timing_ms": {
+        "adapter_free_ms": 0.052,
+        "backend_free_ms": 0.005,
+        "backend_init_ms": 0.001,
+        "context_free_ms": 0.089,
+        "context_init_ms": 1.511,
+        "ggml_backend_load_all_ms": 44.416,
+        "lora_attach_ms": 0.0,
+        "lora_detach_ms": 0.0,
+        "lora_load_ms": 2.319,
+        "model_free_ms": 6.549,
+        "model_load_ms": 56.017,
+        "total_ms": 110.976
+      }
+    },
+    {
+      "case_id": "double_detach_free_guardrails",
+      "category": "native_lifecycle",
+      "cleanup": {
+        "acquired_handles": [
+          "backend",
+          "model",
+          "context",
+          "lora_adapter"
+        ],
+        "all_acquired_handles_released": true,
+        "cleanup_order": [
+          "llama_set_adapters_lora_NULL",
+          "llama_adapter_lora_free",
+          "llama_free",
+          "llama_model_free",
+          "llama_backend_free"
+        ],
+        "double_detach_guarded": true,
+        "double_free_guarded": true,
+        "released_handles": [
+          "backend",
+          "model",
+          "context",
+          "lora_adapter"
+        ]
+      },
+      "command": [
+        "/var/folders/p8/v0cd0h550sl4chzltdq2nlsr0000gn/T/flux-llamacpp-c-api-errors-akw17p1j/llamacpp_c_api_error_matrix",
+        "double_detach_free_guardrails",
+        "/Volumes/RSnew_HardDisk/2T\u8bad\u7ec3ai\u8ba1\u5212/model-fixtures/tinyllama-1.1b-chat-v1.0/base/tinyllama-1.1b-chat-v1.0.Q2_K.gguf",
+        "/Volumes/RSnew_HardDisk/2T\u8bad\u7ec3ai\u8ba1\u5212/model-fixtures/tinyllama-1.1b-chat-v1.0/lora/Bob-tinyllma-law-lora-f16.gguf",
+        "128",
+        "4"
+      ],
+      "error_response": {
+        "backend": "llama.cpp-c-api",
+        "error": {
+          "code": "native_handle_already_released",
+          "details": {
+            "acquired_handles": [
+              "backend",
+              "model",
+              "context",
+              "lora_adapter"
+            ],
+            "active_lora_count_after_cleanup": 0,
+            "all_acquired_handles_released": true,
+            "case_id": "double_detach_free_guardrails",
+            "failure_injection": false,
+            "failure_stage": "none",
+            "released_handles": [
+              "backend",
+              "model",
+              "context",
+              "lora_adapter"
+            ],
+            "return_code": 7,
+            "tokens_generated": 0
+          },
+          "message": "double detach/free request was guarded without calling native free twice",
+          "retryable": false
+        },
+        "ok": false,
+        "operation": "Model.detach_adapter"
+      },
+      "expected_error_code": "native_handle_already_released",
+      "lifecycle": {
+        "active_lora_count_after_cleanup": 0,
+        "adapter_double_free_guarded": true,
+        "adapter_freed": true,
+        "attach_result": 0,
+        "backend_double_free_guarded": true,
+        "backend_freed": true,
+        "backend_initialized": true,
+        "context_create_attempted": true,
+        "context_created": true,
+        "context_double_free_guarded": true,
+        "context_freed": true,
+        "detach_result": 0,
+        "lora_attach_attempted": true,
+        "lora_attach_native_call_attempted": true,
+        "lora_attach_succeeded": false,
+        "lora_detach_attempted": true,
+        "lora_detached": true,
+        "lora_load_attempted": true,
+        "lora_loaded": true,
+        "model_double_free_guarded": true,
+        "model_freed": true,
+        "model_loaded": true,
+        "second_detach_attempted": true,
+        "second_detach_guarded": true,
+        "second_detach_result": 1,
+        "tokens_generated": 0
+      },
+      "metrics": {
+        "mapped_bytes": 492140160,
+        "mapped_mib": 469.341431,
+        "max_rss_bytes": 589414400,
+        "rss_after_cleanup_bytes": 53526528,
+        "rss_after_context_init_bytes": 540770304,
+        "rss_after_lora_attach_bytes": 550060032,
+        "rss_after_lora_load_bytes": 550060032,
+        "rss_after_model_load_bytes": 533872640,
+        "rss_before_bytes": 1949696,
+        "rss_mib": 562.109375
+      },
+      "native_returncode": 7,
+      "native_stdout": "llamacpp_c_api_error_matrix failed\nschema_version=1\ncase_id=double_detach_free_guardrails\nbackend=llama.cpp-c-api\noperation=Model.detach_adapter\nerror_code=native_handle_already_released\nmessage=double detach/free request was guarded without calling native free twice\nretryable=0\nreturn_code=7\nmodel_path=/Volumes/RSnew_HardDisk/2T\u8bad\u7ec3ai\u8ba1\u5212/model-fixtures/tinyllama-1.1b-chat-v1.0/base/tinyllama-1.1b-chat-v1.0.Q2_K.gguf\nlora_path=/Volumes/RSnew_HardDisk/2T\u8bad\u7ec3ai\u8ba1\u5212/model-fixtures/tinyllama-1.1b-chat-v1.0/lora/Bob-tinyllma-law-lora-f16.gguf\nrequested_n_ctx=128\nrequested_n_threads=4\nactual_n_ctx=256\nactual_n_threads=4\nfailure_injection=0\nfailure_stage=none\nmodel_use_mmap=1\nmodel_use_mlock=0\nmodel_n_gpu_layers=0\nbackend_initialized=1\nbackend_freed=1\nmodel_loaded=1\nmodel_freed=1\ncontext_create_attempted=1\ncontext_created=1\ncontext_freed=1\nlora_load_attempted=1\nlora_loaded=1\nlora_attach_attempted=1\nlora_attach_native_call_attempted=1\nlora_attach_succeeded=0\nlora_detach_attempted=1\nlora_detached=1\nsecond_detach_attempted=1\nsecond_detach_guarded=1\nadapter_freed=1\nadapter_double_free_guarded=1\ncontext_double_free_guarded=1\nmodel_double_free_guarded=1\nbackend_double_free_guarded=1\nattach_result=0\ndetach_result=0\nsecond_detach_result=1\nactive_lora_count_after_cleanup=0\ntokens_generated=0\ncleanup_order=llama_set_adapters_lora_NULL,llama_adapter_lora_free,llama_free,llama_model_free,llama_backend_free\nall_acquired_handles_released=1\nmodel_size_bytes=481406976\nmodel_n_params=1100048384\nmodel_n_layer=22\nggml_backend_load_all_us=41226\nbackend_init_us=0\nmodel_load_us=56776\ncontext_init_us=1463\nlora_load_us=2650\nlora_attach_us=1\nlora_detach_us=1\nadapter_free_us=42\ncontext_free_us=74\nmodel_free_us=6384\nbackend_free_us=5\ntotal_us=108642\nrss_before_bytes=1949696\nrss_after_model_load_bytes=533872640\nrss_after_context_init_bytes=540770304\nrss_after_lora_load_bytes=550060032\nrss_after_lora_attach_bytes=550060032\nrss_after_cleanup_bytes=53526528\nmax_rss_bytes=589414400\nsupports_mmap=1\nsupports_mlock=1\nsupports_gpu_offload=1\n",
+      "notes": "Native C API path used deterministic failure injection for context/attach failure cases and wrapper guardrails for double detach/free checks.",
+      "ok": false,
+      "stderr_excerpt": "",
+      "timing_ms": {
+        "adapter_free_ms": 0.042,
+        "backend_free_ms": 0.005,
+        "backend_init_ms": 0.0,
+        "context_free_ms": 0.074,
+        "context_init_ms": 1.463,
+        "ggml_backend_load_all_ms": 41.226,
+        "lora_attach_ms": 0.001,
+        "lora_detach_ms": 0.001,
+        "lora_load_ms": 2.65,
+        "model_free_ms": 6.384,
+        "model_load_ms": 56.776,
+        "total_ms": 108.642
+      }
+    }
+  ],
+  "created_at": "2026-07-08T09:35:30Z",
+  "fixture_root": "/Volumes/RSnew_HardDisk/2T\u8bad\u7ec3ai\u8ba1\u5212/model-fixtures/tinyllama-1.1b-chat-v1.0",
+  "lora_adapter": {
+    "adapter_id": "law_tinyllama_real_lora_v1",
+    "bytes": 9023744,
+    "path": "/Volumes/RSnew_HardDisk/2T\u8bad\u7ec3ai\u8ba1\u5212/model-fixtures/tinyllama-1.1b-chat-v1.0/lora/Bob-tinyllma-law-lora-f16.gguf",
+    "sha256": "687a8a95e3fb9c48cf385db411d1e70d600a428f8410adc46158cab439f286cc"
+  },
+  "ok": true,
+  "schema_version": 1,
+  "summary": {
+    "all_acquired_handles_released": true,
+    "all_errors_structured": true,
+    "case_count": 8,
+    "case_ids": [
+      "missing_base_file",
+      "missing_lora_file",
+      "wrong_lora_sha256",
+      "wrong_base_sha256",
+      "incompatible_base_id",
+      "failed_context_creation",
+      "failed_lora_attach",
+      "double_detach_free_guardrails"
+    ],
+    "native_lifecycle_cases": 3,
+    "pre_native_validation_cases": 5,
+    "tokens_generated": 0
+  },
+  "task_id": "10.6 C API Runtime Error Matrix"
+}

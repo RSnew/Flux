@@ -1,0 +1,33 @@
+{
+  "name": "Security Stable v1",
+  "adapter_id": "security_stable_v1",
+  "domain": "security",
+  "base": "qwen2.5-1.5b",
+  "status": "stable",
+  "version": "v1",
+  "valid_from": "2026-07-01",
+  "rank": 8,
+  "dtype": "f16",
+  "confidence": 0.91,
+  "supersedes": [],
+  "source_dataset": {
+    "name": "security-synthetic-smoke",
+    "uri": "fixture://security-synthetic-smoke",
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000001",
+    "rows": 4
+  },
+  "eval_score": {
+    "name": "security-golden-smoke",
+    "score": 0.92,
+    "threshold": 0.85,
+    "passed": true
+  },
+  "runtime_bridge": {
+    "kind": "external_gguf_lora",
+    "backend": "llama.cpp",
+    "uri": "fixture://gguf-lora/security_stable_v1.gguf",
+    "sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+    "payload": "gguf_lora"
+  },
+  "created_at": "2026-07-08T00:00:00Z"
+}

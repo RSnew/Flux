@@ -1,0 +1,146 @@
+{
+  "backend": "llama.cpp-c-api",
+  "base_model": {
+    "bytes": 483116416,
+    "model_id": "tinyllama-1.1b-chat-v1.0.Q2_K",
+    "path": "/Volumes/RSnew_HardDisk/2T\u8bad\u7ec3ai\u8ba1\u5212/model-fixtures/tinyllama-1.1b-chat-v1.0/base/tinyllama-1.1b-chat-v1.0.Q2_K.gguf",
+    "sha256": "030a469a63576d59f601ef5608846b7718eaa884dd820e9aa7493efec1788afa"
+  },
+  "benchmark": {
+    "adapter": "none",
+    "attach_ms": 0.0,
+    "backend": "llama.cpp-c-api",
+    "base_model_id": "tinyllama-1.1b-chat-v1.0.Q2_K",
+    "cache_hit": false,
+    "cache_items": 0,
+    "detach_ms": 6.493,
+    "domain": "base",
+    "first_token_ms": 0.0,
+    "generate_ms": 0.0,
+    "kv_cache_bytes": 0,
+    "kv_reuse_hit": false,
+    "kv_reuse_tokens": 0,
+    "load_ms": 56.095,
+    "mapped_mib": 460.735718,
+    "mmap_ms": 56.095,
+    "ok": true,
+    "prefetch_bytes": 0,
+    "prefetch_ms": 0.0,
+    "prompt_hash": "5a555fc1377137e08247fcecf4634580e086e5b8eb16cba286191b5373281618",
+    "rss_mib": 562.15625,
+    "size_mib": 460.735718,
+    "status": "smoke"
+  },
+  "build_metadata": {
+    "c_standard": "c11",
+    "cc": "cc",
+    "ggml_header": "/opt/homebrew/Cellar/ggml/0.10.2/include/ggml.h",
+    "ggml_pkg_config_version": "0.10.2",
+    "ggml_prefix": "/opt/homebrew/Cellar/ggml/0.10.2",
+    "libggml": "/opt/homebrew/Cellar/ggml/0.10.2/lib/libggml.dylib",
+    "libllama": "/opt/homebrew/Cellar/llama.cpp/9010/lib/libllama.dylib",
+    "llama_header": "/opt/homebrew/Cellar/llama.cpp/9010/include/llama.h",
+    "llama_pkg_config_version": "0.0.9010",
+    "llama_prefix": "/opt/homebrew/Cellar/llama.cpp/9010",
+    "pkg_config_cflags_libs": "-I/opt/homebrew/Cellar/llama.cpp/9010/include -I/opt/homebrew/Cellar/ggml/0.10.2/include -L/opt/homebrew/Cellar/llama.cpp/9010/lib -lggml-base -lllama -L/opt/homebrew/Cellar/ggml/0.10.2/lib -lggml",
+    "pkg_config_modules": "llama ggml",
+    "source": "flux/runtime/llamacpp_base_open_smoke.c"
+  },
+  "command": [
+    "/var/folders/p8/v0cd0h550sl4chzltdq2nlsr0000gn/T/flux-llamacpp-base-open-dne9hn11/llamacpp_base_open_smoke",
+    "/Volumes/RSnew_HardDisk/2T\u8bad\u7ec3ai\u8ba1\u5212/model-fixtures/tinyllama-1.1b-chat-v1.0/base/tinyllama-1.1b-chat-v1.0.Q2_K.gguf",
+    "128",
+    "4"
+  ],
+  "context": {
+    "actual_n_ctx": 256,
+    "actual_n_threads": 4,
+    "requested_n_ctx": 128,
+    "requested_n_threads": 4
+  },
+  "created_at": "2026-07-08T08:46:08Z",
+  "generation": {
+    "generated_tokens": 0,
+    "loaded_lora": false,
+    "prompt_hash_marker": "10.3 in-process base model open smoke: no prompt"
+  },
+  "lifecycle": {
+    "backend_freed": true,
+    "backend_initialized": true,
+    "cleanup_order": [
+      "llama_free",
+      "llama_model_free",
+      "llama_backend_free"
+    ],
+    "context_created": true,
+    "context_freed": true,
+    "lora_loaded": false,
+    "model_freed": true,
+    "model_loaded": true,
+    "tokens_generated": 0
+  },
+  "metrics": {
+    "backend_free_ms": 0.004,
+    "backend_init_ms": 0.001,
+    "context_create_ms": 1.415,
+    "context_free_ms": 0.099,
+    "detach_ms": 6.493,
+    "free_ms": 6.493,
+    "ggml_backend_load_all_ms": 49.39,
+    "load_ms": 56.095,
+    "mapped_bytes": 483116416,
+    "mapped_mib": 460.735718,
+    "max_rss_bytes": 589463552,
+    "max_rss_mib": 562.15625,
+    "mmap_ms": 56.095,
+    "model_free_ms": 6.39,
+    "model_load_ms": 56.095,
+    "rss_after_backend_free_mib": 50.90625,
+    "rss_after_backend_init_mib": 42.5625,
+    "rss_after_context_free_mib": 510.125,
+    "rss_after_context_init_mib": 515.78125,
+    "rss_after_model_free_mib": 50.890625,
+    "rss_after_model_load_mib": 509.1875,
+    "rss_before_mib": 1.8125,
+    "rss_mib": 562.15625,
+    "total_ms": 113.409
+  },
+  "mmap": {
+    "n_gpu_layers": 0,
+    "use_mlock": false,
+    "use_mmap": true
+  },
+  "model_metadata": {
+    "llama_model_desc": "llama 1B Q2_K - Medium",
+    "llama_model_n_layer": 22,
+    "llama_model_n_params": 1100048384,
+    "llama_model_size_bytes": 481406976
+  },
+  "ok": true,
+  "operation": "base_model_open_context_free",
+  "runtime_support": {
+    "llama_max_devices": 16,
+    "supports_gpu_offload": true,
+    "supports_mlock": true,
+    "supports_mmap": true
+  },
+  "schema_version": 1,
+  "stderr_excerpt": "",
+  "stdout": "llamacpp_base_open_smoke ok\noperation=base_model_open_context_free\nbackend=llama.cpp-c-api\nsource=flux/runtime/llamacpp_base_open_smoke.c\nmodel_path=/Volumes/RSnew_HardDisk/2T\u8bad\u7ec3ai\u8ba1\u5212/model-fixtures/tinyllama-1.1b-chat-v1.0/base/tinyllama-1.1b-chat-v1.0.Q2_K.gguf\nmodel_use_mmap=1\nmodel_use_mlock=0\nmodel_n_gpu_layers=0\nrequested_n_ctx=128\nactual_n_ctx=256\nrequested_n_threads=4\nactual_n_threads=4\nbackend_initialized=1\nbackend_freed=1\nmodel_loaded=1\nmodel_freed=1\ncontext_created=1\ncontext_freed=1\nlora_loaded=0\ntokens_generated=0\ncleanup_order=llama_free,llama_model_free,llama_backend_free\nsupports_mmap=1\nsupports_mlock=1\nsupports_gpu_offload=1\nllama_max_devices=16\nmodel_size_bytes=481406976\nmodel_n_params=1100048384\nmodel_n_layer=22\nmodel_desc=llama 1B Q2_K - Medium\nggml_backend_load_all_us=49390\nbackend_init_us=1\nmodel_load_us=56095\ncontext_init_us=1415\ncontext_free_us=99\nmodel_free_us=6390\nbackend_free_us=4\ntotal_us=113409\nrss_before_bytes=1900544\nrss_after_backend_init_bytes=44630016\nrss_after_model_load_bytes=533921792\nrss_after_context_init_bytes=540835840\nrss_after_context_free_bytes=534904832\nrss_after_model_free_bytes=53362688\nrss_after_backend_free_bytes=53379072\nmax_rss_bytes=589463552\n",
+  "task_id": "10.3 In-Process Base Model Open Smoke",
+  "timing": {
+    "backend_free_ms": 0.004,
+    "backend_init_ms": 0.001,
+    "context_create_ms": 1.415,
+    "context_free_ms": 0.099,
+    "detach_ms": 6.493,
+    "free_ms": 6.493,
+    "ggml_backend_load_all_ms": 49.39,
+    "load_ms": 56.095,
+    "mmap_ms": 56.095,
+    "model_free_ms": 6.39,
+    "model_load_ms": 56.095,
+    "total_ms": 113.409
+  },
+  "timing_notes": "10.3 loads only the TinyLlama base GGUF through llama_model_load_from_file with use_mmap=true and use_mlock=false, creates a context with llama_init_from_model, then frees context/model/backend without LoRA attach or token generation. mmap_ms is the measured model_load_ms because llama.cpp does not expose a separate mmap sub-timer at this C API boundary."
+}

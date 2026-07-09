@@ -1,0 +1,2 @@
+{"source_id":"security-smoke-001","prompt":"How should passwords be stored?","response":"Use a slow salted password hashing function and never store plaintext passwords."}
+{"source_id":"security-smoke-002","prompt":"What should an auth log avoid?","response":"Avoid writing secrets, bearer tokens, or raw credentials to logs."}
