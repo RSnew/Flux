@@ -170,9 +170,9 @@ def validate_progress_sync() -> None:
     latest_section = extract_section(text, "### Latest Test Agent Result", "\n### 2026-")
     latest_compact = normalized(latest_section)
     ready_for_15_16 = "- 15.16 Runtime Active Working Set Plan Contract." in ready_section
-    completed_15_16 = (
-        "- 15.16 Runtime Active Working Set Plan Contract." in done_section
-        and "None currently defined after 15.16 `TEST_AGENT_PASS`" in ready_section
+    completed_15_16 = "- 15.16 Runtime Active Working Set Plan Contract." in done_section and (
+        "None currently defined after 15.16 `TEST_AGENT_PASS`" in ready_section
+        or "- 15.17 Runtime Working Set Materialization Dry-Run Contract." in ready_section
     )
     if not (ready_for_15_16 or completed_15_16):
         raise AssertionError(
@@ -196,11 +196,20 @@ def validate_progress_sync() -> None:
             "Task id: 15.16 Runtime Active Working Set Plan Contract.",
             "Validation result: TEST_AGENT_PASS.",
             "no-side-effect working-set metadata planning",
-            "Next unblocked task: None currently defined in Phase 15 after 15.16 `TEST_AGENT_PASS`",
         ]
         missing_latest = [term for term in latest_terms if normalized(term) not in latest_compact]
         if missing_latest:
             raise AssertionError(f"latest test-agent result not synced to 15.16: {missing_latest}")
+        next_is_none = (
+            "Next unblocked task: None currently defined in Phase 15 after 15.16 `TEST_AGENT_PASS`"
+            in latest_compact
+        )
+        next_is_15_17 = (
+            "Next unblocked task: 15.17 Runtime Working Set Materialization Dry-Run Contract."
+            in latest_compact
+        )
+        if not (next_is_none or next_is_15_17):
+            raise AssertionError("latest test-agent result must point to no downstream task or 15.17")
 
     required_terms = [
         "15.15 Test-Agent Pass Sync And 15.16 Task Definition",

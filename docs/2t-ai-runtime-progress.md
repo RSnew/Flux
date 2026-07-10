@@ -139,8 +139,7 @@ predictably.
 
 ### Ready
 
-- None currently defined after 15.16 `TEST_AGENT_PASS`; define or select the
-  next small mainline 2T disk-resident runtime task before more builder work.
+- 15.17 Runtime Working Set Materialization Dry-Run Contract.
 
 ### Blocked
 
@@ -156,9 +155,66 @@ predictably.
   regression-gate registration, payload-free fixtures, no out-of-scope paths,
   fixed external runtime root, no runtime-root mutation, no mmap/load of
   weights, no backend invocation, and unchanged worktree snapshot.
-- Next unblocked task: None currently defined in Phase 15 after 15.16
-  `TEST_AGENT_PASS`; define or select the next small mainline 2T disk-resident
-  runtime task before more builder work.
+- Next unblocked task: 15.17 Runtime Working Set Materialization Dry-Run
+  Contract.
+
+### 2026-07-11 Round - 15.17 Task Definition And Auto Queue Handoff
+
+- Task id: 15.17 Runtime Working Set Materialization Dry-Run Contract
+  definition.
+- Artifact paths:
+  - `docs/2t-ai-runtime-task-breakdown.md`
+  - `docs/2t-ai-runtime-progress.md`
+  - `flux/tests/validate_runtime_working_set_materialization_dry_run_task.py`
+  - `flux/tests/validate_runtime_active_working_set_plan_task.py`
+  - `flux/tests/validate_regression_gate.py`
+  - `scripts/validate_2t_adapter_runtime.sh`
+  - `/Users/rsnew/scripts/codex-auto-continue.sh`
+- Result: read the required goal, Phase 15/Ready Queue, progress status, and
+  latest 15.16 `TEST_AGENT_PASS` status before editing. Phase 15 had no
+  downstream Ready item after 15.16, so this round defined the next small
+  mainline 2T disk-resident runtime task instead of restarting older 15.x
+  work.
+- Result: advanced Ready to `15.17 Runtime Working Set Materialization
+  Dry-Run Contract`. The scope is a no-side-effect dry-run that turns the
+  accepted 15.16 active working-set plan into ordered handle/cache/mmap
+  decisions for a later executor. It must not open/mmap/read payloads, invoke
+  a backend, generate, train, append the ledger, mutate the external runtime
+  root, copy model payloads, download data/models, or build GUI/OS/app/daemon
+  surfaces.
+- Result: added a task-definition validator and registered it in the
+  regression gate so stale prompts, route drift, and missing 15.17 queue
+  linkage are caught before a builder round proceeds.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 -m py_compile flux/tests/validate_runtime_working_set_materialization_dry_run_task.py flux/tests/validate_runtime_active_working_set_plan_task.py flux/tests/validate_regression_gate.py`.
+- Validation result: passed; the new 15.17 task-definition validator, updated
+  15.16 handoff validator, and regression-gate self-check compile.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_working_set_materialization_dry_run_task.py`.
+- Validation result: passed; Phase 15 exposes 15.17 after the 15.16
+  `TEST_AGENT_PASS`, progress points Ready at 15.17, and the 15.17 validator
+  is registered in the regression gate.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_active_working_set_plan_task.py`.
+- Validation result: passed; the 15.16 task-definition validator accepts the
+  completed 15.16 state with 15.17 as the next Ready item.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_regression_gate.py`.
+- Validation result: passed; regression gate self-check includes the 15.17
+  task-definition validator.
+- Validation command:
+  `bash -n scripts/validate_2t_adapter_runtime.sh && bash -n /Users/rsnew/scripts/codex-auto-continue.sh`.
+- Validation result: passed; the repository gate and auto-continue script have
+  valid shell syntax after the 15.17 handoff.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 scripts/validate_2t_adapter_runtime.sh`.
+- Validation result: passed; the full 2T adapter runtime regression gate
+  passes with the 15.17 task-definition validator registered.
+- Validation command:
+  `git diff --check`.
+- Validation result: passed; active diff has no whitespace errors.
+- Next unblocked task: 15.17 Runtime Working Set Materialization Dry-Run
+  Contract.
 
 ### 2026-07-10 Round - 15.16 Test-Agent Pass Sync
 

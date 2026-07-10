@@ -1253,6 +1253,59 @@ preflight report with exact missing prerequisites, not a network download.
   mutation, no payload files, no side effects, and no GUI/OS/app/daemon/
   supervisor scope.
 
+### 15.17 Runtime Working Set Materialization Dry-Run Contract
+
+- Define a deterministic no-side-effect runtime working-set materialization
+  dry-run contract for one accepted 15.16 active working-set plan on this
+  single-user local server. The dry-run turns planned disk-resident parameter
+  refs into the ordered handle/cache/mmap decisions that a later runtime
+  executor can perform. It is not a model loader, mmap opener, file reader,
+  backend runner, artifact reader, ledger appender, daemon, GUI, OS shell,
+  app runtime, or supervisor.
+- The dry-run must bind `materialization_dry_run_id`, `job_id`, `created_at`,
+  `working_set_plan_hash`, `audit_snapshot_hash`, `prompt_hash`, `backend`,
+  `base_model_id`, `adapter_ids`, `cache_policy`, fixed external runtime
+  state root `/Volumes/Mac/2T训练ai计划/adapter-runtime/runtime-server`,
+  `runtime_resource_snapshot`, `materialization_steps`, `cache_decisions`,
+  `cleanup_plan`, `expected_open_handles`, `expected_mmap_bytes`,
+  `expected_resident_bytes`, and structured `blocked_reasons`.
+- `materialization_steps` must describe only metadata and external path refs
+  already accepted by 15.16: step id, item id, item kind, source index,
+  external `path_ref`, expected byte count, cache key, action
+  (`reuse_cached_handle`, `would_mmap_open`, `would_read_through_cache`, or
+  `would_skip_blocked`), open mode, attach order, lifecycle state, and cleanup
+  action. The dry-run must not inline prompt text, generated response text,
+  model weights, adapter payloads, payload bytes, opened handles, copied
+  external runtime state, or file contents.
+- The contract must reject missing or mismatched 15.16 fields, an unaccepted
+  working-set plan, fixed-root mismatches, repo-local or system-disk payload
+  refs, non-external model/adapter refs, duplicate cache keys or handle ids,
+  steps that do not match 15.16 `load_order`, unbounded handle counts,
+  expected mmap/resident bytes that exceed the 15.16 plan, unknown cache
+  actions, and any attempted backend invocation, generation, ledger append,
+  artifact mutation, real mmap/open/read, download, training, or model copy.
+- Accepted dry-runs must report deterministic
+  `would_accept_materialization_dry_run`,
+  `materialization_dry_run_hash`, compact metadata, ordered cache decisions,
+  cleanup intent, and structured blocked reasons.
+- This task must not open artifact files, read raw prompt text, read generated
+  response text, mmap/load model weights, mmap/load adapter payloads, invoke a
+  backend, append the ledger, create artifact files or directories, mutate the
+  external runtime root, start a daemon, build GUI/OS shell/app runtime
+  surfaces, run training, download data/models, copy model payloads, or
+  perform generation.
+- Repository fixtures must remain tiny and must not contain model weights,
+  large adapter payloads, generated artifacts, copied external runtime state,
+  private prompt text, generated response text, opened handle data, or file
+  contents.
+- Output: materialization dry-run contract doc, helper, tiny fixture,
+  validator, and regression-gate entry.
+- Validation: validator confirms accepted and rejected materialization dry-run
+  cases, 15.16 active-working-set binding, fixed external root,
+  external-only path refs, bounded handle/cache/mmap/resident budgets,
+  deterministic hashing, no fixture mutation, no payload files, no side
+  effects, and no GUI/OS/app/daemon/supervisor scope.
+
 ## Ready Queue
 
 Start with these tasks. They are small and mostly parallel-safe:
@@ -1448,3 +1501,7 @@ After 15.14 completes and the read-only test agent reports `TEST_AGENT_PASS`:
 After 15.15 completes and the read-only test agent reports `TEST_AGENT_PASS`:
 
 - 15.16 Runtime Active Working Set Plan Contract
+
+After 15.16 completes and the read-only test agent reports `TEST_AGENT_PASS`:
+
+- 15.17 Runtime Working Set Materialization Dry-Run Contract

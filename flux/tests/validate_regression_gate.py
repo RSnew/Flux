@@ -83,6 +83,7 @@ def validate_gate_script() -> None:
         "validate_runtime_job_audit_snapshot_task.py",
         "validate_runtime_active_working_set_plan.py",
         "validate_runtime_active_working_set_plan_task.py",
+        "validate_runtime_working_set_materialization_dry_run_task.py",
         "validate_candidate_training_manifest.py",
         "validate_candidate_to_adpt.py",
         "validate_golden_regression.py",

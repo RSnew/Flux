@@ -80,6 +80,7 @@ run_check python3 flux/tests/validate_runtime_job_audit_snapshot.py
 run_check python3 flux/tests/validate_runtime_job_audit_snapshot_task.py
 run_check python3 flux/tests/validate_runtime_active_working_set_plan.py
 run_check python3 flux/tests/validate_runtime_active_working_set_plan_task.py
+run_check python3 flux/tests/validate_runtime_working_set_materialization_dry_run_task.py
 run_check python3 flux/tests/validate_candidate_training_manifest.py
 run_check python3 flux/tests/validate_candidate_to_adpt.py
 run_check python3 flux/tests/validate_golden_regression.py
