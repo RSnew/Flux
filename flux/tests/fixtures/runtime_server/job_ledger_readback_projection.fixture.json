@@ -1,0 +1,167 @@
+{
+  "schema_version": 1,
+  "task_id": "15.8 Runtime Job Ledger Readback Projection Contract",
+  "runtime_state_root": "/Volumes/Mac/2T训练ai计划/adapter-runtime/runtime-server",
+  "source_ledger_fixture": "flux/tests/fixtures/runtime_server/job_ledger.fixture.jsonl",
+  "scope": {
+    "single_user_local_server": true,
+    "gui": false,
+    "os_shell": false,
+    "daemon_supervisor": false,
+    "app_runtime": false,
+    "training": false,
+    "downloads": false,
+    "generation": false,
+    "ledger_append": false,
+    "artifact_directory_creation": false,
+    "external_state_mutation": false
+  },
+  "expected_side_effects": {
+    "ledger_appends": 0,
+    "artifact_directories_created": 0,
+    "external_state_mutations": 0,
+    "generation_started": false
+  },
+  "accepted_case": {
+    "case_id": "project_three_jobs_from_append_only_snapshots",
+    "expected_snapshot_count": 6,
+    "expected_latest_count": 3,
+    "expected_status_counts": {
+      "failed": 1,
+      "running": 1,
+      "succeeded": 1
+    },
+    "expected_latest_order": [
+      "job_20260709T142000Z_15a1smoke",
+      "job_20260710T101500Z_15a8run",
+      "job_20260710T101800Z_15a8fail"
+    ],
+    "expected_history_lengths": {
+      "job_20260709T142000Z_15a1smoke": 2,
+      "job_20260710T101500Z_15a8run": 2,
+      "job_20260710T101800Z_15a8fail": 2
+    }
+  },
+  "synthetic_jobs": [
+    {
+      "job_id": "job_20260710T101500Z_15a8run",
+      "created_at": "2026-07-10T10:15:00Z",
+      "prompt_hash": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+      "decision_id": "route_20260710T101500Z_15a8run",
+      "snapshots": [
+        {
+          "source_row": 0,
+          "ledger_seq": 3,
+          "status": "queued"
+        },
+        {
+          "source_row": 0,
+          "ledger_seq": 4,
+          "status": "running",
+          "timings": {
+            "queue_ms": 0.0,
+            "route_ms": 1.2,
+            "adapter_load_ms": 3.0,
+            "adapter_attach_ms": 2.0,
+            "first_token_ms": null,
+            "generate_ms": null,
+            "adapter_detach_ms": null,
+            "total_ms": null
+          },
+          "resource_snapshot": {
+            "rss_bytes": 100663296,
+            "mapped_bytes": 67108864,
+            "adapter_cache_bytes": 1728,
+            "base_model_mapped_bytes": 67107136,
+            "disk_free_bytes": 1099511627776
+          }
+        }
+      ]
+    },
+    {
+      "job_id": "job_20260710T101800Z_15a8fail",
+      "created_at": "2026-07-10T10:18:00Z",
+      "prompt_hash": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+      "decision_id": "route_20260710T101800Z_15a8fail",
+      "snapshots": [
+        {
+          "source_row": 0,
+          "ledger_seq": 5,
+          "status": "queued"
+        },
+        {
+          "source_row": 0,
+          "ledger_seq": 6,
+          "status": "failed",
+          "timings": {
+            "queue_ms": 0.0,
+            "route_ms": 1.2,
+            "adapter_load_ms": 0.0,
+            "adapter_attach_ms": null,
+            "first_token_ms": null,
+            "generate_ms": null,
+            "adapter_detach_ms": null,
+            "total_ms": 1.2
+          },
+          "resource_snapshot": {
+            "rss_bytes": 0,
+            "mapped_bytes": 0,
+            "adapter_cache_bytes": 0,
+            "base_model_mapped_bytes": 0,
+            "disk_free_bytes": 1099511627776
+          },
+          "error": {
+            "code": "backend_unavailable",
+            "message": "fixture backend rejected before generation",
+            "stage": "admission",
+            "retryable": true
+          }
+        }
+      ]
+    }
+  ],
+  "malformed_cases": [
+    {
+      "case_id": "reject_out_of_order_global_ledger_seq",
+      "mutation": "swap_last_two_rows",
+      "expected_blocked_codes": [
+        "ledger_seq_not_monotonic"
+      ]
+    },
+    {
+      "case_id": "reject_unstable_prompt_hash",
+      "mutation": "change_second_snapshot_prompt_hash",
+      "expected_blocked_codes": [
+        "stable_job_field_mismatch"
+      ]
+    },
+    {
+      "case_id": "reject_unknown_status",
+      "mutation": "set_latest_status_paused",
+      "expected_blocked_codes": [
+        "unknown_status"
+      ]
+    },
+    {
+      "case_id": "reject_missing_required_field",
+      "mutation": "remove_prompt_hash",
+      "expected_blocked_codes": [
+        "ledger_snapshot_schema_violation"
+      ]
+    },
+    {
+      "case_id": "reject_repo_payload_reference",
+      "mutation": "base_model_payload_present_in_repo",
+      "expected_blocked_codes": [
+        "non_external_payload_ref"
+      ]
+    },
+    {
+      "case_id": "reject_artifact_root_mismatch",
+      "mutation": "artifact_root_mismatch",
+      "expected_blocked_codes": [
+        "fixed_root_mismatch"
+      ]
+    }
+  ]
+}

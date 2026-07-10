@@ -1,0 +1,112 @@
+{
+  "schema_version": 1,
+  "contract_kind": "fluxctl_read_only_contract",
+  "runtime_state_root": "/Volumes/Mac/2T训练ai计划/adapter-runtime/runtime-server",
+  "state_layout": {
+    "status": "status.json",
+    "job_ledger": "ledger/jobs.jsonl",
+    "adapters": "adapters/index.json",
+    "backends": "backends/index.json",
+    "artifacts": "artifacts/<job_id>/"
+  },
+  "scope": {
+    "single_user_local_server": true,
+    "gui": false,
+    "os_shell": false,
+    "daemon_supervisor": false,
+    "app_runtime": false,
+    "training": false,
+    "downloads": false,
+    "long_generation": false
+  },
+  "commands": [
+    {
+      "name": "fluxctl status",
+      "argv": [
+        "fluxctl",
+        "status"
+      ],
+      "read_only": true,
+      "reads": [
+        "status.json",
+        "ledger/jobs.jsonl",
+        "adapters/index.json",
+        "backends/index.json"
+      ],
+      "writes": [],
+      "output": {
+        "format": "json",
+        "top_level": "object"
+      }
+    },
+    {
+      "name": "fluxctl jobs list",
+      "argv": [
+        "fluxctl",
+        "jobs",
+        "list"
+      ],
+      "read_only": true,
+      "reads": [
+        "ledger/jobs.jsonl"
+      ],
+      "writes": [],
+      "output": {
+        "format": "json",
+        "top_level": "object"
+      }
+    },
+    {
+      "name": "fluxctl jobs show <job_id>",
+      "argv": [
+        "fluxctl",
+        "jobs",
+        "show",
+        "<job_id>"
+      ],
+      "read_only": true,
+      "reads": [
+        "ledger/jobs.jsonl"
+      ],
+      "writes": [],
+      "output": {
+        "format": "json",
+        "top_level": "object"
+      }
+    },
+    {
+      "name": "fluxctl adapters list",
+      "argv": [
+        "fluxctl",
+        "adapters",
+        "list"
+      ],
+      "read_only": true,
+      "reads": [
+        "adapters/index.json"
+      ],
+      "writes": [],
+      "output": {
+        "format": "json",
+        "top_level": "object"
+      }
+    },
+    {
+      "name": "fluxctl backends list",
+      "argv": [
+        "fluxctl",
+        "backends",
+        "list"
+      ],
+      "read_only": true,
+      "reads": [
+        "backends/index.json"
+      ],
+      "writes": [],
+      "output": {
+        "format": "json",
+        "top_level": "object"
+      }
+    }
+  ]
+}

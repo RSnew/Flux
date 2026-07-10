@@ -1,0 +1,267 @@
+{
+  "schema_version": 1,
+  "task_id": "15.14 Runtime Artifact Manifest Contract",
+  "runtime_state_root": "/Volumes/Mac/2T训练ai计划/adapter-runtime/runtime-server",
+  "source_invocation_result_capture_fixture": "flux/tests/fixtures/runtime_server/job_invocation_result_capture.fixture.json",
+  "source_backend_invocation_fixture": "flux/tests/fixtures/runtime_server/job_backend_invocation_plan.fixture.json",
+  "scope": {
+    "single_user_local_server": true,
+    "gui": false,
+    "os_shell": false,
+    "daemon_supervisor": false,
+    "app_runtime": false,
+    "training": false,
+    "downloads": false,
+    "generation": false,
+    "backend_invocation": false,
+    "ledger_append": false,
+    "artifact_writer": false,
+    "artifact_file_creation": false,
+    "artifact_directory_creation": false,
+    "external_state_mutation": false,
+    "model_file_copy": false
+  },
+  "expected_side_effects": {
+    "backend_invocations": 0,
+    "generation_started": false,
+    "ledger_appends": 0,
+    "artifact_files_created": 0,
+    "artifact_directories_created": 0,
+    "external_state_mutations": 0,
+    "model_files_copied": 0,
+    "downloads": 0
+  },
+  "item_templates": {
+    "generated_text": {
+      "artifact_kind": "generated_text",
+      "content_type": "text/plain; charset=utf-8",
+      "byte_count": 96,
+      "sha256": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "created_at": "2026-07-10T11:30:00Z"
+    },
+    "log": {
+      "artifact_kind": "log",
+      "content_type": "text/plain; charset=utf-8",
+      "byte_count": 128,
+      "sha256": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "created_at": "2026-07-10T11:30:01Z"
+    },
+    "metrics": {
+      "artifact_kind": "metrics",
+      "content_type": "application/json",
+      "byte_count": 144,
+      "sha256": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "created_at": "2026-07-10T11:30:02Z"
+    }
+  },
+  "cases": [
+    {
+      "case_id": "manifest_flux_mlx_direct_succeeded",
+      "job_key": "flux_mlx_running",
+      "status": "succeeded",
+      "expected_would_accept_manifest": true,
+      "expected_backend": "flux-mlx-direct",
+      "expected_blocked_codes": []
+    },
+    {
+      "case_id": "manifest_llama_cpp_failed",
+      "job_key": "llama_cpp_running",
+      "status": "failed",
+      "expected_would_accept_manifest": true,
+      "expected_backend": "llama.cpp-c-api",
+      "expected_blocked_codes": []
+    },
+    {
+      "case_id": "manifest_flux_mlx_direct_cancelled",
+      "job_key": "flux_mlx_running",
+      "status": "cancelled",
+      "expected_would_accept_manifest": true,
+      "expected_backend": "flux-mlx-direct",
+      "expected_blocked_codes": []
+    },
+    {
+      "case_id": "reject_manifest_result_capture_hash_mismatch",
+      "job_key": "flux_mlx_running",
+      "status": "succeeded",
+      "manifest_mutation": "result_capture_hash_mismatch",
+      "expected_would_accept_manifest": false,
+      "expected_backend": "flux-mlx-direct",
+      "expected_blocked_codes": [
+        "manifest_binding_mismatch"
+      ]
+    },
+    {
+      "case_id": "reject_manifest_invocation_plan_hash_mismatch",
+      "job_key": "flux_mlx_running",
+      "status": "succeeded",
+      "manifest_mutation": "invocation_plan_hash_mismatch",
+      "expected_would_accept_manifest": false,
+      "expected_backend": "flux-mlx-direct",
+      "expected_blocked_codes": [
+        "manifest_binding_mismatch"
+      ]
+    },
+    {
+      "case_id": "reject_manifest_backend_mismatch",
+      "job_key": "flux_mlx_running",
+      "status": "succeeded",
+      "manifest_mutation": "backend_mismatch",
+      "expected_would_accept_manifest": false,
+      "expected_backend": "not-the-captured-backend",
+      "expected_blocked_codes": [
+        "manifest_binding_mismatch"
+      ]
+    },
+    {
+      "case_id": "reject_manifest_status_mismatch",
+      "job_key": "flux_mlx_running",
+      "status": "succeeded",
+      "manifest_mutation": "status_mismatch",
+      "expected_would_accept_manifest": false,
+      "expected_backend": "flux-mlx-direct",
+      "expected_blocked_codes": [
+        "manifest_binding_mismatch"
+      ]
+    },
+    {
+      "case_id": "reject_artifact_paths_mismatch",
+      "job_key": "flux_mlx_running",
+      "status": "succeeded",
+      "manifest_mutation": "artifact_paths_mismatch",
+      "expected_would_accept_manifest": false,
+      "expected_backend": "flux-mlx-direct",
+      "expected_blocked_codes": [
+        "artifact_paths_mismatch"
+      ]
+    },
+    {
+      "case_id": "reject_missing_manifest_item",
+      "job_key": "flux_mlx_running",
+      "status": "succeeded",
+      "manifest_mutation": "missing_manifest_item",
+      "expected_would_accept_manifest": false,
+      "expected_backend": "flux-mlx-direct",
+      "expected_blocked_codes": [
+        "manifest_entries_mismatch"
+      ]
+    },
+    {
+      "case_id": "reject_extra_manifest_item",
+      "job_key": "flux_mlx_running",
+      "status": "succeeded",
+      "manifest_mutation": "extra_manifest_item",
+      "expected_would_accept_manifest": false,
+      "expected_backend": "flux-mlx-direct",
+      "expected_blocked_codes": [
+        "artifact_content_type_invalid",
+        "artifact_count_out_of_bounds",
+        "artifact_kind_invalid",
+        "manifest_entries_mismatch"
+      ]
+    },
+    {
+      "case_id": "reject_manifest_path_root_mismatch",
+      "job_key": "flux_mlx_running",
+      "status": "succeeded",
+      "manifest_mutation": "path_ref_root_mismatch",
+      "expected_would_accept_manifest": false,
+      "expected_backend": "flux-mlx-direct",
+      "expected_blocked_codes": [
+        "fixed_root_mismatch",
+        "manifest_path_mismatch"
+      ]
+    },
+    {
+      "case_id": "reject_manifest_path_outside_job",
+      "job_key": "flux_mlx_running",
+      "status": "succeeded",
+      "manifest_mutation": "path_ref_outside_job",
+      "expected_would_accept_manifest": false,
+      "expected_backend": "flux-mlx-direct",
+      "expected_blocked_codes": [
+        "artifact_path_ref_invalid",
+        "manifest_path_mismatch"
+      ]
+    },
+    {
+      "case_id": "reject_manifest_payload_present_in_repo",
+      "job_key": "flux_mlx_running",
+      "status": "succeeded",
+      "manifest_mutation": "payload_present_in_repo",
+      "expected_would_accept_manifest": false,
+      "expected_backend": "flux-mlx-direct",
+      "expected_blocked_codes": [
+        "manifest_path_mismatch",
+        "non_external_payload_ref"
+      ]
+    },
+    {
+      "case_id": "reject_manifest_model_payload_suffix",
+      "job_key": "flux_mlx_running",
+      "status": "succeeded",
+      "manifest_mutation": "model_payload_suffix",
+      "expected_would_accept_manifest": false,
+      "expected_backend": "flux-mlx-direct",
+      "expected_blocked_codes": [
+        "manifest_path_mismatch",
+        "model_or_adapter_payload_ref"
+      ]
+    },
+    {
+      "case_id": "reject_manifest_invalid_sha256",
+      "job_key": "flux_mlx_running",
+      "status": "succeeded",
+      "manifest_mutation": "invalid_sha256",
+      "expected_would_accept_manifest": false,
+      "expected_backend": "flux-mlx-direct",
+      "expected_blocked_codes": [
+        "artifact_sha256_invalid"
+      ]
+    },
+    {
+      "case_id": "reject_manifest_unbounded_byte_count",
+      "job_key": "flux_mlx_running",
+      "status": "succeeded",
+      "manifest_mutation": "unbounded_byte_count",
+      "expected_would_accept_manifest": false,
+      "expected_backend": "flux-mlx-direct",
+      "expected_blocked_codes": [
+        "artifact_byte_count_out_of_bounds"
+      ]
+    },
+    {
+      "case_id": "reject_manifest_total_bytes_exceeded",
+      "job_key": "flux_mlx_running",
+      "status": "succeeded",
+      "manifest_mutation": "total_bytes_exceeded",
+      "expected_would_accept_manifest": false,
+      "expected_backend": "flux-mlx-direct",
+      "expected_blocked_codes": [
+        "artifact_total_bytes_out_of_bounds"
+      ]
+    },
+    {
+      "case_id": "reject_manifest_invalid_created_at",
+      "job_key": "flux_mlx_running",
+      "status": "succeeded",
+      "manifest_mutation": "invalid_created_at",
+      "expected_would_accept_manifest": false,
+      "expected_backend": "flux-mlx-direct",
+      "expected_blocked_codes": [
+        "artifact_created_at_invalid"
+      ]
+    },
+    {
+      "case_id": "reject_manifest_raw_text_field",
+      "job_key": "flux_mlx_running",
+      "status": "succeeded",
+      "manifest_mutation": "raw_text_field",
+      "expected_would_accept_manifest": false,
+      "expected_backend": "flux-mlx-direct",
+      "expected_blocked_codes": [
+        "artifact_item_invalid",
+        "raw_text_forbidden"
+      ]
+    }
+  ]
+}

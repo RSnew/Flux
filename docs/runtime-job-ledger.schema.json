@@ -1,0 +1,343 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.flux/2t/runtime-job-ledger.schema.json",
+  "title": "2T Runtime Job Ledger Snapshot",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "record_type",
+    "ledger_seq",
+    "job_id",
+    "created_at",
+    "prompt_hash",
+    "requested_domains",
+    "router_decision",
+    "adapter_ids",
+    "backend",
+    "base_model_id",
+    "base_model_path_ref",
+    "cache_policy",
+    "status",
+    "timings",
+    "resource_snapshot",
+    "artifact_paths",
+    "error"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "record_type": {
+      "const": "runtime_job_snapshot"
+    },
+    "ledger_seq": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "job_id": {
+      "type": "string",
+      "pattern": "^job_[0-9]{8}T[0-9]{6}Z_[a-z0-9]{6,32}$"
+    },
+    "created_at": {
+      "type": "string",
+      "pattern": "^20[0-9]{2}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    },
+    "prompt_hash": {
+      "$ref": "#/$defs/sha256"
+    },
+    "requested_domains": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "router_decision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "strategy",
+        "decision_id",
+        "selected_domain",
+        "scores"
+      ],
+      "properties": {
+        "strategy": {
+          "enum": [
+            "keyword_v0",
+            "embedding_stub_v1",
+            "manual_fixture"
+          ]
+        },
+        "decision_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "selected_domain": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scores": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "number",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "adapter_ids": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "backend": {
+      "type": "string",
+      "minLength": 1
+    },
+    "base_model_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "base_model_path_ref": {
+      "$ref": "#/$defs/external_runtime_ref"
+    },
+    "cache_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "adapter_cache_mode",
+        "mmap",
+        "max_active_adapter_bytes",
+        "eviction"
+      ],
+      "properties": {
+        "adapter_cache_mode": {
+          "enum": [
+            "mmap_lru",
+            "metadata_only_fixture"
+          ]
+        },
+        "mmap": {
+          "type": "boolean"
+        },
+        "max_active_adapter_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "eviction": {
+          "enum": [
+            "lru",
+            "none_fixture"
+          ]
+        }
+      }
+    },
+    "status": {
+      "enum": [
+        "queued",
+        "running",
+        "succeeded",
+        "failed",
+        "cancelled"
+      ]
+    },
+    "timings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "queue_ms",
+        "route_ms",
+        "adapter_load_ms",
+        "adapter_attach_ms",
+        "first_token_ms",
+        "generate_ms",
+        "adapter_detach_ms",
+        "total_ms"
+      ],
+      "properties": {
+        "queue_ms": {
+          "$ref": "#/$defs/nullable_nonnegative_number"
+        },
+        "route_ms": {
+          "$ref": "#/$defs/nullable_nonnegative_number"
+        },
+        "adapter_load_ms": {
+          "$ref": "#/$defs/nullable_nonnegative_number"
+        },
+        "adapter_attach_ms": {
+          "$ref": "#/$defs/nullable_nonnegative_number"
+        },
+        "first_token_ms": {
+          "$ref": "#/$defs/nullable_nonnegative_number"
+        },
+        "generate_ms": {
+          "$ref": "#/$defs/nullable_nonnegative_number"
+        },
+        "adapter_detach_ms": {
+          "$ref": "#/$defs/nullable_nonnegative_number"
+        },
+        "total_ms": {
+          "$ref": "#/$defs/nullable_nonnegative_number"
+        }
+      }
+    },
+    "resource_snapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rss_bytes",
+        "mapped_bytes",
+        "adapter_cache_bytes",
+        "base_model_mapped_bytes",
+        "disk_free_bytes"
+      ],
+      "properties": {
+        "rss_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "mapped_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "adapter_cache_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "base_model_mapped_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "disk_free_bytes": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "artifact_paths": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "generated_text",
+        "log",
+        "metrics"
+      ],
+      "properties": {
+        "generated_text": {
+          "$ref": "#/$defs/nullable_external_runtime_ref"
+        },
+        "log": {
+          "$ref": "#/$defs/nullable_external_runtime_ref"
+        },
+        "metrics": {
+          "$ref": "#/$defs/nullable_external_runtime_ref"
+        }
+      }
+    },
+    "error": {
+      "$ref": "#/$defs/nullable_error"
+    }
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "nullable_nonnegative_number": {
+      "anyOf": [
+        {
+          "type": "number",
+          "minimum": 0
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "external_runtime_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "root",
+        "relative_path",
+        "uri",
+        "payload_present_in_repo"
+      ],
+      "properties": {
+        "kind": {
+          "const": "external_runtime_state_ref"
+        },
+        "root": {
+          "const": "/Volumes/Mac/2T训练ai计划/adapter-runtime/runtime-server"
+        },
+        "relative_path": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^(?!/)(?!.*\\.\\.).+"
+        },
+        "uri": {
+          "type": "string",
+          "description": "Canonical URI must equal runtime-state://<relative_path>; the 15.1 validator enforces this cross-field equality.",
+          "pattern": "^runtime-state://.+"
+        },
+        "payload_present_in_repo": {
+          "const": false
+        }
+      }
+    },
+    "nullable_external_runtime_ref": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/external_runtime_ref"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "nullable_error": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "code",
+            "message",
+            "stage",
+            "retryable"
+          ],
+          "properties": {
+            "code": {
+              "type": "string",
+              "minLength": 1
+            },
+            "message": {
+              "type": "string",
+              "minLength": 1
+            },
+            "stage": {
+              "type": "string",
+              "minLength": 1
+            },
+            "retryable": {
+              "type": "boolean"
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  }
+}

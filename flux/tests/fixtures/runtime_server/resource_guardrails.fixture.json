@@ -1,0 +1,235 @@
+{
+  "schema_version": 1,
+  "task_id": "15.4 Runtime Resource Guardrail Integration",
+  "runtime_state_root": "/Volumes/Mac/2T训练ai计划/adapter-runtime/runtime-server",
+  "scope": {
+    "single_user_local_server": true,
+    "gui": false,
+    "os_shell": false,
+    "daemon_supervisor": false,
+    "app_runtime": false,
+    "training": false,
+    "downloads": false,
+    "generation": false,
+    "external_state_mutation": false
+  },
+  "budget": {
+    "min_disk_free_bytes": 1073741824,
+    "max_rss_bytes": 536870912,
+    "max_swap_used_bytes": 0,
+    "max_mapped_bytes": 268435456,
+    "max_adapter_cache_bytes": 1048576,
+    "max_adapter_cache_items": 2
+  },
+  "resource_fields": [
+    "disk_free_bytes",
+    "rss_bytes",
+    "swap_used_bytes",
+    "mapped_bytes",
+    "adapter_cache_bytes",
+    "adapter_cache_items"
+  ],
+  "cases": [
+    {
+      "case_id": "admit_tiny_runtime_job",
+      "expected_admitted": true,
+      "expected_violation_fields": [],
+      "job_snapshot": {
+        "job_id": "job_20260709T151500Z_15a4ok",
+        "status": "queued",
+        "adapter_ids": [
+          "code_candidate_v1"
+        ],
+        "cache_policy": {
+          "adapter_cache_mode": "mmap_lru",
+          "mmap": true,
+          "max_active_adapter_bytes": 1048576,
+          "eviction": "lru"
+        },
+        "resource_snapshot": {
+          "disk_free_bytes": 1099511627776,
+          "rss_bytes": 134217728,
+          "swap_used_bytes": 0,
+          "mapped_bytes": 67108864,
+          "adapter_cache_bytes": 1728,
+          "adapter_cache_items": 1,
+          "base_model_mapped_bytes": 67107136
+        }
+      }
+    },
+    {
+      "case_id": "reject_low_disk",
+      "expected_admitted": false,
+      "expected_violation_fields": [
+        "disk_free_bytes"
+      ],
+      "job_snapshot": {
+        "job_id": "job_20260709T151501Z_15a4disk",
+        "status": "queued",
+        "adapter_ids": [
+          "code_candidate_v1"
+        ],
+        "cache_policy": {
+          "adapter_cache_mode": "mmap_lru",
+          "mmap": true,
+          "max_active_adapter_bytes": 1048576,
+          "eviction": "lru"
+        },
+        "resource_snapshot": {
+          "disk_free_bytes": 1048576,
+          "rss_bytes": 134217728,
+          "swap_used_bytes": 0,
+          "mapped_bytes": 67108864,
+          "adapter_cache_bytes": 1728,
+          "adapter_cache_items": 1,
+          "base_model_mapped_bytes": 67107136
+        }
+      }
+    },
+    {
+      "case_id": "reject_rss",
+      "expected_admitted": false,
+      "expected_violation_fields": [
+        "rss_bytes"
+      ],
+      "job_snapshot": {
+        "job_id": "job_20260709T151502Z_15a4rss",
+        "status": "queued",
+        "adapter_ids": [
+          "code_candidate_v1"
+        ],
+        "cache_policy": {
+          "adapter_cache_mode": "mmap_lru",
+          "mmap": true,
+          "max_active_adapter_bytes": 1048576,
+          "eviction": "lru"
+        },
+        "resource_snapshot": {
+          "disk_free_bytes": 1099511627776,
+          "rss_bytes": 1073741824,
+          "swap_used_bytes": 0,
+          "mapped_bytes": 67108864,
+          "adapter_cache_bytes": 1728,
+          "adapter_cache_items": 1,
+          "base_model_mapped_bytes": 67107136
+        }
+      }
+    },
+    {
+      "case_id": "reject_swap",
+      "expected_admitted": false,
+      "expected_violation_fields": [
+        "swap_used_bytes"
+      ],
+      "job_snapshot": {
+        "job_id": "job_20260709T151503Z_15a4swap",
+        "status": "queued",
+        "adapter_ids": [
+          "code_candidate_v1"
+        ],
+        "cache_policy": {
+          "adapter_cache_mode": "mmap_lru",
+          "mmap": true,
+          "max_active_adapter_bytes": 1048576,
+          "eviction": "lru"
+        },
+        "resource_snapshot": {
+          "disk_free_bytes": 1099511627776,
+          "rss_bytes": 134217728,
+          "swap_used_bytes": 4096,
+          "mapped_bytes": 67108864,
+          "adapter_cache_bytes": 1728,
+          "adapter_cache_items": 1,
+          "base_model_mapped_bytes": 67107136
+        }
+      }
+    },
+    {
+      "case_id": "reject_mmap_bytes",
+      "expected_admitted": false,
+      "expected_violation_fields": [
+        "mapped_bytes"
+      ],
+      "job_snapshot": {
+        "job_id": "job_20260709T151504Z_15a4mmap",
+        "status": "queued",
+        "adapter_ids": [
+          "code_candidate_v1"
+        ],
+        "cache_policy": {
+          "adapter_cache_mode": "mmap_lru",
+          "mmap": true,
+          "max_active_adapter_bytes": 1048576,
+          "eviction": "lru"
+        },
+        "resource_snapshot": {
+          "disk_free_bytes": 1099511627776,
+          "rss_bytes": 134217728,
+          "swap_used_bytes": 0,
+          "mapped_bytes": 536870912,
+          "adapter_cache_bytes": 1728,
+          "adapter_cache_items": 1,
+          "base_model_mapped_bytes": 536869184
+        }
+      }
+    },
+    {
+      "case_id": "reject_adapter_cache_bytes",
+      "expected_admitted": false,
+      "expected_violation_fields": [
+        "adapter_cache_bytes"
+      ],
+      "job_snapshot": {
+        "job_id": "job_20260709T151505Z_15a4cacheb",
+        "status": "queued",
+        "adapter_ids": [
+          "code_candidate_v1"
+        ],
+        "cache_policy": {
+          "adapter_cache_mode": "mmap_lru",
+          "mmap": true,
+          "max_active_adapter_bytes": 1048576,
+          "eviction": "lru"
+        },
+        "resource_snapshot": {
+          "disk_free_bytes": 1099511627776,
+          "rss_bytes": 134217728,
+          "swap_used_bytes": 0,
+          "mapped_bytes": 67108864,
+          "adapter_cache_bytes": 2097152,
+          "adapter_cache_items": 1,
+          "base_model_mapped_bytes": 65011712
+        }
+      }
+    },
+    {
+      "case_id": "reject_adapter_cache_items",
+      "expected_admitted": false,
+      "expected_violation_fields": [
+        "adapter_cache_items"
+      ],
+      "job_snapshot": {
+        "job_id": "job_20260709T151506Z_15a4cachei",
+        "status": "queued",
+        "adapter_ids": [
+          "code_candidate_v1"
+        ],
+        "cache_policy": {
+          "adapter_cache_mode": "mmap_lru",
+          "mmap": true,
+          "max_active_adapter_bytes": 1048576,
+          "eviction": "lru"
+        },
+        "resource_snapshot": {
+          "disk_free_bytes": 1099511627776,
+          "rss_bytes": 134217728,
+          "swap_used_bytes": 0,
+          "mapped_bytes": 67108864,
+          "adapter_cache_bytes": 1728,
+          "adapter_cache_items": 3,
+          "base_model_mapped_bytes": 67107136
+        }
+      }
+    }
+  ]
+}

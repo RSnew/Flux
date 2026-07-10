@@ -1,0 +1,239 @@
+{
+  "schema_version": 1,
+  "task_id": "15.11 Runtime Prompt Envelope Contract",
+  "runtime_state_root": "/Volumes/Mac/2T训练ai计划/adapter-runtime/runtime-server",
+  "source_ledger_fixture": "flux/tests/fixtures/runtime_server/job_ledger.fixture.jsonl",
+  "scope": {
+    "single_user_local_server": true,
+    "gui": false,
+    "os_shell": false,
+    "daemon_supervisor": false,
+    "app_runtime": false,
+    "training": false,
+    "downloads": false,
+    "generation": false,
+    "ledger_append": false,
+    "prompt_file_write": false,
+    "artifact_directory_creation": false,
+    "external_state_mutation": false
+  },
+  "expected_side_effects": {
+    "ledger_appends": 0,
+    "prompt_files_written": 0,
+    "artifact_directories_created": 0,
+    "external_state_mutations": 0,
+    "generation_started": false
+  },
+  "jobs": {
+    "queued_inline_text": {
+      "source_row": 0,
+      "job_id": "job_20260710T111100Z_15a11inline",
+      "created_at": "2026-07-10T11:11:00Z",
+      "prompt_hash": "sha256:cb68e4c46246e1bc6b2549e4c692addbab1d7419b95ee06733d83dbe0d5c0f59",
+      "decision_id": "route_20260710T111100Z_15a11inline",
+      "status": "queued"
+    },
+    "running_inline_bytes": {
+      "source_row": 0,
+      "job_id": "job_20260710T111200Z_15a11bytes",
+      "created_at": "2026-07-10T11:12:00Z",
+      "prompt_hash": "sha256:9e2d4b9196625b80fa343a8f864444f839e4ee3d8e2e083d3fdae25eee59eaf2",
+      "decision_id": "route_20260710T111200Z_15a11bytes",
+      "status": "running"
+    },
+    "running_external_ref": {
+      "source_row": 0,
+      "job_id": "job_20260710T111300Z_15a11extref",
+      "created_at": "2026-07-10T11:13:00Z",
+      "prompt_hash": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+      "decision_id": "route_20260710T111300Z_15a11extref",
+      "status": "running"
+    },
+    "succeeded_inline_text": {
+      "source_row": 0,
+      "job_id": "job_20260710T111400Z_15a11done",
+      "created_at": "2026-07-10T11:14:00Z",
+      "prompt_hash": "sha256:cb68e4c46246e1bc6b2549e4c692addbab1d7419b95ee06733d83dbe0d5c0f59",
+      "decision_id": "route_20260710T111400Z_15a11done",
+      "status": "succeeded"
+    }
+  },
+  "prompt_sources": {
+    "inline_text": {
+      "source_type": "inline_text",
+      "encoding": "utf-8",
+      "text": "Tiny public fixture prompt for mmap adapter routing.",
+      "fixture_prompt": true,
+      "contains_private_prompt": false
+    },
+    "inline_text_altered": {
+      "source_type": "inline_text",
+      "encoding": "utf-8",
+      "text": "Tiny public fixture prompt with altered hash.",
+      "fixture_prompt": true,
+      "contains_private_prompt": false
+    },
+    "inline_bytes": {
+      "source_type": "inline_bytes_hex",
+      "bytes_hex": "6669787475726520627974652070726f6d7074",
+      "fixture_prompt": true,
+      "contains_private_prompt": false
+    },
+    "external_ref": {
+      "source_type": "external_runtime_state_ref",
+      "encoding": "utf-8",
+      "prompt_hash": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+      "byte_length": 96,
+      "path_ref": {
+        "kind": "external_runtime_state_ref",
+        "root": "/Volumes/Mac/2T训练ai计划/adapter-runtime/runtime-server",
+        "relative_path": "prompts/job_20260710T111300Z_15a11extref/prompt.txt",
+        "uri": "runtime-state://prompts/job_20260710T111300Z_15a11extref/prompt.txt",
+        "payload_present_in_repo": false
+      }
+    }
+  },
+  "cases": [
+    {
+      "case_id": "materialize_inline_text_queued_job",
+      "job_key": "queued_inline_text",
+      "prompt_source_key": "inline_text",
+      "max_prompt_bytes": 256,
+      "expected_would_materialize": true,
+      "expected_job_id": "job_20260710T111100Z_15a11inline",
+      "expected_prompt_source_type": "inline_text",
+      "expected_prompt_byte_length": 52,
+      "expected_blocked_codes": []
+    },
+    {
+      "case_id": "materialize_inline_bytes_running_job",
+      "job_key": "running_inline_bytes",
+      "prompt_source_key": "inline_bytes",
+      "max_prompt_bytes": 256,
+      "expected_would_materialize": true,
+      "expected_job_id": "job_20260710T111200Z_15a11bytes",
+      "expected_prompt_source_type": "inline_bytes_hex",
+      "expected_prompt_byte_length": 19,
+      "expected_blocked_codes": []
+    },
+    {
+      "case_id": "materialize_external_prompt_ref_running_job",
+      "job_key": "running_external_ref",
+      "prompt_source_key": "external_ref",
+      "max_prompt_bytes": 256,
+      "expected_would_materialize": true,
+      "expected_job_id": "job_20260710T111300Z_15a11extref",
+      "expected_prompt_source_type": "external_runtime_state_ref",
+      "expected_prompt_byte_length": 96,
+      "expected_blocked_codes": []
+    },
+    {
+      "case_id": "reject_terminal_snapshot",
+      "job_key": "succeeded_inline_text",
+      "prompt_source_key": "inline_text",
+      "max_prompt_bytes": 256,
+      "expected_would_materialize": false,
+      "expected_job_id": "job_20260710T111400Z_15a11done",
+      "expected_prompt_source_type": "inline_text",
+      "expected_prompt_byte_length": 52,
+      "expected_blocked_codes": [
+        "job_status_not_materializable"
+      ]
+    },
+    {
+      "case_id": "reject_prompt_hash_mismatch",
+      "job_key": "queued_inline_text",
+      "prompt_source_key": "inline_text_altered",
+      "max_prompt_bytes": 256,
+      "expected_would_materialize": false,
+      "expected_job_id": "job_20260710T111100Z_15a11inline",
+      "expected_prompt_source_type": "inline_text",
+      "expected_prompt_byte_length": 45,
+      "expected_blocked_codes": [
+        "prompt_hash_mismatch"
+      ]
+    },
+    {
+      "case_id": "reject_inline_prompt_too_large",
+      "job_key": "queued_inline_text",
+      "prompt_source_key": "inline_text",
+      "max_prompt_bytes": 8,
+      "expected_would_materialize": false,
+      "expected_job_id": "job_20260710T111100Z_15a11inline",
+      "expected_prompt_source_type": "inline_text",
+      "expected_prompt_byte_length": 52,
+      "expected_blocked_codes": [
+        "prompt_size_exceeded"
+      ]
+    },
+    {
+      "case_id": "reject_external_prompt_too_large",
+      "job_key": "running_external_ref",
+      "prompt_source_key": "external_ref",
+      "max_prompt_bytes": 8,
+      "expected_would_materialize": false,
+      "expected_job_id": "job_20260710T111300Z_15a11extref",
+      "expected_prompt_source_type": "external_runtime_state_ref",
+      "expected_prompt_byte_length": 96,
+      "expected_blocked_codes": [
+        "prompt_size_exceeded"
+      ]
+    },
+    {
+      "case_id": "reject_external_root_mismatch",
+      "job_key": "running_external_ref",
+      "prompt_source_key": "external_ref",
+      "prompt_source_mutation": "external_root_mismatch",
+      "max_prompt_bytes": 256,
+      "expected_would_materialize": false,
+      "expected_job_id": "job_20260710T111300Z_15a11extref",
+      "expected_prompt_source_type": "external_runtime_state_ref",
+      "expected_prompt_byte_length": 96,
+      "expected_blocked_codes": [
+        "fixed_root_mismatch"
+      ]
+    },
+    {
+      "case_id": "reject_external_payload_in_repo",
+      "job_key": "running_external_ref",
+      "prompt_source_key": "external_ref",
+      "prompt_source_mutation": "external_payload_present_in_repo",
+      "max_prompt_bytes": 256,
+      "expected_would_materialize": false,
+      "expected_job_id": "job_20260710T111300Z_15a11extref",
+      "expected_prompt_source_type": "external_runtime_state_ref",
+      "expected_prompt_byte_length": 96,
+      "expected_blocked_codes": [
+        "non_external_payload_ref"
+      ]
+    },
+    {
+      "case_id": "reject_unknown_source_type",
+      "job_key": "queued_inline_text",
+      "prompt_source_key": "inline_text",
+      "prompt_source_mutation": "unknown_source_type",
+      "max_prompt_bytes": 256,
+      "expected_would_materialize": false,
+      "expected_job_id": "job_20260710T111100Z_15a11inline",
+      "expected_prompt_source_type": null,
+      "expected_prompt_byte_length": null,
+      "expected_blocked_codes": [
+        "prompt_source_type_invalid"
+      ]
+    },
+    {
+      "case_id": "reject_malformed_job_snapshot",
+      "job_key": "queued_inline_text",
+      "job_snapshot_mutation": "remove_router_decision_id",
+      "prompt_source_key": "inline_text",
+      "max_prompt_bytes": 256,
+      "expected_would_materialize": false,
+      "expected_job_id": null,
+      "expected_prompt_source_type": null,
+      "expected_prompt_byte_length": null,
+      "expected_blocked_codes": [
+        "job_snapshot_contract_violation"
+      ]
+    }
+  ]
+}

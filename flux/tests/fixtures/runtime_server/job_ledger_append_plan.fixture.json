@@ -1,0 +1,230 @@
+{
+  "schema_version": 1,
+  "task_id": "15.7 Runtime Job Ledger Append Plan Contract",
+  "runtime_state_root": "/Volumes/Mac/2T训练ai计划/adapter-runtime/runtime-server",
+  "fixture_state_root": "flux/tests/fixtures/runtime_server/state",
+  "source_admission_fixture": "flux/tests/fixtures/runtime_server/job_admission_dry_run.fixture.json",
+  "admission_recheck": {
+    "required_for_passing_decisions": true,
+    "budget_source": "flux/tests/fixtures/runtime_server/job_admission_dry_run.fixture.json#/budget",
+    "runtime_state_documents_source": "flux/tests/fixtures/runtime_server/state",
+    "recomputes_15_6_dry_run": true
+  },
+  "scope": {
+    "single_user_local_server": true,
+    "gui": false,
+    "os_shell": false,
+    "daemon_supervisor": false,
+    "app_runtime": false,
+    "training": false,
+    "downloads": false,
+    "generation": false,
+    "ledger_append": false,
+    "artifact_directory_creation": false,
+    "external_state_mutation": false
+  },
+  "expected_side_effects": {
+    "ledger_appends": 0,
+    "artifact_directories_created": 0,
+    "external_state_mutations": 0,
+    "generation_started": false
+  },
+  "base_ledger_metadata": {
+    "runtime_state_root": "/Volumes/Mac/2T训练ai计划/adapter-runtime/runtime-server",
+    "append_only": true,
+    "current_max_ledger_seq": 41,
+    "known_job_ids": [
+      "job_20260709T142000Z_15a1smoke"
+    ],
+    "ledger_path_ref": {
+      "kind": "external_runtime_state_ref",
+      "root": "/Volumes/Mac/2T训练ai计划/adapter-runtime/runtime-server",
+      "relative_path": "ledger/jobs.jsonl",
+      "uri": "runtime-state://ledger/jobs.jsonl",
+      "payload_present_in_repo": false
+    }
+  },
+  "cases": [
+    {
+      "case_id": "plan_next_append_for_admitted_job",
+      "source_admission_case_id": "admit_indexed_mmap_job",
+      "expected_would_append": true,
+      "expected_next_ledger_seq": 42,
+      "expected_blocked_codes": []
+    },
+    {
+      "case_id": "reject_forged_admission_decision_without_15_6_markers",
+      "source_admission_case_id": "admit_indexed_mmap_job",
+      "admission_decision_mode": "forged_minimal_without_15_6_markers",
+      "expected_would_append": false,
+      "expected_next_ledger_seq": null,
+      "expected_blocked_codes": [
+        "admission_contract_violation",
+        "admission_contract_violation",
+        "admission_contract_violation",
+        "admission_contract_violation",
+        "admission_contract_violation",
+        "admission_contract_violation"
+      ]
+    },
+    {
+      "case_id": "reject_full_forged_admission_decision_with_unindexed_adapter",
+      "source_admission_case_id": "admit_indexed_mmap_job",
+      "job_snapshot_updates": {
+        "adapter_ids": [
+          "missing_adapter_v1"
+        ]
+      },
+      "admission_decision_mode": "forged_full_passing_15_6_shape",
+      "expected_would_append": false,
+      "expected_next_ledger_seq": null,
+      "expected_blocked_codes": [
+        "admission_recheck_failed"
+      ]
+    },
+    {
+      "case_id": "reject_failed_admission_decision",
+      "source_admission_case_id": "reject_unindexed_adapter",
+      "expected_would_append": false,
+      "expected_next_ledger_seq": null,
+      "expected_blocked_codes": [
+        "admission_not_passed"
+      ]
+    },
+    {
+      "case_id": "reject_duplicate_job_id",
+      "source_admission_case_id": "admit_indexed_mmap_job",
+      "ledger_metadata_updates": {
+        "known_job_ids": [
+          "job_20260709T142000Z_15a1smoke",
+          "job_20260710T093000Z_15a6ok"
+        ]
+      },
+      "expected_would_append": false,
+      "expected_next_ledger_seq": null,
+      "expected_blocked_codes": [
+        "duplicate_job_id"
+      ]
+    },
+    {
+      "case_id": "reject_ledger_root_mismatch",
+      "source_admission_case_id": "admit_indexed_mmap_job",
+      "ledger_path_ref_updates": {
+        "root": "/tmp/not-runtime-server"
+      },
+      "expected_would_append": false,
+      "expected_next_ledger_seq": null,
+      "expected_blocked_codes": [
+        "fixed_root_mismatch"
+      ]
+    },
+    {
+      "case_id": "reject_non_append_only_metadata",
+      "source_admission_case_id": "admit_indexed_mmap_job",
+      "ledger_metadata_updates": {
+        "append_only": false
+      },
+      "expected_would_append": false,
+      "expected_next_ledger_seq": null,
+      "expected_blocked_codes": [
+        "ledger_metadata_contract_violation"
+      ]
+    },
+    {
+      "case_id": "reject_non_queued_snapshot",
+      "source_admission_case_id": "admit_indexed_mmap_job",
+      "job_snapshot_updates": {
+        "status": "running"
+      },
+      "expected_would_append": false,
+      "expected_next_ledger_seq": null,
+      "expected_blocked_codes": [
+        "job_snapshot_contract_violation",
+        "admission_snapshot_hash_mismatch"
+      ]
+    },
+    {
+      "case_id": "reject_tampered_adapter_ids_with_admitted_decision",
+      "source_admission_case_id": "admit_indexed_mmap_job",
+      "job_snapshot_updates": {
+        "adapter_ids": [
+          "missing_adapter_v1"
+        ]
+      },
+      "expected_would_append": false,
+      "expected_next_ledger_seq": null,
+      "expected_blocked_codes": [
+        "admission_snapshot_hash_mismatch"
+      ]
+    },
+    {
+      "case_id": "reject_tampered_backend_and_cache_policy_with_admitted_decision",
+      "source_admission_case_id": "admit_indexed_mmap_job",
+      "job_snapshot_updates": {
+        "backend": "missing-backend"
+      },
+      "cache_policy_updates": {
+        "adapter_cache_mode": "eager_load",
+        "mmap": false
+      },
+      "expected_would_append": false,
+      "expected_next_ledger_seq": null,
+      "expected_blocked_codes": [
+        "admission_snapshot_hash_mismatch"
+      ]
+    },
+    {
+      "case_id": "reject_base_model_payload_present_in_repo_with_admitted_decision",
+      "source_admission_case_id": "admit_indexed_mmap_job",
+      "base_model_path_ref_updates": {
+        "payload_present_in_repo": true
+      },
+      "expected_would_append": false,
+      "expected_next_ledger_seq": null,
+      "expected_blocked_codes": [
+        "non_external_payload_ref",
+        "admission_snapshot_hash_mismatch"
+      ]
+    },
+    {
+      "case_id": "reject_base_model_kind_tamper_with_admitted_decision",
+      "source_admission_case_id": "admit_indexed_mmap_job",
+      "base_model_path_ref_updates": {
+        "kind": "repo_payload"
+      },
+      "expected_would_append": false,
+      "expected_next_ledger_seq": null,
+      "expected_blocked_codes": [
+        "non_external_payload_ref",
+        "admission_snapshot_hash_mismatch"
+      ]
+    },
+    {
+      "case_id": "reject_base_model_relative_path_tamper_with_admitted_decision",
+      "source_admission_case_id": "admit_indexed_mmap_job",
+      "base_model_path_ref_updates": {
+        "relative_path": "models/other/phase14_tiny_mlx_base_fixture",
+        "uri": "runtime-state://models/other/phase14_tiny_mlx_base_fixture"
+      },
+      "expected_would_append": false,
+      "expected_next_ledger_seq": null,
+      "expected_blocked_codes": [
+        "job_snapshot_contract_violation",
+        "admission_snapshot_hash_mismatch"
+      ]
+    },
+    {
+      "case_id": "reject_base_model_uri_tamper_with_admitted_decision",
+      "source_admission_case_id": "admit_indexed_mmap_job",
+      "base_model_path_ref_updates": {
+        "uri": "runtime-state://models/base/other_fixture"
+      },
+      "expected_would_append": false,
+      "expected_next_ledger_seq": null,
+      "expected_blocked_codes": [
+        "job_snapshot_contract_violation",
+        "admission_snapshot_hash_mismatch"
+      ]
+    }
+  ]
+}

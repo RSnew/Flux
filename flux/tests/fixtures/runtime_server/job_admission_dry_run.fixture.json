@@ -1,0 +1,391 @@
+{
+  "schema_version": 1,
+  "task_id": "15.6 Runtime Job Admission Dry-Run Contract",
+  "runtime_state_root": "/Volumes/Mac/2T训练ai计划/adapter-runtime/runtime-server",
+  "fixture_state_root": "flux/tests/fixtures/runtime_server/state",
+  "scope": {
+    "single_user_local_server": true,
+    "gui": false,
+    "os_shell": false,
+    "daemon_supervisor": false,
+    "app_runtime": false,
+    "training": false,
+    "downloads": false,
+    "generation": false,
+    "ledger_append": false,
+    "artifact_directory_creation": false,
+    "external_state_mutation": false
+  },
+  "budget": {
+    "min_disk_free_bytes": 1073741824,
+    "max_rss_bytes": 536870912,
+    "max_swap_used_bytes": 0,
+    "max_mapped_bytes": 268435456,
+    "max_adapter_cache_bytes": 1048576,
+    "max_adapter_cache_items": 2
+  },
+  "expected_side_effects": {
+    "ledger_appends": 0,
+    "artifact_directories_created": 0,
+    "external_state_mutations": 0,
+    "generation_started": false
+  },
+  "cases": [
+    {
+      "case_id": "admit_indexed_mmap_job",
+      "expected_would_admit": true,
+      "expected_blocked_codes": [],
+      "job_snapshot": {
+        "schema_version": 1,
+        "record_type": "runtime_job_snapshot",
+        "ledger_seq": 1,
+        "job_id": "job_20260710T093000Z_15a6ok",
+        "created_at": "2026-07-10T09:30:00Z",
+        "prompt_hash": "sha256:85b163c42cb3b623fc9defc874cfb5b8af87e598b5dc96cd967a3e1d4bfea301",
+        "requested_domains": [
+          "code"
+        ],
+        "router_decision": {
+          "strategy": "keyword_v0",
+          "decision_id": "route_20260710T093000Z_15a6ok",
+          "selected_domain": "code",
+          "scores": {
+            "code": 0.92,
+            "general": 0.13
+          }
+        },
+        "adapter_ids": [
+          "code_candidate_v1"
+        ],
+        "backend": "flux-mlx-direct",
+        "base_model_id": "phase14_tiny_mlx_base_fixture",
+        "base_model_path_ref": {
+          "kind": "external_runtime_state_ref",
+          "root": "/Volumes/Mac/2T训练ai计划/adapter-runtime/runtime-server",
+          "relative_path": "models/base/phase14_tiny_mlx_base_fixture",
+          "uri": "runtime-state://models/base/phase14_tiny_mlx_base_fixture",
+          "payload_present_in_repo": false
+        },
+        "cache_policy": {
+          "adapter_cache_mode": "mmap_lru",
+          "mmap": true,
+          "max_active_adapter_bytes": 1048576,
+          "eviction": "lru"
+        },
+        "status": "queued",
+        "timings": {
+          "queue_ms": 0.0,
+          "route_ms": 1.2,
+          "adapter_load_ms": null,
+          "adapter_attach_ms": null,
+          "first_token_ms": null,
+          "generate_ms": null,
+          "adapter_detach_ms": null,
+          "total_ms": null
+        },
+        "resource_snapshot": {
+          "disk_free_bytes": 1099511627776,
+          "rss_bytes": 134217728,
+          "swap_used_bytes": 0,
+          "mapped_bytes": 67108864,
+          "adapter_cache_bytes": 1728,
+          "adapter_cache_items": 1,
+          "base_model_mapped_bytes": 67107136
+        },
+        "artifact_paths": {
+          "generated_text": null,
+          "log": null,
+          "metrics": null
+        },
+        "error": null
+      }
+    },
+    {
+      "case_id": "reject_unindexed_adapter",
+      "expected_would_admit": false,
+      "expected_blocked_codes": [
+        "adapter_not_indexed"
+      ],
+      "job_snapshot": {
+        "schema_version": 1,
+        "record_type": "runtime_job_snapshot",
+        "ledger_seq": 1,
+        "job_id": "job_20260710T093001Z_15a6adapter",
+        "created_at": "2026-07-10T09:30:01Z",
+        "prompt_hash": "sha256:85b163c42cb3b623fc9defc874cfb5b8af87e598b5dc96cd967a3e1d4bfea301",
+        "requested_domains": [
+          "code"
+        ],
+        "router_decision": {
+          "strategy": "keyword_v0",
+          "decision_id": "route_20260710T093001Z_15a6adapter",
+          "selected_domain": "code",
+          "scores": {
+            "code": 0.92,
+            "general": 0.13
+          }
+        },
+        "adapter_ids": [
+          "missing_adapter_v1"
+        ],
+        "backend": "flux-mlx-direct",
+        "base_model_id": "phase14_tiny_mlx_base_fixture",
+        "base_model_path_ref": {
+          "kind": "external_runtime_state_ref",
+          "root": "/Volumes/Mac/2T训练ai计划/adapter-runtime/runtime-server",
+          "relative_path": "models/base/phase14_tiny_mlx_base_fixture",
+          "uri": "runtime-state://models/base/phase14_tiny_mlx_base_fixture",
+          "payload_present_in_repo": false
+        },
+        "cache_policy": {
+          "adapter_cache_mode": "mmap_lru",
+          "mmap": true,
+          "max_active_adapter_bytes": 1048576,
+          "eviction": "lru"
+        },
+        "status": "queued",
+        "timings": {
+          "queue_ms": 0.0,
+          "route_ms": 1.2,
+          "adapter_load_ms": null,
+          "adapter_attach_ms": null,
+          "first_token_ms": null,
+          "generate_ms": null,
+          "adapter_detach_ms": null,
+          "total_ms": null
+        },
+        "resource_snapshot": {
+          "disk_free_bytes": 1099511627776,
+          "rss_bytes": 134217728,
+          "swap_used_bytes": 0,
+          "mapped_bytes": 67108864,
+          "adapter_cache_bytes": 1728,
+          "adapter_cache_items": 1,
+          "base_model_mapped_bytes": 67107136
+        },
+        "artifact_paths": {
+          "generated_text": null,
+          "log": null,
+          "metrics": null
+        },
+        "error": null
+      }
+    },
+    {
+      "case_id": "reject_unindexed_backend",
+      "expected_would_admit": false,
+      "expected_blocked_codes": [
+        "backend_not_indexed"
+      ],
+      "job_snapshot": {
+        "schema_version": 1,
+        "record_type": "runtime_job_snapshot",
+        "ledger_seq": 1,
+        "job_id": "job_20260710T093002Z_15a6backend",
+        "created_at": "2026-07-10T09:30:02Z",
+        "prompt_hash": "sha256:85b163c42cb3b623fc9defc874cfb5b8af87e598b5dc96cd967a3e1d4bfea301",
+        "requested_domains": [
+          "code"
+        ],
+        "router_decision": {
+          "strategy": "keyword_v0",
+          "decision_id": "route_20260710T093002Z_15a6backend",
+          "selected_domain": "code",
+          "scores": {
+            "code": 0.92,
+            "general": 0.13
+          }
+        },
+        "adapter_ids": [
+          "code_candidate_v1"
+        ],
+        "backend": "missing-backend",
+        "base_model_id": "phase14_tiny_mlx_base_fixture",
+        "base_model_path_ref": {
+          "kind": "external_runtime_state_ref",
+          "root": "/Volumes/Mac/2T训练ai计划/adapter-runtime/runtime-server",
+          "relative_path": "models/base/phase14_tiny_mlx_base_fixture",
+          "uri": "runtime-state://models/base/phase14_tiny_mlx_base_fixture",
+          "payload_present_in_repo": false
+        },
+        "cache_policy": {
+          "adapter_cache_mode": "mmap_lru",
+          "mmap": true,
+          "max_active_adapter_bytes": 1048576,
+          "eviction": "lru"
+        },
+        "status": "queued",
+        "timings": {
+          "queue_ms": 0.0,
+          "route_ms": 1.2,
+          "adapter_load_ms": null,
+          "adapter_attach_ms": null,
+          "first_token_ms": null,
+          "generate_ms": null,
+          "adapter_detach_ms": null,
+          "total_ms": null
+        },
+        "resource_snapshot": {
+          "disk_free_bytes": 1099511627776,
+          "rss_bytes": 134217728,
+          "swap_used_bytes": 0,
+          "mapped_bytes": 67108864,
+          "adapter_cache_bytes": 1728,
+          "adapter_cache_items": 1,
+          "base_model_mapped_bytes": 67107136
+        },
+        "artifact_paths": {
+          "generated_text": null,
+          "log": null,
+          "metrics": null
+        },
+        "error": null
+      }
+    },
+    {
+      "case_id": "reject_low_disk",
+      "expected_would_admit": false,
+      "expected_blocked_codes": [
+        "resource_guardrail_rejected"
+      ],
+      "job_snapshot": {
+        "schema_version": 1,
+        "record_type": "runtime_job_snapshot",
+        "ledger_seq": 1,
+        "job_id": "job_20260710T093003Z_15a6disk",
+        "created_at": "2026-07-10T09:30:03Z",
+        "prompt_hash": "sha256:85b163c42cb3b623fc9defc874cfb5b8af87e598b5dc96cd967a3e1d4bfea301",
+        "requested_domains": [
+          "code"
+        ],
+        "router_decision": {
+          "strategy": "keyword_v0",
+          "decision_id": "route_20260710T093003Z_15a6disk",
+          "selected_domain": "code",
+          "scores": {
+            "code": 0.92,
+            "general": 0.13
+          }
+        },
+        "adapter_ids": [
+          "code_candidate_v1"
+        ],
+        "backend": "flux-mlx-direct",
+        "base_model_id": "phase14_tiny_mlx_base_fixture",
+        "base_model_path_ref": {
+          "kind": "external_runtime_state_ref",
+          "root": "/Volumes/Mac/2T训练ai计划/adapter-runtime/runtime-server",
+          "relative_path": "models/base/phase14_tiny_mlx_base_fixture",
+          "uri": "runtime-state://models/base/phase14_tiny_mlx_base_fixture",
+          "payload_present_in_repo": false
+        },
+        "cache_policy": {
+          "adapter_cache_mode": "mmap_lru",
+          "mmap": true,
+          "max_active_adapter_bytes": 1048576,
+          "eviction": "lru"
+        },
+        "status": "queued",
+        "timings": {
+          "queue_ms": 0.0,
+          "route_ms": 1.2,
+          "adapter_load_ms": null,
+          "adapter_attach_ms": null,
+          "first_token_ms": null,
+          "generate_ms": null,
+          "adapter_detach_ms": null,
+          "total_ms": null
+        },
+        "resource_snapshot": {
+          "disk_free_bytes": 1048576,
+          "rss_bytes": 134217728,
+          "swap_used_bytes": 0,
+          "mapped_bytes": 67108864,
+          "adapter_cache_bytes": 1728,
+          "adapter_cache_items": 1,
+          "base_model_mapped_bytes": 67107136
+        },
+        "artifact_paths": {
+          "generated_text": null,
+          "log": null,
+          "metrics": null
+        },
+        "error": null
+      }
+    },
+    {
+      "case_id": "reject_failed_bootstrap_preflight",
+      "expected_would_admit": false,
+      "expected_blocked_codes": [
+        "state_preflight_failed"
+      ],
+      "remove_documents": [
+        "backends"
+      ],
+      "job_snapshot": {
+        "schema_version": 1,
+        "record_type": "runtime_job_snapshot",
+        "ledger_seq": 1,
+        "job_id": "job_20260710T093004Z_15a6state",
+        "created_at": "2026-07-10T09:30:04Z",
+        "prompt_hash": "sha256:85b163c42cb3b623fc9defc874cfb5b8af87e598b5dc96cd967a3e1d4bfea301",
+        "requested_domains": [
+          "code"
+        ],
+        "router_decision": {
+          "strategy": "keyword_v0",
+          "decision_id": "route_20260710T093004Z_15a6state",
+          "selected_domain": "code",
+          "scores": {
+            "code": 0.92,
+            "general": 0.13
+          }
+        },
+        "adapter_ids": [
+          "code_candidate_v1"
+        ],
+        "backend": "flux-mlx-direct",
+        "base_model_id": "phase14_tiny_mlx_base_fixture",
+        "base_model_path_ref": {
+          "kind": "external_runtime_state_ref",
+          "root": "/Volumes/Mac/2T训练ai计划/adapter-runtime/runtime-server",
+          "relative_path": "models/base/phase14_tiny_mlx_base_fixture",
+          "uri": "runtime-state://models/base/phase14_tiny_mlx_base_fixture",
+          "payload_present_in_repo": false
+        },
+        "cache_policy": {
+          "adapter_cache_mode": "mmap_lru",
+          "mmap": true,
+          "max_active_adapter_bytes": 1048576,
+          "eviction": "lru"
+        },
+        "status": "queued",
+        "timings": {
+          "queue_ms": 0.0,
+          "route_ms": 1.2,
+          "adapter_load_ms": null,
+          "adapter_attach_ms": null,
+          "first_token_ms": null,
+          "generate_ms": null,
+          "adapter_detach_ms": null,
+          "total_ms": null
+        },
+        "resource_snapshot": {
+          "disk_free_bytes": 1099511627776,
+          "rss_bytes": 134217728,
+          "swap_used_bytes": 0,
+          "mapped_bytes": 67108864,
+          "adapter_cache_bytes": 1728,
+          "adapter_cache_items": 1,
+          "base_model_mapped_bytes": 67107136
+        },
+        "artifact_paths": {
+          "generated_text": null,
+          "log": null,
+          "metrics": null
+        },
+        "error": null
+      }
+    }
+  ]
+}

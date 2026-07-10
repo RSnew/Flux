@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "task_id": "15.5 Runtime State Bootstrap Preflight Contract",
+  "runtime_state_root": "/Volumes/Mac/2T训练ai计划/adapter-runtime/runtime-server",
+  "fixture_state_root": "flux/tests/fixtures/runtime_server/state",
+  "required_state_paths": {
+    "status": "status.json",
+    "job_ledger": "ledger/jobs.jsonl",
+    "adapters": "adapters/index.json",
+    "backends": "backends/index.json",
+    "artifacts": "artifacts/<job_id>/"
+  },
+  "scope": {
+    "single_user_local_server": true,
+    "gui": false,
+    "os_shell": false,
+    "daemon_supervisor": false,
+    "app_runtime": false,
+    "training": false,
+    "downloads": false,
+    "generation": false,
+    "directory_creation": false,
+    "external_state_mutation": false
+  },
+  "expected": {
+    "ready_for_job_admission": true,
+    "failure_codes": []
+  }
+}

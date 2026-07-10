@@ -1,0 +1,290 @@
+{
+  "schema_version": 1,
+  "task_id": "15.13 Runtime Invocation Result Capture Contract",
+  "runtime_state_root": "/Volumes/Mac/2T训练ai计划/adapter-runtime/runtime-server",
+  "source_backend_invocation_fixture": "flux/tests/fixtures/runtime_server/job_backend_invocation_plan.fixture.json",
+  "source_completion_fixture": "flux/tests/fixtures/runtime_server/job_completion_plan.fixture.json",
+  "scope": {
+    "single_user_local_server": true,
+    "gui": false,
+    "os_shell": false,
+    "daemon_supervisor": false,
+    "app_runtime": false,
+    "training": false,
+    "downloads": false,
+    "generation": false,
+    "backend_invocation": false,
+    "ledger_append": false,
+    "artifact_directory_creation": false,
+    "external_state_mutation": false,
+    "model_file_copy": false
+  },
+  "expected_side_effects": {
+    "backend_invocations": 0,
+    "generation_started": false,
+    "ledger_appends": 0,
+    "artifact_directories_created": 0,
+    "external_state_mutations": 0,
+    "model_files_copied": 0,
+    "downloads": 0
+  },
+  "backend_result_templates": {
+    "succeeded": {
+      "timings": {
+        "queue_ms": 0.0,
+        "route_ms": 1.2,
+        "adapter_load_ms": 2.7,
+        "adapter_attach_ms": 1.8,
+        "first_token_ms": 8.1,
+        "generate_ms": 17.5,
+        "adapter_detach_ms": 1.0,
+        "total_ms": 32.3
+      },
+      "resource_snapshot": {
+        "rss_bytes": 134217728,
+        "mapped_bytes": 67108864,
+        "adapter_cache_bytes": 1728,
+        "base_model_mapped_bytes": 67107136,
+        "disk_free_bytes": 1099511627776
+      },
+      "error_key": null
+    },
+    "failed": {
+      "timings": {
+        "queue_ms": 0.0,
+        "route_ms": 1.2,
+        "adapter_load_ms": 2.7,
+        "adapter_attach_ms": 1.8,
+        "first_token_ms": null,
+        "generate_ms": 0.0,
+        "adapter_detach_ms": 0.5,
+        "total_ms": 6.2
+      },
+      "resource_snapshot": {
+        "rss_bytes": 126877696,
+        "mapped_bytes": 67108864,
+        "adapter_cache_bytes": 1728,
+        "base_model_mapped_bytes": 67107136,
+        "disk_free_bytes": 1099511627776
+      },
+      "error_key": "backend_generation_failed"
+    },
+    "cancelled": {
+      "timings": {
+        "queue_ms": 0.0,
+        "route_ms": 1.2,
+        "adapter_load_ms": 2.7,
+        "adapter_attach_ms": 1.8,
+        "first_token_ms": null,
+        "generate_ms": 4.0,
+        "adapter_detach_ms": 0.7,
+        "total_ms": 10.4
+      },
+      "resource_snapshot": {
+        "rss_bytes": 130023424,
+        "mapped_bytes": 67108864,
+        "adapter_cache_bytes": 1728,
+        "base_model_mapped_bytes": 67107136,
+        "disk_free_bytes": 1099511627776
+      },
+      "error_key": "cancelled_by_caller"
+    }
+  },
+  "errors": {
+    "backend_generation_failed": {
+      "code": "backend_generation_failed",
+      "message": "fixture backend failed before terminal ledger append",
+      "stage": "generation",
+      "retryable": true
+    },
+    "cancelled_by_caller": {
+      "code": "cancelled_by_caller",
+      "message": "fixture caller cancelled the local runtime job",
+      "stage": "runner",
+      "retryable": false
+    }
+  },
+  "cases": [
+    {
+      "case_id": "capture_flux_mlx_direct_succeeded",
+      "job_key": "flux_mlx_running",
+      "status": "succeeded",
+      "expected_would_capture": true,
+      "expected_backend": "flux-mlx-direct",
+      "expected_blocked_codes": []
+    },
+    {
+      "case_id": "capture_llama_cpp_failed",
+      "job_key": "llama_cpp_running",
+      "status": "failed",
+      "expected_would_capture": true,
+      "expected_backend": "llama.cpp-c-api",
+      "expected_blocked_codes": []
+    },
+    {
+      "case_id": "capture_flux_mlx_direct_cancelled",
+      "job_key": "flux_mlx_running",
+      "status": "cancelled",
+      "expected_would_capture": true,
+      "expected_backend": "flux-mlx-direct",
+      "expected_blocked_codes": []
+    },
+    {
+      "case_id": "reject_invocation_plan_hash_mismatch",
+      "job_key": "flux_mlx_running",
+      "status": "succeeded",
+      "invocation_plan_mutation": "invocation_plan_hash_mismatch",
+      "expected_would_capture": false,
+      "expected_backend": "flux-mlx-direct",
+      "expected_blocked_codes": [
+        "invocation_plan_hash_mismatch"
+      ]
+    },
+    {
+      "case_id": "reject_invocation_token_mismatch",
+      "job_key": "flux_mlx_running",
+      "status": "succeeded",
+      "backend_result_mutation": "invocation_token_mismatch",
+      "expected_would_capture": false,
+      "expected_backend": "flux-mlx-direct",
+      "expected_blocked_codes": [
+        "result_invocation_mismatch"
+      ]
+    },
+    {
+      "case_id": "reject_backend_mismatch",
+      "job_key": "flux_mlx_running",
+      "status": "succeeded",
+      "backend_result_mutation": "backend_mismatch",
+      "expected_would_capture": false,
+      "expected_backend": "not-the-planned-backend",
+      "expected_blocked_codes": [
+        "result_invocation_mismatch"
+      ]
+    },
+    {
+      "case_id": "reject_invalid_terminal_status",
+      "job_key": "flux_mlx_running",
+      "status": "succeeded",
+      "backend_result_mutation": "invalid_status",
+      "expected_would_capture": false,
+      "expected_backend": "flux-mlx-direct",
+      "expected_blocked_codes": [
+        "terminal_status_invalid"
+      ]
+    },
+    {
+      "case_id": "reject_missing_failed_error",
+      "job_key": "flux_mlx_running",
+      "status": "failed",
+      "backend_result_mutation": "missing_failed_error",
+      "expected_would_capture": false,
+      "expected_backend": "flux-mlx-direct",
+      "expected_blocked_codes": [
+        "terminal_error_required"
+      ]
+    },
+    {
+      "case_id": "reject_missing_failed_log_artifact",
+      "job_key": "flux_mlx_running",
+      "status": "failed",
+      "backend_result_mutation": "missing_log_artifact",
+      "expected_would_capture": false,
+      "expected_backend": "flux-mlx-direct",
+      "expected_blocked_codes": [
+        "artifact_path_required"
+      ]
+    },
+    {
+      "case_id": "reject_succeeded_with_error",
+      "job_key": "flux_mlx_running",
+      "status": "succeeded",
+      "backend_result_mutation": "succeeded_with_error",
+      "expected_would_capture": false,
+      "expected_backend": "flux-mlx-direct",
+      "expected_blocked_codes": [
+        "terminal_error_forbidden"
+      ]
+    },
+    {
+      "case_id": "reject_unbounded_timing",
+      "job_key": "flux_mlx_running",
+      "status": "succeeded",
+      "backend_result_mutation": "unbounded_timing",
+      "expected_would_capture": false,
+      "expected_backend": "flux-mlx-direct",
+      "expected_blocked_codes": [
+        "result_timing_out_of_bounds"
+      ]
+    },
+    {
+      "case_id": "reject_negative_resource",
+      "job_key": "flux_mlx_running",
+      "status": "succeeded",
+      "backend_result_mutation": "negative_resource",
+      "expected_would_capture": false,
+      "expected_backend": "flux-mlx-direct",
+      "expected_blocked_codes": [
+        "resource_snapshot_out_of_bounds"
+      ]
+    },
+    {
+      "case_id": "reject_artifact_root_mismatch",
+      "job_key": "flux_mlx_running",
+      "status": "succeeded",
+      "backend_result_mutation": "artifact_root_mismatch",
+      "expected_would_capture": false,
+      "expected_backend": "flux-mlx-direct",
+      "expected_blocked_codes": [
+        "artifact_path_mismatch",
+        "fixed_root_mismatch"
+      ]
+    },
+    {
+      "case_id": "reject_artifact_payload_in_repo",
+      "job_key": "flux_mlx_running",
+      "status": "succeeded",
+      "backend_result_mutation": "artifact_payload_present_in_repo",
+      "expected_would_capture": false,
+      "expected_backend": "flux-mlx-direct",
+      "expected_blocked_codes": [
+        "artifact_path_mismatch",
+        "non_external_payload_ref"
+      ]
+    },
+    {
+      "case_id": "reject_artifact_outside_job",
+      "job_key": "flux_mlx_running",
+      "status": "succeeded",
+      "backend_result_mutation": "artifact_outside_job",
+      "expected_would_capture": false,
+      "expected_backend": "flux-mlx-direct",
+      "expected_blocked_codes": [
+        "artifact_path_mismatch",
+        "artifact_path_ref_invalid"
+      ]
+    },
+    {
+      "case_id": "reject_artifact_not_planned",
+      "job_key": "flux_mlx_running",
+      "status": "succeeded",
+      "backend_result_mutation": "artifact_path_not_planned",
+      "expected_would_capture": false,
+      "expected_backend": "flux-mlx-direct",
+      "expected_blocked_codes": [
+        "artifact_path_mismatch"
+      ]
+    },
+    {
+      "case_id": "reject_raw_generated_text_field",
+      "job_key": "flux_mlx_running",
+      "status": "succeeded",
+      "backend_result_mutation": "raw_generated_text_field",
+      "expected_would_capture": false,
+      "expected_backend": "flux-mlx-direct",
+      "expected_blocked_codes": [
+        "raw_text_forbidden"
+      ]
+    }
+  ]
+}

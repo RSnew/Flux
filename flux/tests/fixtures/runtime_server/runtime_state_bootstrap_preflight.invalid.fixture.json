@@ -1,0 +1,121 @@
+{
+  "schema_version": 1,
+  "task_id": "15.5 Runtime State Bootstrap Preflight Contract",
+  "runtime_state_root": "/Volumes/Mac/2T训练ai计划/adapter-runtime/runtime-server",
+  "base_fixture_state_root": "flux/tests/fixtures/runtime_server/state",
+  "cases": [
+    {
+      "case_id": "missing_status_document",
+      "remove_documents": [
+        "status"
+      ],
+      "mutations": [],
+      "expected_ready_for_job_admission": false,
+      "expected_failure_codes": [
+        "missing_state_document"
+      ]
+    },
+    {
+      "case_id": "missing_artifact_state_path",
+      "remove_documents": [],
+      "mutations": [
+        {
+          "document": "status",
+          "path": [
+            "state_files",
+            "artifacts"
+          ],
+          "delete": true
+        }
+      ],
+      "expected_ready_for_job_admission": false,
+      "expected_failure_codes": [
+        "missing_required_state_path"
+      ]
+    },
+    {
+      "case_id": "wrong_fixed_runtime_root",
+      "remove_documents": [],
+      "mutations": [
+        {
+          "document": "status",
+          "path": [
+            "runtime_state_root"
+          ],
+          "value": "/tmp/not-the-runtime-server"
+        }
+      ],
+      "expected_ready_for_job_admission": false,
+      "expected_failure_codes": [
+        "fixed_root_mismatch"
+      ]
+    },
+    {
+      "case_id": "base_model_payload_marked_in_repo",
+      "remove_documents": [],
+      "mutations": [
+        {
+          "document": "ledger_rows",
+          "index": 1,
+          "path": [
+            "base_model_path_ref",
+            "payload_present_in_repo"
+          ],
+          "value": true
+        }
+      ],
+      "expected_ready_for_job_admission": false,
+      "expected_failure_codes": [
+        "non_external_payload_ref"
+      ]
+    },
+    {
+      "case_id": "ledger_backend_not_indexed",
+      "remove_documents": [],
+      "mutations": [
+        {
+          "document": "ledger_rows",
+          "index": 1,
+          "path": [
+            "backend"
+          ],
+          "value": "not-registered"
+        }
+      ],
+      "expected_ready_for_job_admission": false,
+      "expected_failure_codes": [
+        "backend_not_indexed"
+      ]
+    },
+    {
+      "case_id": "artifact_outside_job_directory",
+      "remove_documents": [],
+      "mutations": [
+        {
+          "document": "ledger_rows",
+          "index": 1,
+          "path": [
+            "artifact_paths",
+            "generated_text",
+            "relative_path"
+          ],
+          "value": "artifacts/other_job/generated_text.txt"
+        },
+        {
+          "document": "ledger_rows",
+          "index": 1,
+          "path": [
+            "artifact_paths",
+            "generated_text",
+            "uri"
+          ],
+          "value": "runtime-state://artifacts/other_job/generated_text.txt"
+        }
+      ],
+      "expected_ready_for_job_admission": false,
+      "expected_failure_codes": [
+        "artifact_ref_mismatch"
+      ]
+    }
+  ]
+}

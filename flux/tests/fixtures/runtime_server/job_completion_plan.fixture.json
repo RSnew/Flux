@@ -1,0 +1,429 @@
+{
+  "schema_version": 1,
+  "task_id": "15.10 Runtime Job Completion Plan Contract",
+  "runtime_state_root": "/Volumes/Mac/2T训练ai计划/adapter-runtime/runtime-server",
+  "source_ledger_fixture": "flux/tests/fixtures/runtime_server/job_ledger.fixture.jsonl",
+  "source_readback_fixture": "flux/tests/fixtures/runtime_server/job_ledger_readback_projection.fixture.json",
+  "source_claim_fixture": "flux/tests/fixtures/runtime_server/job_claim_plan.fixture.json",
+  "scope": {
+    "single_user_local_server": true,
+    "gui": false,
+    "os_shell": false,
+    "daemon_supervisor": false,
+    "app_runtime": false,
+    "training": false,
+    "downloads": false,
+    "generation": false,
+    "ledger_append": false,
+    "artifact_directory_creation": false,
+    "external_state_mutation": false
+  },
+  "expected_side_effects": {
+    "ledger_appends": 0,
+    "artifact_directories_created": 0,
+    "external_state_mutations": 0,
+    "generation_started": false
+  },
+  "base_ledger_metadata": {
+    "runtime_state_root": "/Volumes/Mac/2T训练ai计划/adapter-runtime/runtime-server",
+    "append_only": true,
+    "current_max_ledger_seq": 4,
+    "known_job_ids": [
+      "job_20260709T142000Z_15a1smoke",
+      "job_20260710T104000Z_15a10run"
+    ],
+    "ledger_path_ref": {
+      "kind": "external_runtime_state_ref",
+      "root": "/Volumes/Mac/2T训练ai计划/adapter-runtime/runtime-server",
+      "relative_path": "ledger/jobs.jsonl",
+      "uri": "runtime-state://ledger/jobs.jsonl",
+      "payload_present_in_repo": false
+    }
+  },
+  "running_job": {
+    "job_id": "job_20260710T104000Z_15a10run",
+    "created_at": "2026-07-10T10:40:00Z",
+    "prompt_hash": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+    "decision_id": "route_20260710T104000Z_15a10run",
+    "snapshots": [
+      {
+        "source_row": 0,
+        "ledger_seq": 3,
+        "status": "queued"
+      },
+      {
+        "source_row": 0,
+        "ledger_seq": 4,
+        "status": "running",
+        "timings": {
+          "queue_ms": 0.0,
+          "route_ms": 1.2,
+          "adapter_load_ms": 2.7,
+          "adapter_attach_ms": 1.8,
+          "first_token_ms": null,
+          "generate_ms": null,
+          "adapter_detach_ms": null,
+          "total_ms": null
+        },
+        "resource_snapshot": {
+          "rss_bytes": 117440512,
+          "mapped_bytes": 67108864,
+          "adapter_cache_bytes": 1728,
+          "base_model_mapped_bytes": 67107136,
+          "disk_free_bytes": 1099511627776
+        }
+      }
+    ]
+  },
+  "completion_inputs": {
+    "timings_by_status": {
+      "succeeded": {
+        "queue_ms": 0.0,
+        "route_ms": 1.2,
+        "adapter_load_ms": 2.7,
+        "adapter_attach_ms": 1.8,
+        "first_token_ms": 7.9,
+        "generate_ms": 18.4,
+        "adapter_detach_ms": 1.0,
+        "total_ms": 33.0
+      },
+      "failed": {
+        "queue_ms": 0.0,
+        "route_ms": 1.2,
+        "adapter_load_ms": 2.7,
+        "adapter_attach_ms": 1.8,
+        "first_token_ms": null,
+        "generate_ms": 0.0,
+        "adapter_detach_ms": 0.5,
+        "total_ms": 6.2
+      },
+      "cancelled": {
+        "queue_ms": 0.0,
+        "route_ms": 1.2,
+        "adapter_load_ms": 2.7,
+        "adapter_attach_ms": 1.8,
+        "first_token_ms": null,
+        "generate_ms": 4.0,
+        "adapter_detach_ms": 0.7,
+        "total_ms": 10.4
+      }
+    },
+    "resource_snapshots": {
+      "completion": {
+        "rss_bytes": 134217728,
+        "mapped_bytes": 67108864,
+        "adapter_cache_bytes": 1728,
+        "base_model_mapped_bytes": 67107136,
+        "disk_free_bytes": 1099511627776
+      }
+    },
+    "artifact_paths_by_status": {
+      "succeeded": {
+        "generated_text": {
+          "kind": "external_runtime_state_ref",
+          "root": "/Volumes/Mac/2T训练ai计划/adapter-runtime/runtime-server",
+          "relative_path": "artifacts/job_20260710T104000Z_15a10run/generated_text.txt",
+          "uri": "runtime-state://artifacts/job_20260710T104000Z_15a10run/generated_text.txt",
+          "payload_present_in_repo": false
+        },
+        "log": {
+          "kind": "external_runtime_state_ref",
+          "root": "/Volumes/Mac/2T训练ai计划/adapter-runtime/runtime-server",
+          "relative_path": "artifacts/job_20260710T104000Z_15a10run/run.log",
+          "uri": "runtime-state://artifacts/job_20260710T104000Z_15a10run/run.log",
+          "payload_present_in_repo": false
+        },
+        "metrics": {
+          "kind": "external_runtime_state_ref",
+          "root": "/Volumes/Mac/2T训练ai计划/adapter-runtime/runtime-server",
+          "relative_path": "artifacts/job_20260710T104000Z_15a10run/metrics.json",
+          "uri": "runtime-state://artifacts/job_20260710T104000Z_15a10run/metrics.json",
+          "payload_present_in_repo": false
+        }
+      },
+      "failed": {
+        "generated_text": null,
+        "log": {
+          "kind": "external_runtime_state_ref",
+          "root": "/Volumes/Mac/2T训练ai计划/adapter-runtime/runtime-server",
+          "relative_path": "artifacts/job_20260710T104000Z_15a10run/run.log",
+          "uri": "runtime-state://artifacts/job_20260710T104000Z_15a10run/run.log",
+          "payload_present_in_repo": false
+        },
+        "metrics": {
+          "kind": "external_runtime_state_ref",
+          "root": "/Volumes/Mac/2T训练ai计划/adapter-runtime/runtime-server",
+          "relative_path": "artifacts/job_20260710T104000Z_15a10run/metrics.json",
+          "uri": "runtime-state://artifacts/job_20260710T104000Z_15a10run/metrics.json",
+          "payload_present_in_repo": false
+        }
+      },
+      "cancelled": {
+        "generated_text": null,
+        "log": {
+          "kind": "external_runtime_state_ref",
+          "root": "/Volumes/Mac/2T训练ai计划/adapter-runtime/runtime-server",
+          "relative_path": "artifacts/job_20260710T104000Z_15a10run/run.log",
+          "uri": "runtime-state://artifacts/job_20260710T104000Z_15a10run/run.log",
+          "payload_present_in_repo": false
+        },
+        "metrics": {
+          "kind": "external_runtime_state_ref",
+          "root": "/Volumes/Mac/2T训练ai计划/adapter-runtime/runtime-server",
+          "relative_path": "artifacts/job_20260710T104000Z_15a10run/metrics.json",
+          "uri": "runtime-state://artifacts/job_20260710T104000Z_15a10run/metrics.json",
+          "payload_present_in_repo": false
+        }
+      }
+    },
+    "errors": {
+      "failed_backend_error": {
+        "code": "backend_generation_failed",
+        "message": "fixture backend failed after claim",
+        "stage": "generation",
+        "retryable": true
+      },
+      "cancelled_by_user": {
+        "code": "cancelled_by_user",
+        "message": "fixture cancellation requested by caller",
+        "stage": "runner",
+        "retryable": false
+      }
+    }
+  },
+  "cases": [
+    {
+      "case_id": "complete_succeeded_running_job",
+      "job_id": "job_20260710T104000Z_15a10run",
+      "terminal_status": "succeeded",
+      "timings_key": "succeeded",
+      "resource_snapshot_key": "completion",
+      "artifact_paths_key": "succeeded",
+      "error_key": null,
+      "expected_would_complete": true,
+      "expected_job_id": "job_20260710T104000Z_15a10run",
+      "expected_next_ledger_seq": 5,
+      "expected_blocked_codes": []
+    },
+    {
+      "case_id": "complete_failed_running_job",
+      "job_id": "job_20260710T104000Z_15a10run",
+      "terminal_status": "failed",
+      "timings_key": "failed",
+      "resource_snapshot_key": "completion",
+      "artifact_paths_key": "failed",
+      "error_key": "failed_backend_error",
+      "expected_would_complete": true,
+      "expected_job_id": "job_20260710T104000Z_15a10run",
+      "expected_next_ledger_seq": 5,
+      "expected_blocked_codes": []
+    },
+    {
+      "case_id": "complete_cancelled_running_job",
+      "job_id": "job_20260710T104000Z_15a10run",
+      "terminal_status": "cancelled",
+      "timings_key": "cancelled",
+      "resource_snapshot_key": "completion",
+      "artifact_paths_key": "cancelled",
+      "error_key": "cancelled_by_user",
+      "expected_would_complete": true,
+      "expected_job_id": "job_20260710T104000Z_15a10run",
+      "expected_next_ledger_seq": 5,
+      "expected_blocked_codes": []
+    },
+    {
+      "case_id": "reject_nonrunning_job",
+      "job_id": "job_20260709T142000Z_15a1smoke",
+      "terminal_status": "succeeded",
+      "timings_key": "succeeded",
+      "resource_snapshot_key": "completion",
+      "artifact_paths_key": "succeeded",
+      "error_key": null,
+      "expected_would_complete": false,
+      "expected_job_id": null,
+      "expected_next_ledger_seq": null,
+      "expected_blocked_codes": [
+        "job_not_running"
+      ]
+    },
+    {
+      "case_id": "reject_missing_failed_error",
+      "job_id": "job_20260710T104000Z_15a10run",
+      "terminal_status": "failed",
+      "timings_key": "failed",
+      "resource_snapshot_key": "completion",
+      "artifact_paths_key": "failed",
+      "error_key": null,
+      "expected_would_complete": false,
+      "expected_job_id": "job_20260710T104000Z_15a10run",
+      "expected_next_ledger_seq": null,
+      "expected_blocked_codes": [
+        "terminal_error_required"
+      ]
+    },
+    {
+      "case_id": "reject_succeeded_with_error",
+      "job_id": "job_20260710T104000Z_15a10run",
+      "terminal_status": "succeeded",
+      "timings_key": "succeeded",
+      "resource_snapshot_key": "completion",
+      "artifact_paths_key": "succeeded",
+      "error_key": "failed_backend_error",
+      "expected_would_complete": false,
+      "expected_job_id": "job_20260710T104000Z_15a10run",
+      "expected_next_ledger_seq": null,
+      "expected_blocked_codes": [
+        "terminal_error_forbidden"
+      ]
+    },
+    {
+      "case_id": "reject_invalid_terminal_status",
+      "job_id": "job_20260710T104000Z_15a10run",
+      "terminal_status": "running",
+      "timings_key": "succeeded",
+      "resource_snapshot_key": "completion",
+      "artifact_paths_key": "succeeded",
+      "error_key": null,
+      "expected_would_complete": false,
+      "expected_job_id": "job_20260710T104000Z_15a10run",
+      "expected_next_ledger_seq": null,
+      "expected_blocked_codes": [
+        "terminal_status_invalid"
+      ]
+    },
+    {
+      "case_id": "reject_artifact_root_mismatch",
+      "job_id": "job_20260710T104000Z_15a10run",
+      "terminal_status": "succeeded",
+      "timings_key": "succeeded",
+      "resource_snapshot_key": "completion",
+      "artifact_paths_key": "succeeded",
+      "error_key": null,
+      "completion_input_mutation": "artifact_root_mismatch",
+      "expected_would_complete": false,
+      "expected_job_id": "job_20260710T104000Z_15a10run",
+      "expected_next_ledger_seq": null,
+      "expected_blocked_codes": [
+        "fixed_root_mismatch"
+      ]
+    },
+    {
+      "case_id": "reject_repo_artifact_payload",
+      "job_id": "job_20260710T104000Z_15a10run",
+      "terminal_status": "succeeded",
+      "timings_key": "succeeded",
+      "resource_snapshot_key": "completion",
+      "artifact_paths_key": "succeeded",
+      "error_key": null,
+      "completion_input_mutation": "artifact_payload_present_in_repo",
+      "expected_would_complete": false,
+      "expected_job_id": "job_20260710T104000Z_15a10run",
+      "expected_next_ledger_seq": null,
+      "expected_blocked_codes": [
+        "non_external_payload_ref"
+      ]
+    },
+    {
+      "case_id": "reject_unbounded_timing",
+      "job_id": "job_20260710T104000Z_15a10run",
+      "terminal_status": "succeeded",
+      "timings_key": "succeeded",
+      "resource_snapshot_key": "completion",
+      "artifact_paths_key": "succeeded",
+      "error_key": null,
+      "completion_input_mutation": "unbounded_timing",
+      "expected_would_complete": false,
+      "expected_job_id": "job_20260710T104000Z_15a10run",
+      "expected_next_ledger_seq": null,
+      "expected_blocked_codes": [
+        "completion_timing_out_of_bounds"
+      ]
+    },
+    {
+      "case_id": "reject_negative_resource",
+      "job_id": "job_20260710T104000Z_15a10run",
+      "terminal_status": "succeeded",
+      "timings_key": "succeeded",
+      "resource_snapshot_key": "completion",
+      "artifact_paths_key": "succeeded",
+      "error_key": null,
+      "completion_input_mutation": "negative_resource",
+      "expected_would_complete": false,
+      "expected_job_id": "job_20260710T104000Z_15a10run",
+      "expected_next_ledger_seq": null,
+      "expected_blocked_codes": [
+        "resource_snapshot_out_of_bounds"
+      ]
+    },
+    {
+      "case_id": "reject_stale_ledger_metadata",
+      "job_id": "job_20260710T104000Z_15a10run",
+      "terminal_status": "succeeded",
+      "timings_key": "succeeded",
+      "resource_snapshot_key": "completion",
+      "artifact_paths_key": "succeeded",
+      "error_key": null,
+      "ledger_metadata_updates": {
+        "current_max_ledger_seq": 3
+      },
+      "expected_would_complete": false,
+      "expected_job_id": "job_20260710T104000Z_15a10run",
+      "expected_next_ledger_seq": null,
+      "expected_blocked_codes": [
+        "ledger_metadata_stale"
+      ]
+    },
+    {
+      "case_id": "reject_stale_readback_projection_with_newer_ledger_metadata",
+      "job_id": "job_20260710T104000Z_15a10run",
+      "terminal_status": "succeeded",
+      "timings_key": "succeeded",
+      "resource_snapshot_key": "completion",
+      "artifact_paths_key": "succeeded",
+      "error_key": null,
+      "ledger_metadata_updates": {
+        "current_max_ledger_seq": 5
+      },
+      "expected_would_complete": false,
+      "expected_job_id": "job_20260710T104000Z_15a10run",
+      "expected_next_ledger_seq": null,
+      "expected_blocked_codes": [
+        "readback_projection_stale"
+      ]
+    },
+    {
+      "case_id": "reject_invalid_readback_projection_marker",
+      "job_id": "job_20260710T104000Z_15a10run",
+      "terminal_status": "succeeded",
+      "timings_key": "succeeded",
+      "resource_snapshot_key": "completion",
+      "artifact_paths_key": "succeeded",
+      "error_key": null,
+      "projection_mutation": "record_type_mismatch",
+      "expected_would_complete": false,
+      "expected_job_id": null,
+      "expected_next_ledger_seq": null,
+      "expected_blocked_codes": [
+        "readback_projection_contract_violation"
+      ]
+    },
+    {
+      "case_id": "reject_ledger_root_mismatch",
+      "job_id": "job_20260710T104000Z_15a10run",
+      "terminal_status": "succeeded",
+      "timings_key": "succeeded",
+      "resource_snapshot_key": "completion",
+      "artifact_paths_key": "succeeded",
+      "error_key": null,
+      "ledger_path_ref_updates": {
+        "root": "/tmp/not-runtime-server"
+      },
+      "expected_would_complete": false,
+      "expected_job_id": null,
+      "expected_next_ledger_seq": null,
+      "expected_blocked_codes": [
+        "fixed_root_mismatch"
+      ]
+    }
+  ]
+}

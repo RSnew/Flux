@@ -850,6 +850,409 @@ preflight report with exact missing prerequisites, not a network download.
   construction, external-only paths, no training/download/conversion, bounded
   generate settings, detach cleanup semantics, and regression gate entry.
 
+## Phase 15 - Single-User Runtime Server Control Plane
+
+### 15.1 Runtime Job Ledger And CLI Contract
+
+- Treat this machine as a single-user local server. Define the runtime control
+  surface first; do not build a GUI, OS shell, daemon supervisor, or app
+  runtime in this task.
+- Define an append-only job ledger contract for runtime requests. Required
+  fields: `job_id`, `created_at`, `prompt_hash`, `requested_domains`,
+  `router_decision`, `adapter_ids`, `backend`, `base_model_id`,
+  `base_model_path_ref`, `cache_policy`, `status`, `timings`,
+  `resource_snapshot`, `artifact_paths`, and structured `error`.
+- Define the CLI contract for read-only inspection commands:
+  - `fluxctl status`
+  - `fluxctl jobs list`
+  - `fluxctl jobs show <job_id>`
+  - `fluxctl adapters list`
+  - `fluxctl backends list`
+- The contract must use external runtime state rooted at
+  `/Volumes/Mac/2T训练ai计划/adapter-runtime/runtime-server`; repository
+  fixtures must stay tiny and must not include model/adapters beyond existing
+  `.adpt` fixtures.
+- The first implementation may be schema/doc/validator only. It must not run
+  training, download models/data, copy large adapters into the repo, write
+  model files to the system disk, or perform long generation.
+- Output: CLI/job-ledger contract doc, JSON schema or fixture, validator, and
+  regression-gate entry.
+- Validation: validator confirms required command names, job ledger fields,
+  external-state root, no GUI/OS/app scope, no model payload files in repo, and
+  regression-gate coverage.
+
+### 15.2 `fluxctl` Read-Only Status/List CLI Skeleton
+
+- Implement the smallest CLI skeleton that reads the 15.1 fixtures/state and
+  prints deterministic JSON for the five read-only commands.
+- Validation: golden JSON output for each command and no external state
+  mutation.
+
+### 15.3 Local Runtime Queue State Machine
+
+- Define queued/running/succeeded/failed/cancelled states and allowed
+  transitions for runtime generation jobs.
+- Validation: deterministic transition tests and hard failure on illegal
+  transitions.
+
+### 15.4 Runtime Resource Guardrail Integration
+
+- Attach disk, RSS, swap, mmap bytes, and cache item checks to job admission.
+- Validation: tiny fixture jobs report resource snapshots and reject configured
+  over-budget cases.
+
+### 15.5 Runtime State Bootstrap Preflight Contract
+
+- Define the smallest read-only preflight contract for the fixed external
+  runtime state root
+  `/Volumes/Mac/2T训练ai计划/adapter-runtime/runtime-server`.
+- The preflight must validate the expected local runtime-state shape before a
+  job is admitted: status document, append-only ledger path, adapter index,
+  backend index, artifact directory references, and external-only model/base
+  references. Missing or malformed state must be reported as structured
+  preflight failures, not repaired implicitly.
+- Repository fixtures must remain tiny and must not contain model weights,
+  large adapter payloads, generated artifacts, or copied external runtime
+  state. The implementation must not create directories, mutate the external
+  runtime root, start a daemon, build GUI/OS/app runtime surfaces, run
+  training, download data/models, or perform generation.
+- The first implementation may be doc/fixture/validator only.
+- Output: runtime-state preflight contract doc, tiny valid/invalid fixtures,
+  validator, and regression-gate entry.
+- Validation: validator confirms the fixed external root, required state
+  paths, structured failure cases, no fixture mutation, no large payloads in
+  repository fixtures, and no GUI/OS/app/daemon/supervisor scope.
+
+### 15.6 Runtime Job Admission Dry-Run Contract
+
+- Define a read-only queued-job admission dry-run that combines the 15.5
+  bootstrap preflight, 15.4 resource guardrail, indexed adapter/backend checks,
+  external-only base model refs, and mmap cache-policy validation before a job
+  would enter execution.
+- The dry-run must report deterministic `would_admit` and structured
+  `blocked_reasons` without appending the ledger, creating artifact
+  directories, mutating the external runtime root, starting a daemon, building
+  GUI/OS/app runtime surfaces, training, downloading, or generating.
+- Repository fixtures must remain tiny and must not contain model weights,
+  large adapter payloads, generated artifacts, or copied external runtime
+  state.
+- Output: admission dry-run contract doc, helper, tiny fixture, validator, and
+  regression-gate entry.
+- Validation: validator confirms accepted and rejected dry-run cases, no input
+  or fixture mutation, fixed external root, no payload files, no side effects,
+  and no GUI/OS/app/daemon/supervisor scope.
+
+### 15.7 Runtime Job Ledger Append Plan Contract
+
+- Define a no-side-effect append plan for a queued job that has already passed
+  the 15.6 admission dry-run. The plan must resolve the fixed external ledger
+  path reference, compute the next append-only `ledger_seq` from caller-provided
+  ledger metadata, hash the exact snapshot that would be appended, and report
+  deterministic `would_append` plus structured `blocked_reasons`.
+- This task must not append the ledger, create artifact directories, mutate the
+  external runtime root, start a daemon, build GUI/OS/app runtime surfaces, run
+  training, download data/models, copy model payloads, or perform generation.
+- Repository fixtures must remain tiny and must not contain model weights,
+  large adapter payloads, generated artifacts, or copied external runtime
+  state.
+- Output: append-plan contract doc, helper, tiny fixture, validator, and
+  regression-gate entry.
+- Validation: validator confirms accepted and rejected append-plan cases,
+  append-only sequence semantics, fixed external root, deterministic snapshot
+  hashing, no fixture mutation, no payload files, no side effects, and no
+  GUI/OS/app/daemon/supervisor scope.
+
+### 15.8 Runtime Job Ledger Readback Projection Contract
+
+- Define a read-only ledger projection for append-only runtime job snapshots.
+  The projection must derive latest-by-`job_id` job state, per-job append
+  history, and aggregate status counts from JSONL snapshots without mutating
+  the ledger or trusting caller-provided summaries.
+- The projection must enforce append-only ordering, stable `created_at` and
+  `prompt_hash` per `job_id`, monotonic `ledger_seq`, known queue states,
+  schema-valid 15.1 job fields, external-only path refs, and deterministic
+  sort order for `fluxctl jobs list`, `fluxctl jobs show <job_id>`, and
+  `fluxctl status` inputs.
+- This task must not append the ledger, create artifact directories, mutate the
+  external runtime root, start a daemon, build GUI/OS/app runtime surfaces, run
+  training, download data/models, copy model payloads, or perform generation.
+- Repository fixtures must remain tiny and must not contain model weights,
+  large adapter payloads, generated artifacts, or copied external runtime
+  state.
+- Output: readback projection contract doc, helper, tiny fixture, validator,
+  and regression-gate entry.
+- Validation: validator confirms latest-state and history projection,
+  deterministic ordering, malformed-ledger rejection, fixed external root,
+  no fixture mutation, no payload files, no side effects, and no
+  GUI/OS/app/daemon/supervisor scope.
+
+### 15.9 Runtime Job Claim Plan Contract
+
+- Define a no-side-effect claim/start plan for selecting one queued runtime job
+  from the 15.8 readback projection and planning the exact `running` snapshot
+  that a future local runner invocation would append.
+- The plan must support deterministic oldest-queued selection and explicit
+  `job_id` selection. It must require the latest job state to be `queued`,
+  enforce the known `queued` -> `running` transition, compute the next
+  append-only `ledger_seq` from caller-provided ledger metadata only when that
+  metadata's `current_max_ledger_seq` exactly matches the maximum `ledger_seq`
+  in the 15.8 readback projection, derive a deterministic claim token and
+  snapshot hash, and report `would_claim` plus structured `blocked_reasons`.
+- This task must not append the ledger, create artifact directories, mutate the
+  external runtime root, start a daemon, build GUI/OS/app runtime surfaces, run
+  training, download data/models, copy model payloads, or perform generation.
+- Repository fixtures must remain tiny and must not contain model weights,
+  large adapter payloads, generated artifacts, or copied external runtime
+  state.
+- Output: claim-plan contract doc, helper, tiny fixture, validator, and
+  regression-gate entry.
+- Validation: validator confirms deterministic queued-job selection, accepted
+  and rejected claim plans, transition enforcement, fixed external root,
+  deterministic snapshot hashing, no fixture mutation, no payload files, no
+  side effects, and no GUI/OS/app/daemon/supervisor scope.
+
+### 15.10 Runtime Job Completion Plan Contract
+
+- Define a no-side-effect completion plan for a job whose latest state in the
+  15.8 readback projection is `running`. The plan must produce the exact
+  terminal snapshot that a future local runner invocation would append for
+  `succeeded`, `failed`, or `cancelled`.
+- The plan must require a known 15.3 transition, fixed external runtime state
+  root, external-only artifact path refs, structured `error` for failed jobs,
+  bounded `timings` and `resource_snapshot` updates, and exact synchronization
+  between caller ledger metadata and the 15.8 projection max `ledger_seq`.
+- It must compute deterministic `next_ledger_seq`, `completion_token`, and
+  `snapshot_hash`, and report `would_complete` plus structured
+  `blocked_reasons`.
+- This task must not append the ledger, create artifact directories, mutate the
+  external runtime root, start a daemon, build GUI/OS/app runtime surfaces, run
+  training, download data/models, copy model payloads, or perform generation.
+- Repository fixtures must remain tiny and must not contain model weights,
+  large adapter payloads, generated artifacts, or copied external runtime
+  state.
+- Output: completion-plan contract doc, helper, tiny fixture, validator, and
+  regression-gate entry.
+- Validation: validator confirms accepted and rejected completion plans,
+  transition enforcement, fixed external root, deterministic snapshot hashing,
+  no fixture mutation, no payload files, no side effects, and no
+  GUI/OS/app/daemon/supervisor scope.
+
+### 15.11 Runtime Prompt Envelope Contract
+
+- Define a no-side-effect prompt envelope contract for materializing the raw
+  prompt that corresponds to a 15.1 `prompt_hash` immediately before local
+  backend invocation. The ledger must continue to store only `prompt_hash`, not
+  raw prompt text.
+- The envelope must bind prompt bytes/text to a deterministic `prompt_hash`,
+  bounded prompt size, requested domains, router decision id, job id, and the
+  fixed external runtime state root. It must support inline tiny test prompts
+  and external runtime-state prompt references, but repository fixtures must
+  stay tiny and must not contain private prompts, model weights, generated
+  artifacts, or copied external runtime state.
+- The plan must consume an existing queued or running 15.1 job snapshot and
+  report deterministic `would_materialize`, `prompt_envelope_hash`, and
+  structured `blocked_reasons` without appending the ledger, writing prompt
+  files, creating artifact directories, mutating external runtime state,
+  starting a daemon, building GUI/OS/app runtime surfaces, running training,
+  downloading, copying model payloads, or performing generation.
+- Output: prompt-envelope contract doc, helper, tiny fixture, validator, and
+  regression-gate entry.
+- Validation: validator confirms hash binding, fixed external root,
+  bounded prompt size, accepted and rejected envelope cases, no fixture
+  mutation, no payload files, no side effects, and no
+  GUI/OS/app/daemon/supervisor scope.
+
+### 15.12 Runtime Backend Invocation Plan Contract
+
+- Define a no-side-effect backend invocation plan for a runtime job whose
+  latest state is `running` after 15.9 claim planning and whose prompt has a
+  valid 15.11 prompt envelope. This is a planning contract only, not a runner.
+- The plan must bind `job_id`, `claim_token`, `prompt_envelope_hash`,
+  `router_decision`, `adapter_ids`, `backend`, `base_model_id`,
+  `base_model_path_ref`, `cache_policy`, bounded generation settings, and
+  external-only artifact path refs under the fixed runtime state root
+  `/Volumes/Mac/2T训练ai计划/adapter-runtime/runtime-server`.
+- The plan must distinguish supported local backends such as
+  `llama.cpp-c-api` and `flux-mlx-direct`, require mmap/cache intent for
+  disk-resident parameters, reject repo-local model payload refs, and report
+  deterministic `would_invoke`, `invocation_token`, `invocation_plan_hash`,
+  and structured `blocked_reasons`.
+- This task must not invoke a backend, append the ledger, create artifact
+  directories, mutate the external runtime root, start a daemon, build GUI/OS
+  shell/app runtime surfaces, run training, download data/models, copy model
+  payloads, or perform generation.
+- Repository fixtures must remain tiny and must not contain model weights,
+  large adapter payloads, generated artifacts, copied external runtime state,
+  or private prompt text.
+- Output: backend-invocation-plan contract doc, helper, tiny fixture,
+  validator, and regression-gate entry.
+- Validation: validator confirms accepted and rejected invocation plans,
+  fixed external root, prompt-envelope and running-job binding, backend/base/
+  adapter consistency, bounded generation settings, deterministic hashing, no
+  fixture mutation, no payload files, no side effects, and no
+  GUI/OS/app/daemon/supervisor scope.
+
+### 15.13 Runtime Invocation Result Capture Contract
+
+- Define a no-side-effect invocation result capture contract for a runtime job
+  that has a successful 15.12 backend invocation plan and a caller-provided
+  future local backend result. This is result normalization for later ledger
+  completion, not a backend runner.
+- The contract must bind `job_id`, `invocation_token`,
+  `invocation_plan_hash`, `backend`, terminal `status`, bounded `timings`,
+  bounded `resource_snapshot`, external-only `artifact_paths`, and structured
+  `error` under the fixed runtime state root
+  `/Volumes/Mac/2T训练ai计划/adapter-runtime/runtime-server`.
+- It must require terminal statuses compatible with 15.3/15.10, keep raw
+  prompt text and generated text out of the ledger, require external artifact
+  refs under `artifacts/<job_id>/`, reject repo-local model or adapter
+  payload refs, and report deterministic `would_capture`,
+  `result_capture_token`, `result_capture_hash`, completion input metadata,
+  and structured `blocked_reasons`.
+- This task must not invoke a backend, append the ledger, create artifact
+  directories, mutate the external runtime root, start a daemon, build GUI/OS
+  shell/app runtime surfaces, run training, download data/models, copy model
+  payloads, or perform generation.
+- Repository fixtures must remain tiny and must not contain model weights,
+  large adapter payloads, generated artifacts, copied external runtime state,
+  private prompt text, or generated response text.
+- Output: invocation-result-capture contract doc, helper, tiny fixture,
+  validator, and regression-gate entry.
+- Validation: validator confirms accepted and rejected capture cases, 15.12
+  invocation-plan binding, terminal status semantics, fixed external root,
+  bounded timings/resource/artifact metadata, structured error handling,
+  deterministic hashing, no fixture mutation, no payload files, no side
+  effects, and no GUI/OS/app/daemon/supervisor scope.
+
+### 15.14 Runtime Artifact Manifest Contract
+
+- Define a no-side-effect artifact manifest contract for the external
+  artifact refs produced by a future local runner and normalized by the 15.13
+  invocation result capture. This is artifact metadata validation, not an
+  artifact writer, backend runner, ledger appender, daemon, GUI, OS shell, or
+  app runtime.
+- The manifest must bind `job_id`, `result_capture_hash`,
+  `invocation_plan_hash`, `backend`, terminal `status`, fixed external
+  runtime state root
+  `/Volumes/Mac/2T训练ai计划/adapter-runtime/runtime-server`,
+  and the exact `artifact_paths` accepted by 15.13.
+- Each manifest item must use an external-only `path_ref` under
+  `artifacts/<job_id>/`, declare `artifact_kind`, `content_type`,
+  bounded `byte_count`, `sha256`, and `created_at`, and must not inline raw
+  prompt text, generated response text, model weights, adapter payloads, or
+  copied external runtime state.
+- The contract must bound artifact count and total bytes, reject repo-local
+  model or adapter payload refs, reject missing or extra manifest entries
+  relative to the 15.13 capture artifact paths, and report deterministic
+  `would_accept_manifest`, `artifact_manifest_hash`, and structured
+  `blocked_reasons`.
+- This task must not invoke a backend, append the ledger, create artifact
+  files or directories, mutate the external runtime root, start a daemon,
+  build GUI/OS shell/app runtime surfaces, run training, download data/models,
+  copy model payloads, or perform generation.
+- Repository fixtures must remain tiny and must not contain model weights,
+  large adapter payloads, generated artifacts, copied external runtime state,
+  private prompt text, or generated response text.
+- Output: artifact-manifest contract doc, helper, tiny fixture, validator, and
+  regression-gate entry.
+- Validation: validator confirms accepted and rejected manifest cases, 15.13
+  result-capture binding, exact artifact path coverage, fixed external root,
+  bounded artifact metadata, deterministic hashing, no fixture mutation, no
+  payload files, no side effects, and no GUI/OS/app/daemon/supervisor scope.
+
+### 15.15 Runtime Job Audit Snapshot Contract
+
+- Define a no-side-effect runtime job audit snapshot contract for one terminal
+  local runtime job. The snapshot is a deterministic read-only metadata
+  projection across the 15.1 append-only ledger contract, 15.8 readback
+  projection, 15.10 completion plan, 15.11 prompt envelope, 15.12 backend
+  invocation plan, 15.13 invocation result capture, and 15.14 artifact
+  manifest. It is not a backend runner, artifact reader, ledger appender,
+  daemon, GUI, OS shell, app runtime, or supervisor.
+- The snapshot must bind `job_id`, `ledger_seq`, `prompt_hash`,
+  `requested_domains`, `router_decision`, `adapter_ids`, `backend`,
+  `base_model_id`, `base_model_path_ref`, `cache_policy`, terminal `status`,
+  `claim_token`, `completion_plan_hash`, `prompt_envelope_hash`,
+  `invocation_plan_hash`, `result_capture_hash`, `artifact_manifest_hash`,
+  fixed external runtime state root
+  `/Volumes/Mac/2T训练ai计划/adapter-runtime/runtime-server`, and exact
+  `artifact_paths`.
+- The contract must read only caller-provided metadata records or tiny
+  fixtures. It must not open artifact files, read generated response text,
+  read raw prompt text, mmap/load model weights, mmap/load adapter payloads,
+  inspect private prompt bodies, or copy external runtime state into the
+  repository.
+- The snapshot must reject mismatched `job_id`, terminal `status`, `backend`,
+  `prompt_hash`, adapter ids, base model refs, claim token, completion plan
+  hash, prompt envelope hash, invocation plan hash, result capture hash,
+  artifact manifest hash, fixed-root refs, missing or extra chain records,
+  repo-local model or adapter payload refs, and non-external artifact refs.
+- Accepted snapshots must report deterministic `would_accept_snapshot`,
+  `audit_snapshot_hash`, compact `snapshot_metadata`, and structured
+  `blocked_reasons`. The `snapshot_metadata` must contain only hashes, ids,
+  bounded timings/resource summaries, external path refs, and artifact
+  metadata already accepted by 15.14; it must not inline raw prompt text,
+  generated response text, model weights, adapter payloads, payload bytes, or
+  copied external runtime state.
+- This task must not invoke a backend, append the ledger, create artifact
+  files or directories, mutate the external runtime root, start a daemon,
+  build GUI/OS shell/app runtime surfaces, run training, download data/models,
+  copy model payloads, or perform generation.
+- Repository fixtures must remain tiny and must not contain model weights,
+  large adapter payloads, generated artifacts, copied external runtime state,
+  private prompt text, or generated response text.
+- Output: audit-snapshot contract doc, helper, tiny fixture, validator, and
+  regression-gate entry.
+- Validation: validator confirms accepted and rejected audit snapshot cases,
+  complete chain binding from 15.1 through 15.14, fixed external root,
+  deterministic hashing, bounded metadata, no fixture mutation, no payload
+  files, no side effects, and no GUI/OS/app/daemon/supervisor scope.
+
+### 15.16 Runtime Active Working Set Plan Contract
+
+- Define a no-side-effect runtime active working set plan contract for one
+  admitted local runtime job on this single-user local server. The plan turns
+  the 15.15 audit snapshot and indexed runtime metadata into a deterministic
+  list of disk-resident parameter path refs to open later through mmap/cache
+  policy. It is not a model loader, backend runner, artifact reader, ledger
+  appender, daemon, GUI, OS shell, app runtime, or supervisor.
+- The plan must bind `working_set_plan_id`, `job_id`, `created_at`,
+  `audit_snapshot_hash`, `prompt_hash`, `requested_domains`,
+  `router_decision`, `adapter_ids`, `backend`, `base_model_id`,
+  `base_model_path_ref`, `cache_policy`, fixed external runtime state root
+  `/Volumes/Mac/2T训练ai计划/adapter-runtime/runtime-server`,
+  `mmap_policy`, `resident_memory_budget_bytes`, `planned_mmap_bytes`,
+  `planned_resident_bytes`, `load_order`, `working_set_items`,
+  `eviction_candidates`, and structured `blocked_reasons`.
+- `working_set_items` must describe only external path refs and bounded
+  metadata for the base model, selected adapters, experts, or small models:
+  item id, item kind, source index, external `path_ref`, expected byte count,
+  mmap/read mode, attach order, cache key, and compatibility hash. The plan
+  must not inline prompt text, generated response text, model weights, adapter
+  payloads, payload bytes, or copied external runtime state.
+- The contract must reject missing or mismatched 15.15 audit-snapshot fields,
+  repo-local or system-disk payload refs, non-external model/adapter refs,
+  duplicate cache keys, out-of-order attach plans, unbounded mmap bytes,
+  resident-memory budget overflows, and unknown backend/cache policy ids. It
+  must report deterministic `would_accept_working_set_plan`,
+  `working_set_plan_hash`, compact metadata, and structured blocked reasons.
+- This task must not open artifact files, read raw prompt text, read generated
+  response text, mmap/load model weights, mmap/load adapter payloads, invoke a
+  backend, append the ledger, create artifact files or directories, mutate the
+  external runtime root, start a daemon, build GUI/OS shell/app runtime
+  surfaces, run training, download data/models, copy model payloads, or
+  perform generation.
+- Repository fixtures must remain tiny and must not contain model weights,
+  large adapter payloads, generated artifacts, copied external runtime state,
+  private prompt text, or generated response text.
+- Output: active-working-set plan contract doc, helper, tiny fixture,
+  validator, and regression-gate entry.
+- Validation: validator confirms accepted and rejected working set plan cases,
+  15.15 audit-snapshot binding, fixed external root, external-only path refs,
+  bounded mmap/resident memory budgets, deterministic hashing, no fixture
+  mutation, no payload files, no side effects, and no GUI/OS/app/daemon/
+  supervisor scope.
+
 ## Ready Queue
 
 Start with these tasks. They are small and mostly parallel-safe:
@@ -984,7 +1387,64 @@ After 14.5 completes and the read-only test agent reports `TEST_AGENT_PASS`:
 
 After 14.6 completes and the read-only test agent reports `TEST_AGENT_PASS`:
 
-- No implementation task is currently defined in this task tree. The next
-  builder round must first add a small 2T disk-resident adapter-runtime task
-  definition before implementation. Do not backfill completed 14.2 training,
-  retrain existing adapters, or expand into OS/app runtime work.
+- 15.1 Runtime Job Ledger And CLI Contract
+
+After 15.1 completes and the read-only test agent reports `TEST_AGENT_PASS`:
+
+- 15.2 `fluxctl` Read-Only Status/List CLI Skeleton
+
+After 15.2 completes and the read-only test agent reports `TEST_AGENT_PASS`:
+
+- 15.3 Local Runtime Queue State Machine
+
+After 15.3 completes and the read-only test agent reports `TEST_AGENT_PASS`:
+
+- 15.4 Runtime Resource Guardrail Integration
+
+After 15.4 completes and the read-only test agent reports `TEST_AGENT_PASS`:
+
+- 15.5 Runtime State Bootstrap Preflight Contract
+
+After 15.5 completes and the read-only test agent reports `TEST_AGENT_PASS`:
+
+- 15.6 Runtime Job Admission Dry-Run Contract
+
+After 15.6 completes and the read-only test agent reports `TEST_AGENT_PASS`:
+
+- 15.7 Runtime Job Ledger Append Plan Contract
+
+After 15.7 completes and the read-only test agent reports `TEST_AGENT_PASS`:
+
+- 15.8 Runtime Job Ledger Readback Projection Contract
+
+After 15.8 completes and the read-only test agent reports `TEST_AGENT_PASS`:
+
+- 15.9 Runtime Job Claim Plan Contract
+
+After 15.9 completes and the read-only test agent reports `TEST_AGENT_PASS`:
+
+- 15.10 Runtime Job Completion Plan Contract
+
+After 15.10 completes and the read-only test agent reports `TEST_AGENT_PASS`:
+
+- 15.11 Runtime Prompt Envelope Contract
+
+After 15.11 completes and the read-only test agent reports `TEST_AGENT_PASS`:
+
+- 15.12 Runtime Backend Invocation Plan Contract
+
+After 15.12 completes and the read-only test agent reports `TEST_AGENT_PASS`:
+
+- 15.13 Runtime Invocation Result Capture Contract
+
+After 15.13 completes and the read-only test agent reports `TEST_AGENT_PASS`:
+
+- 15.14 Runtime Artifact Manifest Contract
+
+After 15.14 completes and the read-only test agent reports `TEST_AGENT_PASS`:
+
+- 15.15 Runtime Job Audit Snapshot Contract
+
+After 15.15 completes and the read-only test agent reports `TEST_AGENT_PASS`:
+
+- 15.16 Runtime Active Working Set Plan Contract

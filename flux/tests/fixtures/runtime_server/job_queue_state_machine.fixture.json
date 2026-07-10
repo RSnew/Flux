@@ -1,0 +1,142 @@
+{
+  "schema_version": 1,
+  "task_id": "15.3 Local Runtime Queue State Machine",
+  "runtime_state_root": "/Volumes/Mac/2T训练ai计划/adapter-runtime/runtime-server",
+  "scope": {
+    "single_user_local_server": true,
+    "gui": false,
+    "os_shell": false,
+    "daemon_supervisor": false,
+    "app_runtime": false,
+    "training": false,
+    "downloads": false,
+    "generation": false
+  },
+  "states": [
+    "queued",
+    "running",
+    "succeeded",
+    "failed",
+    "cancelled"
+  ],
+  "initial_state": "queued",
+  "terminal_states": [
+    "succeeded",
+    "failed",
+    "cancelled"
+  ],
+  "allowed_transitions": [
+    {
+      "from": "queued",
+      "to": "running",
+      "reason": "worker accepted the queued local runtime job"
+    },
+    {
+      "from": "queued",
+      "to": "failed",
+      "reason": "job failed before execution, such as admission or fixture validation failure"
+    },
+    {
+      "from": "queued",
+      "to": "cancelled",
+      "reason": "job was cancelled before execution"
+    },
+    {
+      "from": "running",
+      "to": "succeeded",
+      "reason": "runtime generation completed and artifacts were referenced externally"
+    },
+    {
+      "from": "running",
+      "to": "failed",
+      "reason": "runtime generation or adapter attach failed"
+    },
+    {
+      "from": "running",
+      "to": "cancelled",
+      "reason": "running job was cancelled by local control plane"
+    }
+  ],
+  "deterministic_paths": [
+    {
+      "name": "success",
+      "statuses": [
+        "queued",
+        "running",
+        "succeeded"
+      ]
+    },
+    {
+      "name": "runtime_failure",
+      "statuses": [
+        "queued",
+        "running",
+        "failed"
+      ]
+    },
+    {
+      "name": "queued_admission_failure",
+      "statuses": [
+        "queued",
+        "failed"
+      ]
+    },
+    {
+      "name": "queued_cancel",
+      "statuses": [
+        "queued",
+        "cancelled"
+      ]
+    },
+    {
+      "name": "running_cancel",
+      "statuses": [
+        "queued",
+        "running",
+        "cancelled"
+      ]
+    }
+  ],
+  "rejected_transitions": [
+    {
+      "from": "queued",
+      "to": "succeeded"
+    },
+    {
+      "from": "running",
+      "to": "queued"
+    },
+    {
+      "from": "succeeded",
+      "to": "running"
+    },
+    {
+      "from": "failed",
+      "to": "running"
+    },
+    {
+      "from": "cancelled",
+      "to": "running"
+    },
+    {
+      "from": "cancelled",
+      "to": "failed"
+    }
+  ],
+  "ledger_append_contract": {
+    "status_update": "append_new_snapshot",
+    "monotonic_field": "ledger_seq",
+    "stable_fields": [
+      "job_id",
+      "created_at",
+      "prompt_hash",
+      "requested_domains",
+      "router_decision",
+      "adapter_ids",
+      "backend",
+      "base_model_id",
+      "base_model_path_ref",
+      "cache_policy"
+    ]
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "record_type": "runtime_server_status",
+  "runtime_state_root": "/Volumes/Mac/2T训练ai计划/adapter-runtime/runtime-server",
+  "server_mode": "single_user_local",
+  "read_only_control_surface": true,
+  "state_files": {
+    "status": "status.json",
+    "job_ledger": "ledger/jobs.jsonl",
+    "adapters": "adapters/index.json",
+    "backends": "backends/index.json",
+    "artifacts": "artifacts/<job_id>/"
+  },
+  "scope": {
+    "gui": false,
+    "os_shell": false,
+    "daemon_supervisor": false,
+    "app_runtime": false,
+    "training": false,
+    "downloads": false,
+    "long_generation": false
+  },
+  "cache": {
+    "policy": "mmap_lru",
+    "active_adapter_bytes": 1728,
+    "resident_adapter_count": 1,
+    "max_active_adapter_bytes": 1048576
+  },
+  "resource_snapshot": {
+    "rss_bytes": 134217728,
+    "mapped_bytes": 67108864,
+    "adapter_cache_bytes": 1728,
+    "base_model_mapped_bytes": 67107136,
+    "disk_free_bytes": 1099511627776
+  }
+}

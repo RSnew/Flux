@@ -116,6 +116,22 @@ predictably.
 - 14.4 Tiny MLX LoRA Runtime-Compatible Payload Preflight.
 - 14.5 Tiny MLX LoRA Direct Generate Smoke.
 - 14.6 Flux MLX Direct Generate Backend Adapter.
+- 15.1 Runtime Job Ledger And CLI Contract.
+- 15.2 `fluxctl` Read-Only Status/List CLI Skeleton.
+- 15.3 Local Runtime Queue State Machine.
+- 15.4 Runtime Resource Guardrail Integration.
+- 15.5 Runtime State Bootstrap Preflight Contract.
+- 15.6 Runtime Job Admission Dry-Run Contract.
+- 15.7 Runtime Job Ledger Append Plan Contract.
+- 15.8 Runtime Job Ledger Readback Projection Contract.
+- 15.9 Runtime Job Claim Plan Contract.
+- 15.10 Runtime Job Completion Plan Contract.
+- 15.11 Runtime Prompt Envelope Contract.
+- 15.12 Runtime Backend Invocation Plan Contract.
+- 15.13 Runtime Invocation Result Capture Contract.
+- 15.14 Runtime Artifact Manifest Contract.
+- 15.15 Runtime Job Audit Snapshot Contract.
+- 15.16 Runtime Active Working Set Plan Contract.
 
 ### In Progress
 
@@ -123,10 +139,8 @@ predictably.
 
 ### Ready
 
-- None in the current task tree after 14.6 `TEST_AGENT_PASS`.
-- Next builder round must first define a small 2T disk-resident adapter-runtime
-  task before implementation. Do not backfill completed 14.2 training, retrain
-  existing adapters, or expand into OS/app runtime work.
+- None currently defined after 15.16 `TEST_AGENT_PASS`; define or select the
+  next small mainline 2T disk-resident runtime task before more builder work.
 
 ### Blocked
 
@@ -134,24 +148,2398 @@ predictably.
 
 ### Latest Test Agent Result
 
-- Task id: 14.6 Flux MLX Direct Generate Backend Adapter.
-- Validation result: `TEST_AGENT_PASS`.
-- Read-only test agent confirmed:
-  - Route-alignment review passed for the 14.6 Flux MLX direct backend adapter.
-  - The builder used the 14.5 direct-generate report as canonical input and
-    added `backend="flux-mlx-direct"` around the existing external 14.1 base
-    and 14.2 adapter.
-  - The run did not retrain, download, convert payloads, copy large model
-    artifacts, write model files to the system disk, or move into OS/app/GUI
-    work.
-  - Base, adapter, cache, log, and manifest paths remained under
-    `/Volumes/Mac/2T训练ai计划/adapter-runtime`.
-  - Test-agent validation covered the 14.5/14.6 command match, report hash,
-    manifest/log hash, offline environment, no llama.cpp fallback detail, and
-    detach cleanup.
-- Next unblocked task: none currently defined in the task tree after 14.6
-  `TEST_AGENT_PASS`; define the next small mainline 2T adapter-runtime task
-  before implementation.
+- Task id: 15.16 Runtime Active Working Set Plan Contract.
+- Validation result: TEST_AGENT_PASS.
+- Result: read-only test agent confirmed route alignment for the current Ready
+  item, 15.16 Runtime Active Working Set Plan Contract, and verified the
+  no-side-effect working-set metadata planning, helper/doc/fixture/validator,
+  regression-gate registration, payload-free fixtures, no out-of-scope paths,
+  fixed external runtime root, no runtime-root mutation, no mmap/load of
+  weights, no backend invocation, and unchanged worktree snapshot.
+- Next unblocked task: None currently defined in Phase 15 after 15.16
+  `TEST_AGENT_PASS`; define or select the next small mainline 2T disk-resident
+  runtime task before more builder work.
+
+### 2026-07-10 Round - 15.16 Test-Agent Pass Sync
+
+- Task id: 15.16 Runtime Active Working Set Plan Contract test-agent pass sync.
+- Artifact paths:
+  - `docs/2t-ai-runtime-progress.md`
+  - `flux/tests/validate_runtime_active_working_set_plan_task.py`
+- Result: read the required goal, Phase 15/Ready Queue, progress status, and
+  latest auto-continue test-agent result before editing. The auto-continue
+  file begins with `TEST_AGENT_PASS` for 15.16, so there is no 15.1 or 15.16
+  failure to repair and this round did not redo the stale 15.1 ledger/CLI
+  contract requested in the prompt.
+- Result: synchronized the top-level progress status from the stale 15.15
+  read-only test-agent result to the 15.16 `TEST_AGENT_PASS` result, marked
+  15.16 done, and recorded that Phase 15 has no currently defined Ready item
+  after 15.16.
+- Result: updated the 15.16 task-definition validator so the regression gate
+  accepts both the historical 15.15-pass/15.16-ready handoff and the current
+  15.16-pass/no-downstream-Ready status. This round did not start a daemon,
+  build GUI/OS/app runtime surfaces, download data/models, run training, copy
+  payloads, append the external ledger, mmap/load weights, invoke a backend,
+  write the fixed external runtime root, read prompt/artifact bodies, or
+  perform generation.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 -m py_compile flux/tests/validate_runtime_active_working_set_plan_task.py flux/tests/validate_regression_gate.py`.
+- Validation result: passed; the updated 15.16 task-definition validator and
+  regression-gate self-check compile.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_active_working_set_plan_task.py`.
+- Validation result: passed; the 15.16 task-definition validator accepts the
+  synced 15.16 `TEST_AGENT_PASS` status and the no-downstream-Ready state.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_active_working_set_plan.py`.
+- Validation result: passed; the completed 15.16 active-working-set contract
+  remains valid.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_job_ledger_contract.py`.
+- Validation result: passed; the 15.1 ledger/CLI contract remains valid after
+  the 15.16 pass sync.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_regression_gate.py`.
+- Validation result: passed; regression gate self-check remains valid.
+- Validation command:
+  `bash -n scripts/validate_2t_adapter_runtime.sh`.
+- Validation result: passed; regression gate shell syntax remains valid.
+- Validation command:
+  `! rg -n "[[:blank:]]$" docs/2t-ai-runtime-progress.md flux/tests/validate_runtime_active_working_set_plan_task.py`.
+- Validation result: passed; no trailing whitespace was found in this round's
+  changed files.
+- Validation command:
+  `git diff --check`.
+- Validation result: passed; active diff has no whitespace errors.
+- Next unblocked task: None currently defined in Phase 15 after 15.16
+  `TEST_AGENT_PASS`; define or select the next small mainline 2T disk-resident
+  runtime task before more builder work.
+
+### 2026-07-10 Round - 15.16 Runtime Active Working Set Plan Contract
+
+- Task id: 15.16 Runtime Active Working Set Plan Contract.
+- Artifact paths:
+  - `docs/runtime-active-working-set-plan.md`
+  - `docs/runtime-job-ledger-and-cli-contract.md`
+  - `flux/runtime_active_working_set_plan.py`
+  - `flux/tests/fixtures/runtime_server/job_active_working_set_plan.fixture.json`
+  - `flux/tests/validate_runtime_active_working_set_plan.py`
+  - `scripts/validate_2t_adapter_runtime.sh`
+  - `flux/tests/validate_regression_gate.py`
+  - `docs/2t-ai-runtime-progress.md`
+- Result: read the required goal, Phase 15/Ready Queue, progress status, and
+  latest auto-continue test-agent result before editing. The auto-continue
+  file begins with `TEST_AGENT_PASS` for 15.15 and repository progress shows
+  Ready at 15.16, so this round did not redo the stale 15.1 ledger/CLI
+  contract requested in the prompt.
+- Result: implemented the 15.16 active-working-set plan contract as a doc,
+  helper, tiny fixture, and validator. The helper consumes one accepted 15.15
+  audit plan plus caller-provided runtime indexes and validates a candidate
+  working-set plan for external-only base-model and selected-adapter path refs,
+  read-only mmap/cache policy, load order, unique cache keys, bounded mmap
+  bytes, bounded resident-memory budget, and deterministic
+  `working_set_plan_hash`.
+- Result: registered the 15.16 validator in the regression gate and linked the
+  active-working-set contract from the 15.1 runtime ledger/CLI contract. This
+  round did not start a daemon, build GUI/OS/app runtime surfaces, download
+  data/models, run training, copy payloads, append the external ledger,
+  mmap/load weights, invoke a backend, read prompt/artifact bodies, or perform
+  generation.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 -m py_compile flux/runtime_active_working_set_plan.py flux/tests/validate_runtime_active_working_set_plan.py flux/tests/validate_runtime_active_working_set_plan_task.py flux/tests/validate_regression_gate.py`.
+- Validation result: passed; the new 15.16 helper, validator, task-definition
+  validator, and gate self-check compile.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 -m json.tool flux/tests/fixtures/runtime_server/job_active_working_set_plan.fixture.json >/dev/null`.
+- Validation result: passed; the tiny 15.16 fixture parses as valid JSON.
+- Validation command:
+  `bash -n scripts/validate_2t_adapter_runtime.sh`.
+- Validation result: passed; regression gate shell syntax remains valid.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_active_working_set_plan.py`.
+- Validation result: passed; accepted and rejected 15.16 working-set plans are
+  deterministic, 15.15-audit-bound, fixed-root, external-ref-only,
+  bounded-mmap, bounded-resident-memory, raw-text-free, payload-free,
+  side-effect-free, and regression-gate registered.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_job_audit_snapshot.py`.
+- Validation result: passed; the completed 15.15 audit-snapshot contract
+  remains valid after adding the active-working-set consumer.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_active_working_set_plan_task.py`.
+- Validation result: passed; the 15.16 task-definition gate remains valid
+  after implementing the contract.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_job_ledger_contract.py`.
+- Validation result: passed; the 15.1 ledger/CLI contract remains valid after
+  linking 15.16.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_regression_gate.py`.
+- Validation result: passed; regression gate self-check includes the 15.16
+  active-working-set validator.
+- Validation command:
+  `! rg -n "[[:blank:]]$" docs/runtime-active-working-set-plan.md docs/runtime-job-ledger-and-cli-contract.md docs/2t-ai-runtime-progress.md flux/runtime_active_working_set_plan.py flux/tests/fixtures/runtime_server/job_active_working_set_plan.fixture.json flux/tests/validate_runtime_active_working_set_plan.py scripts/validate_2t_adapter_runtime.sh flux/tests/validate_regression_gate.py`.
+- Validation result: passed; no trailing whitespace was found in the 15.16
+  files.
+- Validation command:
+  `git diff --check`.
+- Validation result: passed; active diff has no whitespace errors.
+- Next unblocked task: run the read-only test agent for 15.16 Runtime Active
+  Working Set Plan Contract. After `TEST_AGENT_PASS`, define or select the
+  next small mainline 2T disk-resident runtime task; do not expand into
+  OS/app/GUI work.
+
+### 2026-07-10 Round - 15.15 Test-Agent Pass Sync And 15.16 Task Definition
+
+- Task id: 15.15 Runtime Job Audit Snapshot Contract test-agent pass sync and
+  15.16 Runtime Active Working Set Plan Contract definition.
+- Artifact paths:
+  - `docs/2t-ai-runtime-task-breakdown.md`
+  - `docs/2t-ai-runtime-progress.md`
+  - `flux/tests/validate_runtime_active_working_set_plan_task.py`
+  - `scripts/validate_2t_adapter_runtime.sh`
+  - `flux/tests/validate_regression_gate.py`
+- Result: read the required goal, Phase 15/Ready Queue, progress status, and
+  latest auto-continue test-agent result before editing. The auto-continue
+  file begins with `TEST_AGENT_PASS` for 15.15, so this round did not redo the
+  stale 15.1 ledger/CLI contract requested in the prompt.
+- Result: synchronized the top-level progress status from the stale 15.14
+  read-only test-agent result to the 15.15 `TEST_AGENT_PASS` result, and
+  advanced Ready to `15.16 Runtime Active Working Set Plan Contract`.
+- Result: defined 15.16 as a no-side-effect runtime active working set plan
+  contract for one admitted local runtime job. It keeps the mainline on the
+  2T disk-resident parameter pool by planning external-only base model,
+  adapter, expert, and small-model path refs plus bounded mmap/cache budgets;
+  it does not start a daemon, build GUI/OS/app runtime surfaces, download
+  data/models, run training, copy payloads, append the external ledger, mmap
+  weights, or perform generation.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 -m py_compile flux/tests/validate_runtime_active_working_set_plan_task.py flux/tests/validate_runtime_job_audit_snapshot_task.py flux/tests/validate_regression_gate.py`.
+- Validation result: passed; the new 15.16 task-definition validator and
+  existing gate validators compile.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_active_working_set_plan_task.py`.
+- Validation result: passed; Phase 15 exposes 15.16 after 15.15
+  `TEST_AGENT_PASS`, progress is synced to the 15.15 pass, and the regression
+  gate includes the 15.16 task-definition validator.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_job_audit_snapshot_task.py`.
+- Validation result: passed; the completed 15.15 task definition remains
+  valid after adding the 15.16 dependency gate.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_job_audit_snapshot.py`.
+- Validation result: passed; the completed 15.15 audit-snapshot contract
+  remains valid after defining 15.16.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_job_ledger_contract.py`.
+- Validation result: passed; the 15.1 ledger/CLI contract remains valid after
+  the 15.16 task definition.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_regression_gate.py`.
+- Validation result: passed; regression gate self-check includes the 15.16
+  task-definition validator.
+- Validation command:
+  `bash -n scripts/validate_2t_adapter_runtime.sh`.
+- Validation result: passed; regression gate shell syntax remains valid.
+- Validation command:
+  `! rg -n "[[:blank:]]$" docs/2t-ai-runtime-task-breakdown.md docs/2t-ai-runtime-progress.md flux/tests/validate_runtime_active_working_set_plan_task.py scripts/validate_2t_adapter_runtime.sh flux/tests/validate_regression_gate.py`.
+- Validation result: passed; no trailing whitespace was found in the 15.16
+  task-definition files.
+- Validation command:
+  `git diff --check`.
+- Validation result: passed; active diff has no whitespace errors.
+- Next unblocked task: 15.16 Runtime Active Working Set Plan Contract.
+
+### 2026-07-10 Round - 15.15 Runtime Job Audit Snapshot Contract
+
+- Task id: 15.15 Runtime Job Audit Snapshot Contract.
+- Artifact paths:
+  - `docs/runtime-job-audit-snapshot.md`
+  - `docs/runtime-job-ledger-and-cli-contract.md`
+  - `flux/runtime_job_audit_snapshot.py`
+  - `flux/tests/fixtures/runtime_server/job_audit_snapshot.fixture.json`
+  - `flux/tests/validate_runtime_job_audit_snapshot.py`
+  - `scripts/validate_2t_adapter_runtime.sh`
+  - `flux/tests/validate_regression_gate.py`
+  - `docs/2t-ai-runtime-progress.md`
+- Result: read the required goal, Phase 15/Ready Queue, progress status, and
+  latest auto-continue test-agent result before editing. The auto-continue
+  file begins with `TEST_AGENT_PASS` for 15.14 and the repository Ready item
+  is 15.15, so this round did not redo the stale 15.1 ledger/CLI contract
+  requested in the prompt.
+- Result: implemented the 15.15 audit-snapshot contract as a doc, helper, tiny
+  fixture, and validator. The helper validates only caller-provided metadata
+  records for one terminal local runtime job and binds the 15.1 ledger
+  snapshot, 15.8 final readback projection, 15.10 completion plan, 15.11
+  prompt envelope, 15.12 backend invocation plan, 15.13 result capture, and
+  15.14 artifact manifest without reading raw prompts, generated response
+  text, artifact bytes, model weights, adapter payloads, or external runtime
+  state payloads.
+- Result: registered the 15.15 validator in the regression gate and linked the
+  audit-snapshot contract from the 15.1 runtime ledger/CLI contract. This
+  round did not start a daemon, build GUI/OS/app runtime surfaces, download
+  data/models, run training, copy payloads, append the external ledger, or
+  perform generation.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 -m py_compile flux/runtime_job_audit_snapshot.py flux/tests/validate_runtime_job_audit_snapshot.py flux/tests/validate_regression_gate.py`.
+- Validation result: passed; the new 15.15 helper, validator, and gate
+  self-check compile.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 -m json.tool flux/tests/fixtures/runtime_server/job_audit_snapshot.fixture.json >/dev/null`.
+- Validation result: passed; the tiny 15.15 fixture parses as valid JSON.
+- Validation command:
+  `bash -n scripts/validate_2t_adapter_runtime.sh`.
+- Validation result: passed; regression gate shell syntax remains valid.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_job_audit_snapshot.py`.
+- Validation result: passed; accepted and rejected 15.15 audit snapshots are
+  deterministic, chain-bound from 15.1 through 15.14, fixed-root,
+  payload-free, raw-text-free, side-effect-free, and regression-gate
+  registered.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_artifact_manifest.py`.
+- Validation result: passed; the completed 15.14 artifact-manifest contract
+  remains valid after adding the audit-snapshot consumer.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_invocation_result_capture.py`.
+- Validation result: passed; the completed 15.13 result-capture contract
+  remains valid after adding the audit-snapshot consumer.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_job_completion_plan.py`.
+- Validation result: passed; the completed 15.10 completion-plan contract
+  remains valid after adding the audit-snapshot consumer.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_job_ledger_contract.py`.
+- Validation result: passed; the 15.1 ledger/CLI contract remains valid after
+  linking 15.15.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_regression_gate.py`.
+- Validation result: passed; regression gate self-check includes the 15.15
+  audit-snapshot validator.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_job_audit_snapshot_task.py`.
+- Validation result: passed; the 15.15 task-definition gate remains valid
+  after implementing the contract.
+- Validation command:
+  `! rg -n "[[:blank:]]$" docs/runtime-job-audit-snapshot.md docs/runtime-job-ledger-and-cli-contract.md docs/2t-ai-runtime-progress.md flux/runtime_job_audit_snapshot.py flux/tests/fixtures/runtime_server/job_audit_snapshot.fixture.json flux/tests/validate_runtime_job_audit_snapshot.py scripts/validate_2t_adapter_runtime.sh flux/tests/validate_regression_gate.py`.
+- Validation result: passed; no trailing whitespace was found in the 15.15
+  files.
+- Validation command:
+  `git diff --check`.
+- Validation result: passed; active diff has no whitespace errors.
+- Next unblocked task: run the read-only test agent for 15.15 Runtime Job
+  Audit Snapshot Contract. After `TEST_AGENT_PASS`, define or select the next
+  small mainline 2T disk-resident runtime task; do not expand into OS/app/GUI
+  work.
+
+### 2026-07-10 Round - 15.14 Test-Agent Pass Sync And 15.15 Task Definition
+
+- Task id: 15.14 Runtime Artifact Manifest Contract test-agent pass sync and
+  15.15 Runtime Job Audit Snapshot Contract definition.
+- Artifact paths:
+  - `docs/2t-ai-runtime-task-breakdown.md`
+  - `docs/2t-ai-runtime-progress.md`
+  - `flux/tests/validate_runtime_job_audit_snapshot_task.py`
+  - `scripts/validate_2t_adapter_runtime.sh`
+  - `flux/tests/validate_regression_gate.py`
+- Result: read the required goal, Phase 15/Ready Queue, progress status, and
+  latest auto-continue test-agent result before editing. The auto-continue
+  file begins with `TEST_AGENT_PASS` for 15.14, so there is no 15.1 or 15.14
+  failure to repair; this round did not redo the stale 15.1 ledger/CLI
+  contract requested in the prompt.
+- Result: synchronized the top-level progress status from the stale 15.13
+  read-only test-agent result to the 15.14 `TEST_AGENT_PASS` result, and
+  advanced Ready to `15.15 Runtime Job Audit Snapshot Contract`.
+- Result: defined 15.15 as a no-side-effect read-only audit snapshot contract
+  for one terminal local runtime job. It binds the 15.1 ledger/readback,
+  completion, prompt-envelope, invocation-plan, result-capture, and
+  artifact-manifest metadata chain without reading prompt text, generated
+  response text, model weights, adapter payloads, artifact bytes, or external
+  runtime state payloads.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 -m py_compile flux/tests/validate_runtime_job_audit_snapshot_task.py flux/tests/validate_runtime_artifact_manifest_task.py flux/tests/validate_regression_gate.py`.
+- Validation result: passed; the new 15.15 task-definition validator and
+  related gate validators compile.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_job_audit_snapshot_task.py`.
+- Validation result: passed; Phase 15 exposes 15.15 after 15.14
+  `TEST_AGENT_PASS`, progress is synced to the 15.14 pass, and the regression
+  gate includes the 15.15 task-definition validator.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_artifact_manifest_task.py`.
+- Validation result: passed; the completed 15.14 task definition remains
+  valid after adding the 15.15 dependency gate.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_artifact_manifest.py`.
+- Validation result: passed; the completed 15.14 artifact-manifest contract
+  remains valid after defining 15.15.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_job_ledger_contract.py`.
+- Validation result: passed; the 15.1 ledger/CLI contract remains valid after
+  the 15.15 task definition.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_regression_gate.py`.
+- Validation result: passed; regression gate self-check includes the 15.15
+  task-definition validator.
+- Validation command:
+  `bash -n scripts/validate_2t_adapter_runtime.sh`.
+- Validation result: passed; regression gate shell syntax remains valid.
+- Validation command:
+  `rg -n "[[:blank:]]$" docs/2t-ai-runtime-task-breakdown.md docs/2t-ai-runtime-progress.md flux/tests/validate_runtime_job_audit_snapshot_task.py scripts/validate_2t_adapter_runtime.sh flux/tests/validate_regression_gate.py`.
+- Validation result: passed; no trailing whitespace was found in the 15.15
+  task-definition files.
+- Validation command:
+  `git diff --check`.
+- Validation result: passed; active diff has no whitespace errors.
+- Next unblocked task: 15.15 Runtime Job Audit Snapshot Contract.
+
+### 2026-07-10 Round - 15.14 Runtime Artifact Manifest Contract
+
+- Task id: 15.14 Runtime Artifact Manifest Contract.
+- Artifact paths:
+  - `docs/runtime-artifact-manifest.md`
+  - `docs/runtime-job-ledger-and-cli-contract.md`
+  - `flux/runtime_artifact_manifest.py`
+  - `flux/tests/fixtures/runtime_server/job_artifact_manifest.fixture.json`
+  - `flux/tests/validate_runtime_artifact_manifest.py`
+  - `scripts/validate_2t_adapter_runtime.sh`
+  - `flux/tests/validate_regression_gate.py`
+- Result: read the required goal, Phase 15/Ready Queue, progress status, and
+  latest auto-continue test-agent result before editing. The auto-continue
+  file begins with `TEST_AGENT_PASS` for 15.13, and repository progress shows
+  15.1 through 15.13 already done with Ready at 15.14, so this round did not
+  redo the stale 15.1 ledger/CLI contract requested in the prompt.
+- Result: implemented the 15.14 artifact manifest contract as doc, helper,
+  tiny fixture, and validator. The helper consumes one successful 15.13 result
+  capture and caller-provided manifest metadata, validates exact
+  `result_capture_hash`, `invocation_plan_hash`, backend, terminal status,
+  fixed-root `artifact_paths`, and non-null artifact item coverage, then emits
+  deterministic `would_accept_manifest`, `artifact_manifest_hash`, accepted
+  metadata, and structured `blocked_reasons`.
+- Result: kept the task bounded to metadata validation only. It does not write
+  artifact files, create directories, append the ledger, invoke a backend,
+  mutate the external runtime root, train, download, copy model payloads, or
+  perform generation.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 -m py_compile flux/runtime_artifact_manifest.py flux/tests/validate_runtime_artifact_manifest.py flux/tests/validate_runtime_artifact_manifest_task.py`.
+- Validation result: passed; the 15.14 helper and validators compile.
+- Validation command:
+  `python3 -m json.tool flux/tests/fixtures/runtime_server/job_artifact_manifest.fixture.json >/tmp/job_artifact_manifest.pretty`.
+- Validation result: passed; the tiny 15.14 fixture parses as valid JSON.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_artifact_manifest.py`.
+- Validation result: passed; accepted and rejected 15.14 manifests are
+  deterministic, 15.13-bound, fixed-root, exact-artifact-path-covered,
+  bounded, payload-free, no-side-effect, and regression-gate registered.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_artifact_manifest_task.py`.
+- Validation result: passed; the 15.14 task-definition validator remains
+  valid after implementing the contract.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_invocation_result_capture.py`.
+- Validation result: passed; the completed 15.13 result-capture contract
+  remains compatible with the 15.14 manifest consumer.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_job_ledger_contract.py`.
+- Validation result: passed; the 15.1 ledger/CLI contract remains valid after
+  linking 15.14.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_regression_gate.py`.
+- Validation result: passed; regression gate self-check includes the 15.14
+  artifact-manifest validator.
+- Validation command:
+  `bash -n scripts/validate_2t_adapter_runtime.sh`.
+- Validation result: passed; regression gate shell syntax remains valid.
+- Validation command:
+  `rg -n "[[:blank:]]$" docs/runtime-artifact-manifest.md docs/runtime-job-ledger-and-cli-contract.md flux/runtime_artifact_manifest.py flux/tests/validate_runtime_artifact_manifest.py flux/tests/fixtures/runtime_server/job_artifact_manifest.fixture.json scripts/validate_2t_adapter_runtime.sh flux/tests/validate_regression_gate.py`.
+- Validation result: passed; no trailing whitespace was found in the 15.14
+  artifact manifest files.
+- Validation command:
+  `git diff --check`.
+- Validation result: passed; active diff has no whitespace errors.
+- Next unblocked task: run the read-only test agent for 15.14 Runtime Artifact
+  Manifest Contract. After `TEST_AGENT_PASS`, define the next small Phase 15
+  local runtime control-plane task without expanding into OS/app/GUI/daemon/
+  supervisor work.
+
+### 2026-07-10 Round - 15.13 Test-Agent Pass Sync And 15.14 Task Definition
+
+- Task id: 15.13 Runtime Invocation Result Capture Contract test-agent pass
+  sync and 15.14 Runtime Artifact Manifest Contract definition.
+- Artifact paths:
+  - `docs/2t-ai-runtime-task-breakdown.md`
+  - `docs/2t-ai-runtime-progress.md`
+  - `flux/tests/validate_runtime_artifact_manifest_task.py`
+  - `scripts/validate_2t_adapter_runtime.sh`
+  - `flux/tests/validate_regression_gate.py`
+- Result: read the required goal, Phase 15/Ready Queue, progress status, and
+  latest auto-continue test-agent result before editing. The auto-continue
+  file begins with `TEST_AGENT_PASS` for 15.13, while this prompt's 15.1 Ready
+  Queue note is stale relative to repository progress, so this round did not
+  redo 15.1 through 15.13 implementation work.
+- Result: synchronized the progress top-level Latest Test Agent Result from
+  the stale 15.12 entry to the 15.13 `TEST_AGENT_PASS` result recorded by the
+  read-only test agent, and advanced Ready to the next small Phase 15 local
+  runtime control-plane task.
+- Result: defined 15.14 Runtime Artifact Manifest Contract as a
+  no-side-effect artifact metadata contract. The next task must bind external
+  artifact refs accepted by 15.13 to `job_id`, `result_capture_hash`,
+  `invocation_plan_hash`, backend, terminal status, bounded per-artifact
+  metadata, checksums, and the fixed external runtime root without inlining raw
+  prompt text, generated response text, model weights, adapter payloads, or
+  copied external runtime state.
+- Result: kept scope limited to docs/task definition and a task-definition
+  validator for the 2T disk-resident adapter runtime control plane. This round
+  did not invoke a backend, append ledgers, create artifact files or
+  directories, mutate the external runtime root, start a daemon, build GUI/OS
+  shell/app runtime surfaces, run training, download data or models, copy
+  model payloads, or perform generation.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 -m py_compile flux/tests/validate_runtime_artifact_manifest_task.py`.
+- Validation result: passed; the 15.14 task-definition validator compiles.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_artifact_manifest_task.py`.
+- Validation result: passed; Phase 15 exposes 15.14 after 15.13
+  `TEST_AGENT_PASS`, progress records the pass sync, and the regression gate
+  registers the task-definition validator.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_invocation_result_capture.py`.
+- Validation result: passed; the completed 15.13 invocation-result capture
+  contract remains valid after defining 15.14.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_invocation_result_capture_task.py`.
+- Validation result: passed; the 15.13 task-definition validator remains
+  valid after adding the 15.14 dependency gate.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_regression_gate.py`.
+- Validation result: passed; regression gate self-check includes the 15.14
+  task-definition validator.
+- Validation command: `bash -n scripts/validate_2t_adapter_runtime.sh`.
+- Validation result: passed; regression gate shell syntax remains valid.
+- Validation command:
+  `rg -n "15\\.14 Runtime Artifact Manifest Contract|After 15\\.13 completes|Task id: 15\\.13 Runtime Invocation Result Capture Contract|TEST_AGENT_PASS" docs/2t-ai-runtime-task-breakdown.md docs/2t-ai-runtime-progress.md`.
+- Validation result: passed; task tree and progress expose the 15.14 Ready
+  item and record the 15.13 test-agent pass.
+- Validation command:
+  `rg -n "[[:blank:]]$" docs/2t-ai-runtime-task-breakdown.md docs/2t-ai-runtime-progress.md flux/tests/validate_runtime_artifact_manifest_task.py scripts/validate_2t_adapter_runtime.sh flux/tests/validate_regression_gate.py`.
+- Validation result: passed; `rg` returned no matches for trailing
+  whitespace.
+- Validation command: `git diff --check`.
+- Validation result: passed; tracked-diff whitespace checks are clean.
+- Next unblocked task: 15.14 Runtime Artifact Manifest Contract.
+
+### 2026-07-10 Round - 15.13 Runtime Invocation Result Capture Contract
+
+- Task id: 15.13 Runtime Invocation Result Capture Contract.
+- Artifact paths:
+  - `docs/runtime-invocation-result-capture.md`
+  - `docs/runtime-job-ledger-and-cli-contract.md`
+  - `flux/runtime_invocation_result_capture.py`
+  - `flux/tests/fixtures/runtime_server/job_invocation_result_capture.fixture.json`
+  - `flux/tests/validate_runtime_invocation_result_capture.py`
+  - `scripts/validate_2t_adapter_runtime.sh`
+  - `flux/tests/validate_regression_gate.py`
+  - `docs/2t-ai-runtime-progress.md`
+- Result: read the required goal, Phase 15/Ready Queue, progress status, and
+  latest auto-continue test-agent result before editing. The auto-continue
+  file begins with `TEST_AGENT_PASS` for 15.13 task definition, and repository
+  progress shows 15.1 through 15.12 already done with Ready at 15.13, so this
+  round did not redo stale 15.1 ledger/CLI work.
+- Result: added a no-side-effect invocation result capture helper, contract
+  doc, tiny fixture, and validator. The helper consumes a successful 15.12
+  backend invocation plan plus caller-provided backend result metadata, then
+  emits deterministic `would_capture`, `result_capture_token`,
+  `result_capture_hash`, and 15.10-compatible completion input metadata.
+- Result: enforced exact binding to `job_id`, `invocation_token`,
+  `invocation_plan_hash`, and `backend`; accepted only terminal `succeeded`,
+  `failed`, or `cancelled` statuses; bounded timings and resource snapshots;
+  required fixed-root external artifact refs under `artifacts/<job_id>/`
+  with failed/cancelled captures preserving log and metrics refs; and rejected
+  raw prompt/generated text fields plus repo-local model or adapter payload
+  refs.
+- Result: registered the validator in the regression gate. This round did not
+  invoke a backend, append the ledger, create artifact directories, mutate the
+  external runtime state root, start a daemon, build GUI/OS shell/app runtime
+  surfaces, run training, download data or models, copy model payloads, or
+  perform generation.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 -m py_compile flux/runtime_invocation_result_capture.py flux/tests/validate_runtime_invocation_result_capture.py`.
+- Validation result: passed; the 15.13 helper and validator compile.
+- Validation command:
+  `python3 -m json.tool flux/tests/fixtures/runtime_server/job_invocation_result_capture.fixture.json >/tmp/job_invocation_result_capture.pretty`.
+- Validation result: passed; the tiny 15.13 fixture parses as valid JSON.
+- Validation command: `bash -n scripts/validate_2t_adapter_runtime.sh`.
+- Validation result: passed; regression gate shell syntax remains valid.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_invocation_result_capture.py`.
+- Validation result: passed; accepted and rejected 15.13 captures are
+  deterministic, fixed-root, 15.12-bound, terminal-status-compatible,
+  payload-free, raw-text-free, and no-side-effect.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_backend_invocation_plan.py`.
+- Validation result: passed; the completed 15.12 backend-invocation plan
+  remains valid after adding 15.13 result capture.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_job_completion_plan.py`.
+- Validation result: passed; the completed 15.10 completion-plan contract
+  remains compatible with the 15.13 completion input metadata.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_invocation_result_capture_task.py`.
+- Validation result: passed; the 15.13 task-definition validator still passes
+  after the implementation.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_regression_gate.py`.
+- Validation result: passed; regression gate self-check includes the 15.13
+  result-capture validator.
+- Validation command: `git diff --check`.
+- Validation result: passed; tracked-diff whitespace checks are clean.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_invocation_result_capture.py`.
+- Validation result: passed after the progress update; 15.13 capture
+  validation still succeeds.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_invocation_result_capture_task.py`.
+- Validation result: passed after the progress update; the 15.13 task
+  definition validator remains compatible with the updated Ready state.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_regression_gate.py`.
+- Validation result: passed after the progress update; regression gate self
+  check still includes the 15.13 validators.
+- Validation command: `git diff --check`.
+- Validation result: passed after the progress update; tracked-diff whitespace
+  checks remain clean.
+- Validation command:
+  `rg -n "[[:blank:]]$" docs/runtime-invocation-result-capture.md docs/runtime-job-ledger-and-cli-contract.md flux/runtime_invocation_result_capture.py flux/tests/validate_runtime_invocation_result_capture.py flux/tests/fixtures/runtime_server/job_invocation_result_capture.fixture.json scripts/validate_2t_adapter_runtime.sh flux/tests/validate_regression_gate.py`.
+- Validation result: passed; `rg` returned no matches for trailing whitespace.
+- Validation command:
+  `rg -n "[[:blank:]]$" docs/2t-ai-runtime-progress.md docs/runtime-invocation-result-capture.md docs/runtime-job-ledger-and-cli-contract.md flux/runtime_invocation_result_capture.py flux/tests/validate_runtime_invocation_result_capture.py flux/tests/fixtures/runtime_server/job_invocation_result_capture.fixture.json scripts/validate_2t_adapter_runtime.sh flux/tests/validate_regression_gate.py`.
+- Validation result: passed after the progress update; `rg` returned no
+  matches for trailing whitespace.
+- Validation command:
+  `rg -n "write_text|write_bytes|mkdir|rmdir|unlink|rename|replace\(|shutil|open\([^)]*,\s*['\"]w|curl|wget|hf_hub_download|snapshot_download|from_pretrained|mlx_lm|llama-cli|generate\(" flux/runtime_invocation_result_capture.py`.
+- Validation result: passed; `rg` returned no matches for helper-side writes,
+  deletes, downloads, model loading, backend invocation, or generation calls.
+- Next unblocked task: run the read-only test agent for 15.13 Runtime
+  Invocation Result Capture Contract. After `TEST_AGENT_PASS`, define the next
+  small 2T disk-resident runtime task without expanding into OS/app/GUI/
+  daemon/supervisor work.
+
+### 2026-07-10 Round - 15.12 Test-Agent Pass Sync And 15.13 Task Definition
+
+- Task id: 15.12 Runtime Backend Invocation Plan Contract test-agent pass sync
+  and 15.13 task definition.
+- Artifact paths:
+  - `docs/2t-ai-runtime-task-breakdown.md`
+  - `docs/2t-ai-runtime-progress.md`
+  - `flux/tests/validate_runtime_invocation_result_capture_task.py`
+  - `scripts/validate_2t_adapter_runtime.sh`
+  - `flux/tests/validate_regression_gate.py`
+- Result: read the required goal, Phase 15/Ready Queue, progress status, and
+  latest auto-continue test-agent result before editing. The auto-continue
+  file begins with `TEST_AGENT_PASS` for 15.12, so this round did not redo
+  stale 15.1 work and instead advanced the current repository Ready Queue.
+- Result: synchronized the top-level progress status from 15.12 read-only
+  test-agent pending to `TEST_AGENT_PASS` and set Ready to
+  `15.13 Runtime Invocation Result Capture Contract`.
+- Result: defined 15.13 as a no-side-effect invocation result capture
+  contract. The task is scoped to normalizing caller-provided future backend
+  result metadata after a successful 15.12 invocation plan; it is not a
+  backend runner and must not invoke a backend, append the ledger, create
+  artifact directories, mutate the external runtime root, start a daemon,
+  build GUI/OS shell/app runtime surfaces, run training, download data/models,
+  copy model payloads, or perform generation.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 -m py_compile flux/tests/validate_runtime_invocation_result_capture_task.py`.
+- Validation result: passed; the 15.13 task-definition validator compiles.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_invocation_result_capture_task.py`.
+- Validation result: passed; Phase 15 exposes 15.13 after 15.12
+  `TEST_AGENT_PASS`, progress records the pass sync, and the regression gate
+  registers the validator.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_backend_invocation_plan.py`.
+- Validation result: passed; the completed 15.12 backend-invocation plan
+  remains valid after defining 15.13.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_regression_gate.py`.
+- Validation result: passed; regression gate self-check includes the 15.13
+  task-definition validator.
+- Validation command: `bash -n scripts/validate_2t_adapter_runtime.sh`.
+- Validation result: passed; regression gate shell syntax remains valid.
+- Validation command: `git diff --check`.
+- Validation result: passed; tracked-diff whitespace checks are clean.
+- Next unblocked task: 15.13 Runtime Invocation Result Capture Contract.
+
+### 2026-07-10 Round - 15.12 Runtime Backend Invocation Plan Contract
+
+- Task id: 15.12 Runtime Backend Invocation Plan Contract.
+- Artifact paths:
+  - `docs/runtime-backend-invocation-plan.md`
+  - `flux/runtime_backend_invocation_plan.py`
+  - `flux/tests/fixtures/runtime_server/job_backend_invocation_plan.fixture.json`
+  - `flux/tests/validate_runtime_backend_invocation_plan.py`
+  - `docs/runtime-job-ledger-and-cli-contract.md`
+  - `scripts/validate_2t_adapter_runtime.sh`
+  - `flux/tests/validate_regression_gate.py`
+  - `docs/2t-ai-runtime-progress.md`
+- Result: read the required goal, Phase 15/Ready Queue, progress status, and
+  latest auto-continue test-agent result before editing. The auto-continue
+  file begins with `TEST_AGENT_FAIL`, so this round fixed the concrete
+  route-alignment blocker by doing the current repository Ready item, 15.12,
+  instead of continuing stale 15.1 hardening.
+- Result: added a no-side-effect backend invocation plan helper, contract doc,
+  tiny fixture, and validator. The planner consumes a running 15.1 job
+  snapshot, the exact successful 15.9 claim plan that produced that snapshot,
+  a successful 15.11 prompt envelope plan for the same job, bounded generation
+  settings, and external-only artifact refs. It emits deterministic
+  `would_invoke`, `invocation_token`, and `invocation_plan_hash`.
+- Result: distinguished supported local backends `llama.cpp-c-api` and
+  `flux-mlx-direct`, required mmap/cache intent for disk-resident parameters,
+  rejected repo-local model payload refs, and kept all planned artifact paths
+  under `/Volumes/Mac/2T训练ai计划/adapter-runtime/runtime-server`.
+- Result: registered the 15.12 validator in the regression gate and linked the
+  15.12 contract from the 15.1 runtime ledger/CLI contract. This round did not
+  invoke a backend, append the ledger, create artifact directories, mutate the
+  external runtime state root, start a daemon, build GUI/OS shell/app runtime
+  surfaces, run training, download data or models, copy model payloads, or
+  perform generation.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 -m py_compile flux/runtime_backend_invocation_plan.py flux/tests/validate_runtime_backend_invocation_plan.py`.
+- Validation result: passed; the 15.12 helper and validator compile.
+- Validation command:
+  `python3 -m json.tool flux/tests/fixtures/runtime_server/job_backend_invocation_plan.fixture.json >/tmp/job_backend_invocation_plan.pretty`.
+- Validation result: passed; the tiny 15.12 fixture parses as valid JSON.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_backend_invocation_plan.py`.
+- Validation result: passed; accepted/rejected 15.12 invocation plans are
+  deterministic, fixed-root, prompt/claim-bound, mmap/cache-bound,
+  payload-free, and no-side-effect.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_prompt_envelope.py`.
+- Validation result: passed; the completed 15.11 prompt-envelope contract
+  remains valid after the 15.12 invocation-plan addition.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_job_claim_plan.py`.
+- Validation result: passed; the completed 15.9 claim-plan contract remains
+  valid after the 15.12 invocation-plan addition.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_job_ledger_contract.py`.
+- Validation result: passed; the 15.1 ledger/CLI contract remains valid after
+  linking 15.12.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_regression_gate.py`.
+- Validation result: passed; regression gate self-check includes the 15.12
+  validator.
+- Validation command: `bash -n scripts/validate_2t_adapter_runtime.sh`.
+- Validation result: passed; regression gate shell syntax remains valid.
+- Validation command: `git diff --check`.
+- Validation result: passed; tracked-diff whitespace checks are clean.
+- Validation command:
+  `rg -n "[[:blank:]]$" docs/runtime-backend-invocation-plan.md docs/runtime-job-ledger-and-cli-contract.md flux/runtime_backend_invocation_plan.py flux/tests/validate_runtime_backend_invocation_plan.py flux/tests/fixtures/runtime_server/job_backend_invocation_plan.fixture.json scripts/validate_2t_adapter_runtime.sh flux/tests/validate_regression_gate.py`.
+- Validation result: passed; `rg` returned no matches for trailing whitespace.
+- Next unblocked task: run the read-only test agent for 15.12 Runtime Backend
+  Invocation Plan Contract. After `TEST_AGENT_PASS`, define the next small
+  Phase 15 local runtime control-plane task without expanding into OS/app/GUI/
+  daemon/supervisor work.
+
+### 2026-07-10 Round - 15.1 External Ref URI Canonicalization Hardening
+
+- Task id: 15.1 Runtime Job Ledger And CLI Contract external-ref URI
+  canonicalization hardening.
+- Artifact paths:
+  - `docs/runtime-job-ledger-and-cli-contract.md`
+  - `docs/runtime-job-ledger.schema.json`
+  - `flux/tests/fixtures/runtime_server/job_ledger_invalid_external_ref.fixture.jsonl`
+  - `flux/tests/validate_runtime_job_ledger_contract.py`
+  - `docs/2t-ai-runtime-progress.md`
+- Result: read the required goal, Phase 15/Ready Queue, progress status, and
+  latest auto-continue test-agent result before editing. The auto-continue
+  file begins with `TEST_AGENT_PASS` for 15.12 and the repository progress
+  Ready item is 15.12, but this prompt explicitly requested the 15.1 runtime
+  job ledger and CLI contract, so this round stayed limited to a small 15.1
+  contract hardening instead of redoing old runtime backend, training,
+  download, generation, GUI, OS shell, app runtime, daemon, or supervisor work.
+- Result: tightened the 15.1 external runtime reference contract so every
+  non-null external ref must keep `uri` canonical with `relative_path`:
+  `uri == "runtime-state://" + relative_path`. This prevents a ledger snapshot
+  from carrying matching fixed-root metadata while pointing its URI at a
+  different external object.
+- Result: documented the canonical URI rule, added schema description text for
+  the cross-field equality enforced by the validator, and added the tiny
+  negative JSONL fixture
+  `job_ledger_invalid_external_ref.fixture.jsonl`. The repository still stores
+  only docs/schema/fixtures/validator and no model or large adapter payload.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_job_ledger_contract.py`.
+- Validation result: passed; the 15.1 validator accepts the canonical ledger
+  fixture, rejects the mismatched external-ref fixture, confirms required
+  `fluxctl` commands, fixed external root, no model payloads, and regression
+  gate registration.
+- Validation command:
+  `python3 -m json.tool docs/runtime-job-ledger.schema.json >/tmp/runtime-job-ledger.schema.pretty`.
+- Validation result: passed; the 15.1 job ledger schema parses as valid JSON.
+- Validation command:
+  `python3 -m json.tool flux/tests/fixtures/runtime_server/fluxctl_cli_contract.fixture.json >/tmp/fluxctl_cli_contract.pretty`.
+- Validation result: passed; the 15.1 CLI contract fixture still parses as
+  valid JSON.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_fluxctl_cli_skeleton.py`.
+- Validation result: passed; the later read-only `fluxctl` skeleton remains
+  compatible with the hardened 15.1 contract.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_regression_gate.py`.
+- Validation result: passed; regression gate self-check still includes the
+  15.1 validator.
+- Validation command: `bash -n scripts/validate_2t_adapter_runtime.sh`.
+- Validation result: passed; regression gate shell syntax remains valid.
+- Validation command: `git diff --check`.
+- Validation result: passed; no tracked-diff whitespace errors were reported.
+- Validation command:
+  `rg -n "[[:blank:]]$" docs/runtime-job-ledger-and-cli-contract.md docs/runtime-job-ledger.schema.json flux/tests/validate_runtime_job_ledger_contract.py flux/tests/fixtures/runtime_server/job_ledger_invalid_external_ref.fixture.jsonl docs/2t-ai-runtime-progress.md`.
+- Validation result: passed; `rg` returned no matches for trailing whitespace.
+- Next unblocked task: run the read-only test agent for 15.1 Runtime Job
+  Ledger And CLI Contract external-ref URI canonicalization hardening. After
+  `TEST_AGENT_PASS`, continue with the repository Ready item, 15.12 Runtime
+  Backend Invocation Plan Contract, unless a newer prompt overrides the queue.
+
+### 2026-07-10 Round - 15.12 Task Definition Rework
+
+- Task id: define next small Phase 15 local runtime control-plane task.
+- Artifact paths:
+  - `docs/2t-ai-runtime-task-breakdown.md`
+  - `docs/2t-ai-runtime-progress.md`
+- Result: read the required goal, Phase 15/Ready Queue, progress status, and
+  latest auto-continue test-agent result before editing. The auto-continue
+  file begins with `TEST_AGENT_FAIL`, so this round repaired that specific
+  blocker instead of redoing 15.1 or continuing stale Ready Queue work.
+- Result: defined `15.12 Runtime Backend Invocation Plan Contract` as the next
+  small Phase 15 local runtime control-plane task. It is a no-side-effect
+  planning contract that binds a running job, claim token, 15.11 prompt
+  envelope, router decision, adapter ids, backend, base model ref, cache
+  policy, bounded generation settings, and external-only artifact refs before
+  any future local backend invocation.
+- Result: kept scope limited to task-tree/progress docs. This round did not
+  append ledgers, create artifact directories, mutate the external runtime
+  state root, start a daemon, build GUI/OS shell/app runtime surfaces, run
+  training, download data or models, copy model payloads, or perform
+  generation.
+- Validation command:
+  `rg -n "15\\.12 Runtime Backend Invocation Plan Contract|After 15\\.11 completes" docs/2t-ai-runtime-task-breakdown.md`.
+- Validation result: passed; the Phase 15 task tree exposes 15.12 and gates it
+  on 15.11 `TEST_AGENT_PASS`.
+- Validation command:
+  `rg -n "15\\.12 Runtime Backend Invocation Plan Contract|Task id: define next small Phase 15 local runtime control-plane task|TEST_AGENT_FAIL" docs/2t-ai-runtime-progress.md`.
+- Validation result: passed; progress now points Ready at 15.12 and records
+  the latest test-agent failure that this rework addressed.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_prompt_envelope.py`.
+- Validation result: passed; the completed 15.11 prompt-envelope contract
+  remains valid after the 15.12 task definition.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_job_ledger_contract.py`.
+- Validation result: passed; the 15.1 ledger/CLI contract remains valid after
+  the 15.12 task definition.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_regression_gate.py`.
+- Validation result: passed; regression gate self-check remains valid after
+  the task definition update.
+- Validation command: `bash -n scripts/validate_2t_adapter_runtime.sh`.
+- Validation result: passed; regression gate shell syntax remains valid.
+- Validation command: `git diff --check`.
+- Validation result: passed; whitespace checks are clean.
+- Validation command:
+  `rg -n "[[:blank:]]$" docs/2t-ai-runtime-progress.md docs/2t-ai-runtime-task-breakdown.md`.
+- Validation result: passed; `rg` returned no matches for trailing whitespace.
+- Next unblocked task: 15.12 Runtime Backend Invocation Plan Contract.
+
+### 2026-07-10 Round - 15.1 Ledger Sequence Test-Agent Pass Sync
+
+- Task id: 15.1 Runtime Job Ledger And CLI Contract ledger-sequence
+  test-agent pass sync.
+- Artifact paths:
+  - `docs/2t-ai-runtime-progress.md`
+- Result: read the required goal, Phase 15/Ready Queue, progress status, and
+  latest auto-continue test-agent result before editing. The auto-continue
+  file begins with `TEST_AGENT_PASS` for the 15.1 ledger-sequence hardening,
+  so there is no 15.1 failure to repair.
+- Result: synchronized the progress top-level Ready and Latest Test Agent
+  Result sections with the read-only test-agent pass for 15.1
+  ledger-sequence hardening. This round did not redo 15.1 implementation
+  work, did not mutate the external runtime state root, did not start a
+  daemon, did not build GUI/OS/app runtime surfaces, did not run training, did
+  not download data or models, did not copy model payloads, and did not
+  perform generation.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_job_ledger_contract.py`.
+- Validation result: passed; 15.1 contract doc, schema, tiny ledger fixture,
+  CLI fixture, model-payload boundary, worktree scope, and regression-gate
+  registration remain valid after the progress sync.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_regression_gate.py`.
+- Validation result: passed; regression gate self-check still includes the
+  15.1 validator.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 -m json.tool docs/runtime-job-ledger.schema.json >/tmp/runtime-job-ledger.schema.15-1-pass-sync.pretty`.
+- Validation result: passed; the 15.1 job ledger schema parses as valid JSON.
+- Validation command:
+  `rg -n "[[:blank:]]$" docs/2t-ai-runtime-progress.md`.
+- Validation result: passed; `rg` returned no matches for trailing
+  whitespace.
+- Validation command: `git diff --check`.
+- Validation result: passed; tracked-file whitespace checks are clean.
+- Next unblocked task: define the next small Phase 15 local runtime
+  control-plane task without expanding into OS/app/GUI/daemon/supervisor work.
+
+### 2026-07-10 Round - 15.1 Ledger Sequence Contract Hardening
+
+- Task id: 15.1 Runtime Job Ledger And CLI Contract ledger-sequence hardening.
+- Artifact paths:
+  - `docs/runtime-job-ledger-and-cli-contract.md`
+  - `flux/tests/validate_runtime_job_ledger_contract.py`
+  - `docs/2t-ai-runtime-progress.md`
+- Result: read the required goal, Phase 15/Ready Queue, progress status, and
+  latest auto-continue test-agent result before editing. The auto-continue
+  file begins with `TEST_AGENT_PASS` for 15.11, while this prompt's 15.1 Ready
+  Queue note is stale relative to repository progress, so this round did not
+  redo 15.1 through 15.11 implementation work.
+- Result: tightened the 15.1 append-only ledger contract so `ledger_seq` must
+  strictly increase in ledger file order across the entire JSONL stream, not
+  only within one job history. The 15.1 validator now rejects a fixture whose
+  global ledger sequence is duplicated or out of order.
+- Result: kept the work limited to docs/validator/progress for the
+  single-user local 2T runtime control plane. This round did not mutate the
+  external runtime state root, append ledgers, create artifact directories,
+  start a daemon, build GUI/OS shell/app runtime surfaces, run training,
+  download data or models, copy model payloads, or perform generation.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_job_ledger_contract.py`.
+- Validation result: passed; 15.1 contract doc, schema, tiny ledger fixture,
+  CLI fixture, model-payload boundary, worktree scope, and regression-gate
+  registration remain valid with the stricter global sequence check.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 -m json.tool docs/runtime-job-ledger.schema.json >/tmp/runtime-job-ledger.schema.15-1-hardening.pretty`.
+- Validation result: passed; the 15.1 schema parses as valid JSON.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_regression_gate.py`.
+- Validation result: passed; regression gate self-check still includes the
+  15.1 validator.
+- Validation command: `bash -n scripts/validate_2t_adapter_runtime.sh`.
+- Validation result: passed; regression gate shell syntax remains valid.
+- Validation command:
+  `rg -n "[[:blank:]]$" docs/runtime-job-ledger-and-cli-contract.md flux/tests/validate_runtime_job_ledger_contract.py docs/2t-ai-runtime-progress.md`.
+- Validation result: passed; `rg` returned no matches for trailing
+  whitespace.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 -m py_compile flux/tests/validate_runtime_job_ledger_contract.py`.
+- Validation result: passed; the hardened validator compiles.
+- Validation command: `git diff --check`.
+- Validation result: passed; tracked-file whitespace checks are clean.
+- Next unblocked task: run the read-only test agent for 15.1 Runtime Job
+  Ledger And CLI Contract ledger-sequence hardening. After `TEST_AGENT_PASS`,
+  define the next small Phase 15 local runtime control-plane task without
+  expanding into OS/app/GUI/daemon/supervisor work.
+
+### 2026-07-10 Round - 15.11 Runtime Prompt Envelope Contract
+
+- Task id: 15.11 Runtime Prompt Envelope Contract.
+- Artifact paths:
+  - `docs/runtime-prompt-envelope-contract.md`
+  - `flux/runtime_prompt_envelope.py`
+  - `flux/tests/fixtures/runtime_server/job_prompt_envelope.fixture.json`
+  - `flux/tests/validate_runtime_prompt_envelope.py`
+  - `docs/runtime-job-ledger-and-cli-contract.md`
+  - `scripts/validate_2t_adapter_runtime.sh`
+  - `flux/tests/validate_regression_gate.py`
+  - `docs/2t-ai-runtime-progress.md`
+- Result: read the required goal, Phase 15/Ready Queue, progress status, and
+  latest auto-continue test-agent result before editing. The auto-continue
+  file begins with `TEST_AGENT_PASS` for 15.10, while this prompt's 15.1 Ready
+  Queue note is stale relative to repository progress, so this round did not
+  redo 15.1 through 15.10 implementation work.
+- Result: added a no-side-effect prompt envelope helper, contract doc, tiny
+  fixture, and validator. The planner consumes a queued or running 15.1 job
+  snapshot plus inline tiny fixture prompt text/bytes or an external
+  runtime-state prompt reference, binds it to `prompt_hash`,
+  `requested_domains`, `router_decision_id`, `job_id`, bounded prompt size,
+  and the fixed runtime root, then emits deterministic `would_materialize` and
+  `prompt_envelope_hash`.
+- Result: kept ledger snapshots hash-only and kept plan output source-free:
+  accepted plans do not echo raw inline prompt text or inline prompt bytes.
+  This round did not append ledgers, write prompt files, create artifact
+  directories, mutate the external runtime root, start a daemon, build GUI/OS
+  shell/app runtime surfaces, run training, download data or models, copy
+  model payloads, or perform generation.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_prompt_envelope.py`.
+- Validation result: passed; accepted/rejected prompt envelope cases are
+  deterministic, fixed-root, bounded, payload-free, and no-side-effect.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 -m json.tool flux/tests/fixtures/runtime_server/job_prompt_envelope.fixture.json`.
+- Validation result: passed; the 15.11 fixture parses as valid JSON.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_job_ledger_contract.py`.
+- Validation result: passed; the 15.1 ledger/CLI contract remains valid after
+  linking 15.11.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_job_completion_plan.py`.
+- Validation result: passed; the completed 15.10 completion-plan contract
+  remains valid after the 15.11 prompt-envelope addition.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_regression_gate.py`.
+- Validation result: passed; regression gate self-check includes the 15.11
+  validator.
+- Validation command: `bash -n scripts/validate_2t_adapter_runtime.sh`.
+- Validation result: passed; regression gate shell syntax remains valid.
+- Validation command: `git diff --check`.
+- Validation result: passed; whitespace checks are clean.
+- Validation command:
+  `rg -n "[[:blank:]]$" docs/runtime-prompt-envelope-contract.md docs/runtime-job-ledger-and-cli-contract.md flux/runtime_prompt_envelope.py flux/tests/validate_runtime_prompt_envelope.py flux/tests/fixtures/runtime_server/job_prompt_envelope.fixture.json scripts/validate_2t_adapter_runtime.sh flux/tests/validate_regression_gate.py`.
+- Validation result: passed; `rg` returned no matches for trailing
+  whitespace.
+- Next unblocked task: run the read-only test agent for 15.11 Runtime Prompt
+  Envelope Contract. After `TEST_AGENT_PASS`, define the next small Phase 15
+  local runtime control-plane task without expanding into OS/app/GUI/daemon/
+  supervisor work.
+
+### 2026-07-10 Round - 15.10 Test-Agent Pass Sync And 15.11 Task Definition
+
+- Task id: 15.10 Runtime Job Completion Plan Contract test-agent pass sync and
+  15.11 Runtime Prompt Envelope Contract definition.
+- Artifact paths:
+  - `docs/2t-ai-runtime-task-breakdown.md`
+  - `docs/2t-ai-runtime-progress.md`
+- Result: read the required goal, Phase 15/Ready Queue, progress status, and
+  latest auto-continue test-agent result before editing. The auto-continue
+  file begins with `TEST_AGENT_PASS` for 15.10, while this prompt's 15.1 Ready
+  Queue note is stale relative to the repository progress, so this round did
+  not redo 15.1 through 15.10 implementation work.
+- Result: synchronized the progress top-level Latest Test Agent Result from
+  the stale 15.9 entry to the 15.10 `TEST_AGENT_PASS` result recorded by the
+  read-only test agent, and advanced Ready to the next small Phase 15 local
+  runtime control-plane task.
+- Result: defined 15.11 Runtime Prompt Envelope Contract as a no-side-effect
+  prompt materialization contract. The ledger keeps only `prompt_hash`; the
+  next task must bind raw prompt bytes/text or an external prompt ref to that
+  hash, job id, requested domains, router decision id, bounded prompt size, and
+  the fixed external runtime root before any future backend invocation.
+- Result: kept scope limited to docs/task definition for the 2T disk-resident
+  adapter runtime control plane. This round did not append ledgers, write
+  prompt files, create artifact directories, mutate the external runtime root,
+  start a daemon, build GUI/OS shell/app runtime surfaces, run training,
+  download data or models, copy model payloads, or perform generation.
+- Validation command:
+  `rg -n "15\\.11 Runtime Prompt Envelope Contract|After 15\\.10 completes" docs/2t-ai-runtime-task-breakdown.md`.
+- Validation result: passed; the Phase 15 task tree now exposes 15.11 and
+  gates it on 15.10 `TEST_AGENT_PASS`.
+- Validation command:
+  `rg -n "15\\.11 Runtime Prompt Envelope Contract|Task id: 15\\.10 Runtime Job Completion Plan Contract|TEST_AGENT_PASS" docs/2t-ai-runtime-progress.md`.
+- Validation result: passed; progress now points Ready at 15.11 and records
+  the 15.10 test-agent pass.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_job_completion_plan.py`.
+- Validation result: passed; the completed 15.10 completion-plan contract
+  remains valid after the 15.11 task definition.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_job_ledger_contract.py`.
+- Validation result: passed; the 15.1 ledger/CLI contract remains valid after
+  the 15.11 task definition.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_regression_gate.py`.
+- Validation result: passed; regression gate self-check remains valid after
+  the task definition update.
+- Validation command: `bash -n scripts/validate_2t_adapter_runtime.sh`.
+- Validation result: passed; regression gate shell syntax remains valid.
+- Validation command: `git diff --check`.
+- Validation result: passed; whitespace checks are clean.
+- Validation command:
+  `rg -n "[[:blank:]]$" docs/2t-ai-runtime-progress.md docs/2t-ai-runtime-task-breakdown.md`.
+- Validation result: passed; `rg` returned no matches for trailing whitespace.
+- Next unblocked task: 15.11 Runtime Prompt Envelope Contract.
+
+### 2026-07-10 Round - 15.10 Runtime Job Completion Plan Contract
+
+- Task id: 15.10 Runtime Job Completion Plan Contract.
+- Artifact paths:
+  - `docs/runtime-job-completion-plan.md`
+  - `docs/runtime-job-ledger-and-cli-contract.md`
+  - `flux/runtime_job_completion_plan.py`
+  - `flux/tests/fixtures/runtime_server/job_completion_plan.fixture.json`
+  - `flux/tests/validate_runtime_job_completion_plan.py`
+  - `scripts/validate_2t_adapter_runtime.sh`
+  - `flux/tests/validate_regression_gate.py`
+  - `docs/2t-ai-runtime-progress.md`
+- Result: read the required goal, Phase 15/Ready Queue, progress status, and
+  latest auto-continue test-agent result before editing. The auto-continue
+  file begins with `TEST_AGENT_PASS` for 15.9 and the repository Ready item is
+  15.10, so this round did not redo 15.1 through 15.9 despite the stale 15.1
+  Ready Queue note in the prompt.
+- Result: added a no-side-effect runtime job completion-plan helper. It
+  consumes a valid 15.8 readback projection plus caller-provided append-only
+  ledger metadata, requires an explicit running `job_id`, enforces terminal
+  `running` -> `succeeded`, `running` -> `failed`, or `running` ->
+  `cancelled` transitions, and emits deterministic `completion_token`,
+  `snapshot_hash`, and `snapshot_to_append`.
+- Result: added a tiny 15.10 fixture and validator covering accepted
+  succeeded, failed, and cancelled completions plus rejected non-running job,
+  missing failed-job error, succeeded job with error, invalid terminal status,
+  artifact fixed-root mismatch, repo artifact payload ref, unbounded timing,
+  out-of-bounds resource, stale ledger metadata, stale readback projection,
+  invalid readback projection marker, and ledger root mismatch.
+- Result: linked 15.10 from the 15.1 runtime ledger/CLI contract and
+  registered the 15.10 validator in the regression gate. This round did not
+  append the ledger, create artifact directories, mutate the external runtime
+  root, start a daemon, build GUI/OS shell/app runtime surfaces, run training,
+  download data or models, copy model payloads, or perform generation.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 -m py_compile flux/runtime_job_completion_plan.py flux/tests/validate_runtime_job_completion_plan.py`.
+- Validation result: passed; the 15.10 helper and validator compile.
+- Validation command:
+  `python3 -m json.tool flux/tests/fixtures/runtime_server/job_completion_plan.fixture.json`.
+- Validation result: passed; the 15.10 fixture parses as valid JSON.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_job_completion_plan.py`.
+- Validation result: passed; completion plans are deterministic, accepted
+  plans produce terminal snapshots and hashes, rejected plans return structured
+  blocked reasons, inputs and fixtures are not mutated, side effects remain
+  zero, runtime-server fixtures stay tiny and payload-free, and the regression
+  gate includes the 15.10 validator.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_job_ledger_contract.py`.
+- Validation result: passed; the 15.1 ledger/CLI contract remains valid after
+  linking 15.10.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_job_readback_projection.py`.
+- Validation result: passed; the 15.8 readback projection remains valid after
+  adding the completion planner.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_job_claim_plan.py`.
+- Validation result: passed; the 15.9 claim-plan contract remains valid after
+  adding the completion planner.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_regression_gate.py`.
+- Validation result: passed; regression gate self-check includes the 15.10
+  validator.
+- Validation command: `bash -n scripts/validate_2t_adapter_runtime.sh`.
+- Validation result: passed; regression gate shell syntax is valid.
+- Validation command: `git diff --check`.
+- Validation result: passed; whitespace checks are clean.
+- Validation command:
+  `bash -lc '! rg -n "[[:blank:]]$" docs/runtime-job-completion-plan.md docs/runtime-job-ledger-and-cli-contract.md flux/runtime_job_completion_plan.py flux/tests/fixtures/runtime_server/job_completion_plan.fixture.json flux/tests/validate_runtime_job_completion_plan.py scripts/validate_2t_adapter_runtime.sh flux/tests/validate_regression_gate.py'`.
+- Validation result: passed; `rg` returned no matches for trailing whitespace.
+- Validation command:
+  `find flux/tests/fixtures/runtime_server -type f -size +256k -print`.
+- Validation result: passed; no runtime-server fixture exceeds the tiny
+  fixture size guard.
+- Validation command: `find flux -name __pycache__ -type d -print`.
+- Validation result: passed; no `__pycache__` directories were found.
+- Validation scope note: intentionally did not run the full historical
+  regression gate to avoid repeating old 8.4/9.3/10.x/11.x/12.1/13.x/14.x
+  runtime and training work in this completion-plan round.
+- Next unblocked task: run the read-only test agent for 15.10 Runtime Job
+  Completion Plan Contract. After `TEST_AGENT_PASS`, define the next small
+  mainline 2T disk-resident runtime task without expanding into OS/app/GUI/
+  daemon/supervisor work.
+
+### 2026-07-10 Round - 15.9 Test-Agent Pass Sync And 15.10 Task Definition
+
+- Task id: 15.9 Runtime Job Claim Plan Contract test-agent pass sync and
+  15.10 Runtime Job Completion Plan Contract definition.
+- Artifact paths:
+  - `docs/2t-ai-runtime-task-breakdown.md`
+  - `docs/2t-ai-runtime-progress.md`
+- Result: read the required goal, Phase 15/Ready Queue, progress status, and
+  latest auto-continue test-agent result before editing. The auto-continue
+  file begins with `TEST_AGENT_PASS` for 15.9, while this prompt's 15.1 Ready
+  Queue note is stale relative to the repository progress, so this round did
+  not redo 15.1 through 15.9 implementation work.
+- Result: synchronized the progress top-level Latest Test Agent Result from
+  the stale 15.9 `TEST_AGENT_FAIL` entry to the 15.9 `TEST_AGENT_PASS` result
+  recorded by the read-only test agent, and advanced Ready to the next small
+  Phase 15 local runtime control-plane task.
+- Result: defined 15.10 Runtime Job Completion Plan Contract as a
+  no-side-effect terminal-snapshot planning task for `running` jobs, bounded to
+  docs/helper/fixture/validator work. It remains within the single-user local
+  runtime control plane and does not append ledgers, mutate external runtime
+  state, create artifact directories, start a daemon, build GUI/OS/app runtime
+  surfaces, run training, download data/models, copy model payloads, or perform
+  generation.
+- Validation command:
+  `rg -n "15\\.10 Runtime Job Completion Plan Contract|Task id: 15\\.9 Runtime Job Claim Plan Contract|TEST_AGENT_PASS" docs/2t-ai-runtime-progress.md docs/2t-ai-runtime-task-breakdown.md`.
+- Validation result: passed; progress now points Ready at 15.10, records the
+  15.9 `TEST_AGENT_PASS`, and the task tree gates 15.10 on 15.9
+  `TEST_AGENT_PASS`.
+- Validation command: `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_regression_gate.py`.
+- Validation result: passed; regression gate self-check remains valid after
+  the task definition update.
+- Validation command: `bash -n scripts/validate_2t_adapter_runtime.sh`.
+- Validation result: passed; regression gate shell syntax remains valid.
+- Validation command: `git diff --check`.
+- Validation result: passed; whitespace checks are clean.
+- Validation command:
+  `rg -n "[[:blank:]]$" docs/2t-ai-runtime-progress.md docs/2t-ai-runtime-task-breakdown.md`.
+- Validation result: passed; `rg` returned no matches for trailing whitespace.
+- Next unblocked task: 15.10 Runtime Job Completion Plan Contract.
+
+### 2026-07-10 Round - 15.9 Stale Readback Projection Rework
+
+- Task id: 15.9 Runtime Job Claim Plan Contract rework for test-agent
+  `TEST_AGENT_FAIL`.
+- Artifact paths:
+  - `docs/runtime-job-claim-plan.md`
+  - `docs/runtime-job-ledger-and-cli-contract.md`
+  - `docs/2t-ai-runtime-task-breakdown.md`
+  - `flux/runtime_job_claim_plan.py`
+  - `flux/tests/fixtures/runtime_server/job_claim_plan.fixture.json`
+  - `flux/tests/validate_runtime_job_claim_plan.py`
+  - `docs/2t-ai-runtime-progress.md`
+- Result: read the required goal, Phase 15/Ready Queue, progress status, and
+  latest auto-continue test-agent result before editing. The auto-continue
+  file begins with `TEST_AGENT_FAIL` for 15.9, so this round repaired that
+  specific claim-plan blocker instead of advancing the Ready Queue or redoing
+  15.1 through 15.8.
+- Result: changed `plan_runtime_job_claim()` to require exact synchronization
+  between caller metadata `current_max_ledger_seq` and the maximum
+  `ledger_seq` in the 15.8 readback projection. Metadata behind the projection
+  still reports `ledger_metadata_stale`; metadata newer than the projection now
+  reports `readback_projection_stale` and does not claim.
+- Result: added the tiny fixture case
+  `reject_stale_readback_projection_with_newer_ledger_metadata` with
+  `current_max_ledger_seq: 5` against projection max `ledger_seq: 4`, and
+  hardened the validator to require that case and exact blocked details.
+- Result: updated the 15.9 claim-plan doc, the 15.1 ledger/CLI contract summary,
+  and the Phase 15 task tree to document the exact projection/metadata sync
+  requirement. This rework did not append a ledger, mutate external runtime
+  state, create artifact directories, start a daemon, build GUI/OS/app runtime
+  surfaces, run training, download data/models, copy model payloads, or perform
+  generation.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 -m py_compile flux/runtime_job_claim_plan.py flux/tests/validate_runtime_job_claim_plan.py`.
+- Validation result: passed; the 15.9 helper and validator compile.
+- Validation command:
+  `python3 -m json.tool flux/tests/fixtures/runtime_server/job_claim_plan.fixture.json`.
+- Validation result: passed; the updated 15.9 fixture parses as valid JSON and
+  includes the stale-readback rejection case.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_job_claim_plan.py`.
+- Validation result: passed; the claim planner now rejects
+  `current_max_ledger_seq > projection_max_ledger_seq` with
+  `readback_projection_stale` and still passes accepted/rejected claim cases.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_job_readback_projection.py`.
+- Validation result: passed; the 15.8 readback projection contract remains
+  valid after the 15.9 rework.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_job_ledger_append_plan.py`.
+- Validation result: passed; the 15.7 append-plan contract remains valid after
+  the 15.9 rework.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_job_ledger_contract.py`.
+- Validation result: passed; the 15.1 ledger/CLI contract remains valid after
+  documenting the 15.9 sync requirement.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_regression_gate.py`.
+- Validation result: passed; regression gate self-check still includes the 15.9
+  validator.
+- Validation command: `bash -n scripts/validate_2t_adapter_runtime.sh`.
+- Validation result: passed; regression gate shell syntax remains valid.
+- Validation command: `git diff --check`.
+- Validation result: passed; whitespace checks are clean.
+- Validation command:
+  `rg -n "[[:blank:]]$" docs/runtime-job-claim-plan.md docs/runtime-job-ledger-and-cli-contract.md docs/2t-ai-runtime-task-breakdown.md flux/runtime_job_claim_plan.py flux/tests/fixtures/runtime_server/job_claim_plan.fixture.json flux/tests/validate_runtime_job_claim_plan.py docs/2t-ai-runtime-progress.md`.
+- Validation result: passed; `rg` returned no matches for trailing whitespace.
+- Validation command: `find flux -name __pycache__ -type d -print`.
+- Validation result: passed; no `__pycache__` directories were found.
+- Validation command:
+  `find flux/tests/fixtures/runtime_server -type f -size +256k -print`.
+- Validation result: passed; no runtime-server fixture exceeds the tiny fixture
+  guard.
+- Next unblocked task: rerun the read-only test agent for 15.9 Runtime Job
+  Claim Plan Contract. After `TEST_AGENT_PASS`, define the next small Phase 15
+  runtime control-plane task.
+
+### 2026-07-10 Round - 15.9 Runtime Job Claim Plan Contract
+
+- Task id: 15.9 Runtime Job Claim Plan Contract.
+- Artifact paths:
+  - `docs/runtime-job-claim-plan.md`
+  - `docs/runtime-job-ledger-and-cli-contract.md`
+  - `flux/runtime_job_claim_plan.py`
+  - `flux/tests/fixtures/runtime_server/job_claim_plan.fixture.json`
+  - `flux/tests/validate_runtime_job_claim_plan.py`
+  - `scripts/validate_2t_adapter_runtime.sh`
+  - `flux/tests/validate_regression_gate.py`
+  - `docs/2t-ai-runtime-progress.md`
+- Result: read the required goal, Phase 15/Ready Queue, progress status, and
+  latest auto-continue test-agent result before editing. The auto-continue
+  file begins with `TEST_AGENT_PASS` for 15.8 and repository status shows 15.9
+  ready, so this round did not redo 15.1, 15.2, 15.3, 15.4, 15.5, 15.6, 15.7,
+  or 15.8 implementation work despite the stale 15.1 note in the prompt.
+- Result: added a no-side-effect runtime job claim-plan helper. It consumes a
+  valid 15.8 readback projection plus caller-provided append-only ledger
+  metadata, supports deterministic oldest queued selection and explicit
+  `job_id` selection, enforces `queued` -> `running`, computes
+  `next_ledger_seq`, and emits deterministic `claim_token`,
+  `snapshot_hash`, and `snapshot_to_append`.
+- Result: added a tiny 15.9 fixture and validator covering accepted oldest and
+  explicit queued claims plus rejected nonqueued job, missing job, no queued
+  jobs, stale ledger metadata, ledger root mismatch, invalid readback
+  projection marker, and empty explicit `job_id` cases.
+- Result: linked 15.9 from the 15.1 runtime ledger/CLI contract and registered
+  the 15.9 validator in the regression gate. This round did not append the
+  ledger, create artifact directories, mutate the external runtime root, start
+  a daemon, build GUI/OS shell/app runtime surfaces, run training, download
+  data or models, copy model payloads, or perform generation.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 -m py_compile flux/runtime_job_claim_plan.py flux/tests/validate_runtime_job_claim_plan.py`.
+- Validation result: passed; the 15.9 helper and validator compile.
+- Validation command:
+  `python3 -m json.tool flux/tests/fixtures/runtime_server/job_claim_plan.fixture.json`.
+- Validation result: passed; the 15.9 fixture parses as valid JSON.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_job_claim_plan.py`.
+- Validation result: passed; the claim-plan helper selects queued jobs
+  deterministically, plans running snapshots and hashes, rejects blocked cases,
+  and mutates no fixtures.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_job_readback_projection.py`.
+- Validation result: passed; the 15.8 readback projection remains valid after
+  adding the claim planner.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_job_ledger_append_plan.py`.
+- Validation result: passed; the 15.7 append-plan contract remains valid after
+  adding the claim planner.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_job_ledger_contract.py`.
+- Validation result: passed; the 15.1 ledger/CLI contract remains valid after
+  linking 15.9.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_regression_gate.py`.
+- Validation result: passed; regression gate self-check includes the 15.9
+  validator.
+- Validation command: `bash -n scripts/validate_2t_adapter_runtime.sh`.
+- Validation result: passed; regression gate shell syntax is valid.
+- Validation command: `git diff --check`.
+- Validation result: passed; whitespace checks are clean.
+- Validation command:
+  `rg -n "[[:blank:]]$" docs/runtime-job-claim-plan.md docs/runtime-job-ledger-and-cli-contract.md flux/runtime_job_claim_plan.py flux/tests/fixtures/runtime_server/job_claim_plan.fixture.json flux/tests/validate_runtime_job_claim_plan.py scripts/validate_2t_adapter_runtime.sh flux/tests/validate_regression_gate.py docs/2t-ai-runtime-progress.md`.
+- Validation result: passed; `rg` returned no matches for trailing whitespace.
+- Validation command: `find flux -name __pycache__ -type d -print`.
+- Validation result: passed; no `__pycache__` directories were found.
+- Validation command:
+  `find flux/tests/fixtures/runtime_server -type f -size +256k -print`.
+- Validation result: passed; no runtime-server fixture exceeds the tiny
+  fixture size guard.
+- Validation scope note: intentionally did not run the full historical
+  regression gate to avoid repeating old 8.4/9.3/10.x/11.x/12.1/13.x/14.x
+  runtime and training work in this claim-plan round.
+- Next unblocked task: run the read-only test agent for 15.9 Runtime Job Claim
+  Plan Contract. After `TEST_AGENT_PASS`, define the next small Phase 15
+  runtime control-plane task.
+
+### 2026-07-10 Round - 15.8 Test-Agent Pass Sync And 15.9 Task Definition
+
+- Task id: 15.8 Runtime Job Ledger Readback Projection Contract test-agent
+  status sync and 15.9 Runtime Job Claim Plan Contract definition.
+- Artifact paths:
+  - `docs/2t-ai-runtime-progress.md`
+  - `docs/2t-ai-runtime-task-breakdown.md`
+  - `/Users/rsnew/.telegram-codex-bot/auto-continue-test-last.txt`
+- Result: read the required goal, Phase 15/Ready Queue, progress status, and
+  latest auto-continue test-agent result before editing. The auto-continue
+  file begins with `TEST_AGENT_PASS` for 15.8, while the prompt's 15.1 Ready
+  Queue note is stale relative to the repository state, so this round did not
+  redo 15.1, 15.2, 15.3, 15.4, 15.5, 15.6, 15.7, or 15.8 implementation work.
+- Result: synchronized the progress top-level Latest Test Agent Result from
+  the stale 15.7 entry to the 15.8 `TEST_AGENT_PASS` result recorded by the
+  read-only test agent.
+- Result: defined 15.9 Runtime Job Claim Plan Contract as the next small Phase
+  15 local runtime control-plane task. It must select a queued job from the
+  15.8 readback projection and compute the exact future `running` snapshot
+  plan without appending the ledger or mutating the external runtime root.
+- Result: kept scope limited to docs/task definition for the 2T disk-resident
+  adapter runtime control plane. This round did not start a daemon, build GUI,
+  OS shell, supervisor, or app runtime surfaces, run training, download data or
+  models, copy model payloads, write to the external runtime state root, or
+  perform generation.
+- Validation command:
+  `rg -n "15\\.9 Runtime Job Claim Plan Contract|After 15\\.8 completes" docs/2t-ai-runtime-task-breakdown.md`.
+- Validation result: passed; the Phase 15 task tree now exposes 15.9 and gates
+  it on 15.8 `TEST_AGENT_PASS`.
+- Validation command:
+  `rg -n "15\\.9 Runtime Job Claim Plan Contract|Task id: 15\\.8 Runtime Job Ledger Readback Projection Contract|TEST_AGENT_PASS" docs/2t-ai-runtime-progress.md`.
+- Validation result: passed; progress now points Ready at 15.9 and records the
+  15.8 test-agent pass.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_job_readback_projection.py`.
+- Validation result: passed; the completed 15.8 readback projection validator
+  still derives deterministic latest/history/status projections and rejects
+  malformed ledgers.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_job_ledger_contract.py`.
+- Validation result: passed; the 15.1 ledger/CLI contract remains valid after
+  the 15.9 task definition.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_regression_gate.py`.
+- Validation result: passed; the regression-gate self-check still passes after
+  the doc-only status sync and task definition.
+- Validation command: `bash -n scripts/validate_2t_adapter_runtime.sh`.
+- Validation result: passed; regression gate shell syntax remains valid.
+- Validation command: `git diff --check`.
+- Validation result: passed; no whitespace errors were reported.
+- Next unblocked task: 15.9 Runtime Job Claim Plan Contract.
+
+### 2026-07-10 Round - 15.8 Runtime Job Ledger Readback Projection Contract
+
+- Task id: 15.8 Runtime Job Ledger Readback Projection Contract.
+- Artifact paths:
+  - `docs/runtime-job-ledger-readback-projection.md`
+  - `docs/runtime-job-ledger-and-cli-contract.md`
+  - `flux/runtime_job_readback.py`
+  - `flux/tests/fixtures/runtime_server/job_ledger_readback_projection.fixture.json`
+  - `flux/tests/validate_runtime_job_readback_projection.py`
+  - `scripts/validate_2t_adapter_runtime.sh`
+  - `flux/tests/validate_regression_gate.py`
+  - `docs/2t-ai-runtime-progress.md`
+- Result: read the required goal, Phase 15/Ready Queue, progress status, and
+  latest auto-continue test-agent result before editing. The auto-continue
+  file begins with `TEST_AGENT_PASS` and repository status shows 15.7 passed
+  with 15.8 ready, so this round did not redo 15.1 through 15.7.
+- Result: added the read-only runtime job ledger readback projection helper.
+  It derives latest-by-`job_id` state, per-job append history, and aggregate
+  status counts from append-only snapshot rows while enforcing schema-valid
+  15.1 fields, fixed external runtime refs, global monotonic `ledger_seq`,
+  stable `created_at` and `prompt_hash`, known queue states, and deterministic
+  `fluxctl` status/list/show inputs.
+- Result: added a tiny 15.8 fixture and validator covering accepted three-job
+  projection plus malformed ledgers for out-of-order `ledger_seq`, unstable
+  prompt hash, unknown status, missing required field, repo payload reference,
+  and artifact root mismatch.
+- Result: linked 15.8 from the 15.1 runtime ledger/CLI contract and registered
+  the 15.8 validator in the regression gate. This round did not append the
+  ledger, create artifact directories, mutate the external runtime root, start
+  a daemon, build GUI/OS shell/app runtime surfaces, run training, download
+  data or models, copy model payloads, or perform generation.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 -m py_compile flux/runtime_job_readback.py flux/tests/validate_runtime_job_readback_projection.py`.
+- Validation result: passed; the 15.8 helper and validator compile.
+- Validation command:
+  `python3 -m json.tool flux/tests/fixtures/runtime_server/job_ledger_readback_projection.fixture.json`.
+- Validation result: passed; the 15.8 fixture parses as valid JSON.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_job_readback_projection.py`.
+- Validation result: passed; the projection helper derives latest states,
+  histories, and status counts deterministically and rejects malformed ledgers
+  without mutating fixtures.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_job_ledger_contract.py`.
+- Validation result: passed; the 15.1 ledger/CLI contract remains valid after
+  linking 15.8.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_job_ledger_append_plan.py`.
+- Validation result: passed; the 15.7 append-plan contract remains valid after
+  adding the readback projection.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_regression_gate.py`.
+- Validation result: passed; regression gate self-check includes the 15.8
+  validator.
+- Validation command: `bash -n scripts/validate_2t_adapter_runtime.sh`.
+- Validation result: passed; regression gate shell syntax is valid.
+- Validation command: `git diff --check`.
+- Validation result: passed; whitespace checks are clean.
+- Validation command:
+  `rg -n "[[:blank:]]$" docs/runtime-job-ledger-readback-projection.md docs/runtime-job-ledger-and-cli-contract.md flux/runtime_job_readback.py flux/tests/fixtures/runtime_server/job_ledger_readback_projection.fixture.json flux/tests/validate_runtime_job_readback_projection.py scripts/validate_2t_adapter_runtime.sh flux/tests/validate_regression_gate.py docs/2t-ai-runtime-progress.md`.
+- Validation result: passed; `rg` returned no matches for trailing whitespace.
+- Validation command: `find flux -name __pycache__ -type d -print`.
+- Validation result: passed; no `__pycache__` directories were found.
+- Validation scope note: intentionally did not run the full historical
+  regression gate to avoid repeating old 8.4/9.3/10.x/11.x/12.1/13.x/14.x
+  runtime and training work in this readback-projection round.
+- Next unblocked task: run the read-only test agent for 15.8 Runtime Job
+  Ledger Readback Projection Contract. After `TEST_AGENT_PASS`, define the
+  next small Phase 15 runtime control-plane task.
+
+### 2026-07-10 Round - 15.7 Test-Agent Pass Sync And 15.8 Task Definition
+
+- Task id: 15.7 Runtime Job Ledger Append Plan Contract test-agent status sync
+  and 15.8 Runtime Job Ledger Readback Projection Contract definition.
+- Artifact paths:
+  - `docs/2t-ai-runtime-progress.md`
+  - `docs/2t-ai-runtime-task-breakdown.md`
+  - `/Users/rsnew/.telegram-codex-bot/auto-continue-test-last.txt`
+- Result: read the required goal, Phase 15/Ready Queue, progress status, and
+  latest auto-continue test-agent result before editing. The auto-continue
+  file begins with `TEST_AGENT_PASS` for 15.7, while the prompt's 15.1 Ready
+  Queue note is stale relative to the repository state, so this round did not
+  redo 15.1, 15.2, 15.3, 15.4, 15.5, 15.6, or 15.7 implementation work.
+- Result: synchronized the progress top-level Latest Test Agent Result from
+  the stale 15.7 `TEST_AGENT_FAIL` entry to the 15.7 `TEST_AGENT_PASS` result
+  recorded by the read-only test agent.
+- Result: defined 15.8 Runtime Job Ledger Readback Projection Contract as the
+  next small Phase 15 local runtime control-plane task. It must derive
+  latest-by-`job_id` state, per-job append history, and aggregate status counts
+  from append-only JSONL snapshots without trusting caller-provided summaries
+  or mutating the external runtime root.
+- Result: kept scope limited to docs/task definition for the 2T disk-resident
+  adapter runtime control plane. This round did not start a daemon, build GUI,
+  OS shell, supervisor, or app runtime surfaces, run training, download data or
+  models, copy model payloads, write to the external runtime state root, or
+  perform generation.
+- Validation command:
+  `rg -n "15\\.8 Runtime Job Ledger Readback Projection Contract|After 15\\.7 completes" docs/2t-ai-runtime-task-breakdown.md`.
+- Validation result: passed; the Phase 15 task tree now exposes 15.8 and gates
+  it on 15.7 `TEST_AGENT_PASS`.
+- Validation command:
+  `rg -n "15\\.8 Runtime Job Ledger Readback Projection Contract|Task id: 15\\.7 Runtime Job Ledger Append Plan Contract|TEST_AGENT_PASS" docs/2t-ai-runtime-progress.md`.
+- Validation result: passed; progress now points Ready at 15.8 and records the
+  15.7 test-agent pass.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_job_ledger_append_plan.py`.
+- Validation result: passed; the completed 15.7 append-plan validator still
+  rejects the forged-admission bypass and preserves no-side-effect semantics.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_job_ledger_contract.py`.
+- Validation result: passed; the 15.1 ledger/CLI contract remains valid after
+  the 15.8 task definition.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_regression_gate.py`.
+- Validation result: passed; the regression-gate self-check still passes after
+  the doc-only status sync and task definition.
+- Validation command: `git diff --check`.
+- Validation result: passed; no whitespace errors were reported.
+- Next unblocked task: 15.8 Runtime Job Ledger Readback Projection Contract.
+
+### 2026-07-10 Round - 15.7 Admission Recheck Rework
+
+- Task id: 15.7 Runtime Job Ledger Append Plan Contract rework.
+- Artifact paths:
+  - `docs/runtime-job-ledger-append-plan.md`
+  - `docs/runtime-job-ledger-and-cli-contract.md`
+  - `flux/runtime_job_ledger_append_plan.py`
+  - `flux/tests/fixtures/runtime_server/job_ledger_append_plan.fixture.json`
+  - `flux/tests/validate_runtime_job_ledger_append_plan.py`
+  - `docs/2t-ai-runtime-progress.md`
+- Result: read the required goal, Phase 15/Ready Queue, progress status, and
+  latest auto-continue test-agent result before editing. The auto-continue file
+  begins with `TEST_AGENT_FAIL` for 15.7, so this round repaired that specific
+  append-plan blocker instead of continuing to 15.1 or later Ready Queue work.
+- Result: changed 15.7 so a passing append plan now requires an admission
+  recheck context and locally recomputes the 15.6 dry-run from the append job,
+  resource budget, and runtime-state documents before `would_append` can become
+  true.
+- Result: added the tiny negative fixture
+  `reject_full_forged_admission_decision_with_unindexed_adapter`; it builds a
+  full forged passing 15.6 decision with a correct `job_snapshot_hash`, then
+  confirms 15.7 rejects it through the recomputed `adapter_not_indexed` gate.
+- Result: documented that 15.7 shape/hash checks are insufficient without the
+  local 15.6 dry-run recheck and that append planning remains read-only with
+  zero ledger appends, artifact directory creation, external-state mutation,
+  training, downloads, GUI, OS shell, daemon, app runtime, or generation.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 -m py_compile flux/runtime_job_ledger_append_plan.py flux/tests/validate_runtime_job_ledger_append_plan.py`.
+- Validation result: passed; the changed 15.7 helper and validator compile.
+- Validation command:
+  `python3 -m json.tool flux/tests/fixtures/runtime_server/job_ledger_append_plan.fixture.json`.
+- Validation result: passed; the 15.7 append-plan fixture parses as valid JSON.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_job_ledger_append_plan.py`.
+- Validation result: passed; 15.7 now rejects a full forged admission decision
+  with `adapter_ids = ["missing_adapter_v1"]` via local 15.6 recheck and still
+  accepts the valid append-plan fixture.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 -m py_compile flux/runtime_job_admission.py flux/runtime_job_ledger_append_plan.py flux/tests/validate_runtime_job_admission_dry_run.py flux/tests/validate_runtime_job_ledger_append_plan.py`.
+- Validation result: passed; 15.6/15.7 helpers and validators compile together.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_job_admission_dry_run.py`.
+- Validation result: passed; the source 15.6 admission/index gate remains
+  valid after 15.7 started replaying it.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_job_ledger_contract.py`.
+- Validation result: passed; the 15.1 ledger/CLI contract remains valid after
+  documenting the 15.7 admission recheck.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_regression_gate.py`.
+- Validation result: passed; regression-gate self-check still includes the
+  Phase 15 validators and shell syntax remains valid.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 - <<'PY' ... PY`.
+- Validation result: passed; direct reproduction of the test-agent bypass now
+  rejects both no-context forged admission and full forged admission with an
+  unindexed adapter.
+- Validation command: `git diff --check`.
+- Validation result: passed; no whitespace errors were reported.
+- Validation command:
+  `rg -n "[ \t]+$" flux/runtime_job_ledger_append_plan.py flux/tests/validate_runtime_job_ledger_append_plan.py flux/tests/fixtures/runtime_server/job_ledger_append_plan.fixture.json docs/runtime-job-ledger-append-plan.md docs/runtime-job-ledger-and-cli-contract.md`.
+- Validation result: passed; no trailing whitespace was found.
+- Validation command: `find flux -name __pycache__ -type d -print`.
+- Validation result: passed; no Python bytecode cache directories were found.
+- Next unblocked task: rerun the read-only test agent for 15.7 Runtime Job
+  Ledger Append Plan Contract. After `TEST_AGENT_PASS`, return to the small
+  Phase 15 local runtime control-plane queue without expanding into OS/app/GUI/
+  daemon/supervisor work.
+
+### 2026-07-10 Round - 15.7 Admission Decision Shape Rework
+
+- Task id: 15.7 Runtime Job Ledger Append Plan Contract rework.
+- Artifact paths:
+  - `docs/runtime-job-ledger-append-plan.md`
+  - `docs/runtime-job-ledger-and-cli-contract.md`
+  - `flux/runtime_job_ledger_append_plan.py`
+  - `flux/tests/fixtures/runtime_server/job_ledger_append_plan.fixture.json`
+  - `flux/tests/validate_runtime_job_ledger_append_plan.py`
+  - `docs/2t-ai-runtime-progress.md`
+- Result: read the required goal, Phase 15/Ready Queue, progress status, and
+  latest auto-continue test-agent result before editing. The auto-continue file
+  begins with `TEST_AGENT_FAIL` for 15.7, so this round repaired that specific
+  append-plan blocker instead of continuing to 15.1 or later Ready Queue work.
+- Result: hardened `_validate_admission_decision` so a passing append plan now
+  requires the 15.6 dry-run markers, fixed root, read-only dry-run flags,
+  matching `job_id`, `status_on_admit: queued`, empty blockers, zero side
+  effects, a passing embedded 15.5 preflight shape, a passing embedded 15.4
+  resource guardrail shape, and the exact `job_snapshot_hash`.
+- Result: added the tiny negative fixture
+  `reject_forged_admission_decision_without_15_6_markers`; the validator now
+  constructs the forged minimal decision from the admitted source job with a
+  correct hash and confirms it is rejected for the missing 15.6 contract shape.
+- Result: documented the stricter 15.7 admission-decision contract in the
+  append-plan doc and the 15.1 ledger/CLI contract.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 -m py_compile flux/runtime_job_ledger_append_plan.py flux/tests/validate_runtime_job_ledger_append_plan.py`.
+- Validation result: passed; the changed 15.7 helper and validator compile.
+- Validation command:
+  `python3 -m json.tool flux/tests/fixtures/runtime_server/job_ledger_append_plan.fixture.json >/tmp/job_ledger_append_plan.fixture.pretty` and
+  `python3 -m json.tool flux/tests/fixtures/runtime_server/job_admission_dry_run.fixture.json >/tmp/job_admission_dry_run.fixture.pretty`.
+- Validation result: passed; the 15.7 and source 15.6 fixtures parse as valid
+  JSON.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_job_admission_dry_run.py`.
+- Validation result: passed; the source 15.6 admission dry-run contract still
+  validates.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_job_ledger_append_plan.py`.
+- Validation result: passed; 15.7 now rejects the forged minimal admission
+  decision and preserves existing append-plan acceptance and rejection cases.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 - <<'PY' ... PY`.
+- Validation result: passed; direct bypass checks rejected the forged minimal
+  admission decision, tampered `adapter_ids`, and
+  `base_model_path_ref.payload_present_in_repo = true`.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 -m py_compile flux/runtime_job_admission.py flux/runtime_job_ledger_append_plan.py flux/tests/validate_runtime_job_admission_dry_run.py flux/tests/validate_runtime_job_ledger_append_plan.py`.
+- Validation result: passed; 15.6/15.7 helpers and validators compile together.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_job_ledger_contract.py`.
+- Validation result: passed; the 15.1 ledger/CLI contract remains valid after
+  documenting the stricter 15.7 admission-decision shape.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_regression_gate.py`.
+- Validation result: passed; regression-gate self-check still includes the
+  Phase 15 validators and shell syntax remains valid.
+- Validation command: `git diff --check`.
+- Validation result: passed; no whitespace errors were reported.
+- Validation command:
+  `! rg -n "[[:blank:]]$" flux/runtime_job_ledger_append_plan.py flux/tests/validate_runtime_job_ledger_append_plan.py flux/tests/fixtures/runtime_server/job_ledger_append_plan.fixture.json docs/runtime-job-ledger-append-plan.md docs/runtime-job-ledger-and-cli-contract.md docs/2t-ai-runtime-progress.md`.
+- Validation result: passed; no trailing whitespace was found in the touched
+  files.
+- Validation command: `find flux -name __pycache__ -type d -print`.
+- Validation result: passed; no Python bytecode cache directories were found.
+- Next unblocked task: rerun the read-only test agent for 15.7 Runtime Job
+  Ledger Append Plan Contract. After `TEST_AGENT_PASS`, return to the small
+  Phase 15 local runtime control-plane queue without expanding into OS/app/GUI/
+  daemon/supervisor work.
+
+### 2026-07-10 Round - 15.7 Append Plan Snapshot Binding Rework
+
+- Task id: 15.7 Runtime Job Ledger Append Plan Contract rework.
+- Artifact paths:
+  - `docs/runtime-job-admission-dry-run.md`
+  - `docs/runtime-job-ledger-append-plan.md`
+  - `docs/runtime-job-ledger-and-cli-contract.md`
+  - `flux/runtime_job_admission.py`
+  - `flux/runtime_job_ledger_append_plan.py`
+  - `flux/tests/fixtures/runtime_server/job_ledger_append_plan.fixture.json`
+  - `flux/tests/validate_runtime_job_admission_dry_run.py`
+  - `flux/tests/validate_runtime_job_ledger_append_plan.py`
+  - `docs/2t-ai-runtime-progress.md`
+- Result: read the required goal, Phase 15/Ready Queue, progress status, and
+  latest auto-continue test-agent result before editing. The auto-continue file
+  begins with `TEST_AGENT_FAIL` for 15.7, so this round repaired that specific
+  append-plan blocker instead of continuing to later Ready Queue work.
+- Result: added canonical `job_snapshot_hash` output to accepted 15.6
+  admission dry-run decisions, and made 15.7 recompute and require that hash
+  before `would_append` can become true.
+- Result: made 15.7 revalidate `base_model_path_ref` as an external
+  runtime-state ref under `models/base/`, including `kind`, fixed `root`,
+  non-absolute/non-traversing `relative_path`, matching `uri`, and
+  `payload_present_in_repo: false`.
+- Result: added 15.7 negative fixture/validator coverage for same-`job_id`
+  tampering of `adapter_ids`, `backend`/`cache_policy`,
+  `base_model_path_ref.payload_present_in_repo`, `kind`, `relative_path`, and
+  `uri`.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 -m py_compile flux/runtime_job_admission.py flux/runtime_job_ledger_append_plan.py flux/tests/validate_runtime_job_admission_dry_run.py flux/tests/validate_runtime_job_ledger_append_plan.py`.
+- Validation result: passed; the changed helpers and validators compile.
+- Validation command:
+  `python3 -m json.tool flux/tests/fixtures/runtime_server/job_admission_dry_run.fixture.json >/dev/null && python3 -m json.tool flux/tests/fixtures/runtime_server/job_ledger_append_plan.fixture.json >/dev/null`.
+- Validation result: passed; the 15.6 and 15.7 fixtures parse as valid JSON.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_job_admission_dry_run.py`.
+- Validation result: passed; 15.6 now validates admitted `job_snapshot_hash`
+  output and still rejects invalid admissions without side effects.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_job_ledger_append_plan.py`.
+- Validation result: passed; 15.7 now rejects reused passing admission decisions
+  when the snapshot is tampered, and accepted append plans remain deterministic.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 - <<'PY' ... PY`.
+- Validation result: passed; direct reproduction of the test-agent blockers now
+  rejects `adapter_ids = ["missing_adapter_v1"]` and
+  `base_model_path_ref.payload_present_in_repo = true`.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_job_ledger_contract.py`.
+- Validation result: passed; the 15.1 ledger/CLI contract remains valid after
+  documenting the 15.6/15.7 snapshot hash binding.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_regression_gate.py`.
+- Validation result: passed; regression-gate self-check still includes the
+  Phase 15 validators and shell syntax remains valid.
+- Validation command: `git diff --check`.
+- Validation result: passed; no whitespace errors were reported.
+- Validation command:
+  `rg -n "[ \t]+$" flux/runtime_job_admission.py flux/runtime_job_ledger_append_plan.py flux/tests/validate_runtime_job_admission_dry_run.py flux/tests/validate_runtime_job_ledger_append_plan.py flux/tests/fixtures/runtime_server/job_ledger_append_plan.fixture.json docs/runtime-job-admission-dry-run.md docs/runtime-job-ledger-append-plan.md docs/runtime-job-ledger-and-cli-contract.md docs/2t-ai-runtime-progress.md`.
+- Validation result: passed; no trailing whitespace was found.
+- Validation command: `find flux -name __pycache__ -type d -print`.
+- Validation result: passed; no Python bytecode cache directories were found.
+- Next unblocked task: rerun the read-only test agent for 15.7 Runtime Job
+  Ledger Append Plan Contract. After `TEST_AGENT_PASS`, define the next small
+  Phase 15 local runtime control-plane task without expanding into OS/app/GUI/
+  daemon/supervisor work.
+
+### 2026-07-10 Round - 15.7 Runtime Job Ledger Append Plan Contract
+
+- Task id: 15.7 Runtime Job Ledger Append Plan Contract.
+- Artifact paths:
+  - `docs/runtime-job-ledger-append-plan.md`
+  - `flux/runtime_job_ledger_append_plan.py`
+  - `flux/tests/fixtures/runtime_server/job_ledger_append_plan.fixture.json`
+  - `flux/tests/validate_runtime_job_ledger_append_plan.py`
+  - `docs/runtime-job-ledger-and-cli-contract.md`
+  - `docs/2t-ai-runtime-progress.md`
+  - `scripts/validate_2t_adapter_runtime.sh`
+  - `flux/tests/validate_regression_gate.py`
+- Result: read the required goal, Phase 15/Ready Queue, progress status, and
+  latest auto-continue test-agent result before editing. The auto-continue file
+  begins with `TEST_AGENT_PASS` for 15.6, and the repository Ready item is
+  15.7, so this round did not redo 15.1, 15.2, 15.3, 15.4, 15.5, or 15.6.
+- Result: added a no-side-effect append-plan helper that resolves the fixed
+  external `ledger/jobs.jsonl` reference, computes `next_ledger_seq` from
+  caller-provided ledger metadata, deep-copies the queued snapshot that would
+  be appended, and hashes that exact canonical snapshot with SHA-256.
+- Result: added a tiny append-plan fixture covering accepted append planning,
+  failed 15.6 admission, duplicate job id, ledger root mismatch,
+  non-append-only metadata, and non-queued snapshot rejection.
+- Result: linked 15.7 from the 15.1 runtime ledger/CLI contract and registered
+  the 15.7 validator in the regression gate.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 -m py_compile flux/runtime_job_ledger_append_plan.py flux/tests/validate_runtime_job_ledger_append_plan.py`.
+- Validation result: passed; the 15.7 helper and validator compile.
+- Validation command:
+  `python3 -m json.tool flux/tests/fixtures/runtime_server/job_ledger_append_plan.fixture.json >/tmp/job_ledger_append_plan.fixture.pretty`.
+- Validation result: passed; the 15.7 fixture parses as valid JSON.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_job_ledger_append_plan.py`.
+- Validation result: passed; append plans are deterministic, accepted plans
+  compute the next append-only sequence and snapshot hash, rejected plans
+  return structured blocked reasons, inputs and fixtures are not mutated,
+  side effects remain zero, runtime-server fixtures stay tiny and
+  payload-free, and the regression gate includes the 15.7 validator.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_job_ledger_contract.py`.
+- Validation result: passed; the 15.1 ledger/CLI contract remains valid after
+  linking the 15.7 append plan.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_job_admission_dry_run.py`.
+- Validation result: passed; the 15.6 admission dry-run still validates as the
+  prerequisite for 15.7 append planning.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_regression_gate.py`.
+- Validation result: passed; regression-gate self-check includes the 15.7
+  validator and shell syntax remains valid.
+- Validation command: `git diff --check`.
+- Validation result: passed; no whitespace errors were reported.
+- Validation command:
+  `! rg -n "[[:blank:]]$" docs/runtime-job-ledger-append-plan.md flux/runtime_job_ledger_append_plan.py flux/tests/fixtures/runtime_server/job_ledger_append_plan.fixture.json flux/tests/validate_runtime_job_ledger_append_plan.py docs/runtime-job-ledger-and-cli-contract.md scripts/validate_2t_adapter_runtime.sh flux/tests/validate_regression_gate.py`.
+- Validation result: passed; no trailing whitespace was found in the 15.7
+  edited files.
+- Validation command: `find flux -name __pycache__ -type d -print`.
+- Validation result: passed; no Python bytecode cache directories were found.
+- Next unblocked task: run the read-only test agent for 15.7 Runtime Job
+  Ledger Append Plan Contract. After `TEST_AGENT_PASS`, define the next small
+  Phase 15 local runtime control-plane task without expanding into OS/app/GUI/
+  daemon/supervisor work.
+
+### 2026-07-10 Round - 15.6 Test-Agent Pass Sync And 15.7 Task Definition
+
+- Task id: 15.6 Runtime Job Admission Dry-Run Contract test-agent status sync
+  and 15.7 Runtime Job Ledger Append Plan Contract definition.
+- Artifact paths:
+  - `docs/2t-ai-runtime-progress.md`
+  - `docs/2t-ai-runtime-task-breakdown.md`
+- Result: read the required goal, Phase 15/Ready Queue, progress status, and
+  latest auto-continue test-agent result before editing. The auto-continue file
+  begins with `TEST_AGENT_PASS` for 15.6, while this prompt's 15.1 Ready Queue
+  note was stale relative to the repository state, so this round did not redo
+  15.1, 15.2, 15.3, 15.4, 15.5, or 15.6 implementation work.
+- Result: synchronized the progress top-level Latest Test Agent Result from
+  the stale 15.5 entry to the 15.6 `TEST_AGENT_PASS` result and advanced Ready
+  to the next small Phase 15 local runtime control-plane task.
+- Result: defined 15.7 Runtime Job Ledger Append Plan Contract as a
+  no-side-effect append plan for a queued job that has already passed the 15.6
+  dry-run. It must compute the next append-only `ledger_seq`, fixed external
+  ledger path ref, exact snapshot hash, deterministic `would_append`, and
+  structured `blocked_reasons` without appending the ledger, creating artifact
+  directories, mutating external state, starting daemon/GUI/OS/app surfaces,
+  training, downloading, copying model payloads, or generating text.
+- Validation command:
+  `rg -n "15\\.7 Runtime Job Ledger Append Plan Contract|After 15\\.6 completes" docs/2t-ai-runtime-task-breakdown.md`.
+- Validation result: passed; the Phase 15 task tree now exposes 15.7 and gates
+  it on 15.6 `TEST_AGENT_PASS`.
+- Validation command:
+  `rg -n "15\\.7 Runtime Job Ledger Append Plan Contract|Task id: 15\\.6 Runtime Job Admission Dry-Run Contract|TEST_AGENT_PASS" docs/2t-ai-runtime-progress.md`.
+- Validation result: passed; progress now points Ready at 15.7 and records the
+  15.6 test-agent pass.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_job_admission_dry_run.py`.
+- Validation result: passed; the completed 15.6 admission dry-run validator
+  still passes after the status sync and 15.7 task definition.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_job_ledger_contract.py`.
+- Validation result: passed; the 15.1 ledger/CLI contract remains valid after
+  the 15.7 task definition.
+- Validation command: `git diff --check`.
+- Validation result: passed; whitespace checks are clean.
+- Next unblocked task: 15.7 Runtime Job Ledger Append Plan Contract.
+
+### 2026-07-10 Round - 15.6 Runtime Job Admission Dry-Run Contract
+
+- Task id: 15.6 Runtime Job Admission Dry-Run Contract.
+- Artifacts:
+  - `docs/runtime-job-admission-dry-run.md`
+  - `flux/runtime_job_admission.py`
+  - `flux/tests/fixtures/runtime_server/job_admission_dry_run.fixture.json`
+  - `flux/tests/validate_runtime_job_admission_dry_run.py`
+  - `docs/runtime-job-ledger-and-cli-contract.md`
+  - `docs/2t-ai-runtime-task-breakdown.md`
+  - `docs/2t-ai-runtime-progress.md`
+  - `scripts/validate_2t_adapter_runtime.sh`
+  - `flux/tests/validate_regression_gate.py`
+- Result: read the required goal, Phase 15/Ready Queue, progress status, and
+  latest auto-continue test-agent result before editing. The auto-continue file
+  begins with `TEST_AGENT_PASS` for 15.5, while this prompt's 15.1 Ready Queue
+  note was stale relative to the repository state, so this round did not redo
+  15.1, 15.2, 15.3, 15.4, or 15.5.
+- Result: defined 15.6 as the next small Phase 15 local runtime
+  control-plane task after 15.5 test-agent pass: a read-only queued-job
+  admission dry-run that composes the 15.5 bootstrap preflight, 15.4 resource
+  guardrail, indexed adapter/backend checks, external-only base-model refs, and
+  mmap cache-policy validation.
+- Result: added `flux/runtime_job_admission.py`, which returns deterministic
+  `would_admit`, `blocked_reasons`, embedded preflight/guardrail decisions, and
+  zero side effects. It does not append the ledger, create artifact
+  directories, mutate the external runtime root, start a daemon, train,
+  download, copy model payloads, or generate text.
+- Result: added a tiny admission dry-run fixture covering an admitted indexed
+  mmap job plus rejected unindexed adapter, unindexed backend, low-disk budget,
+  and failed-bootstrap-preflight cases.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 -m py_compile flux/runtime_job_admission.py flux/tests/validate_runtime_job_admission_dry_run.py`.
+- Validation result: passed; the 15.6 helper and validator compile.
+- Validation command:
+  `python3 -m json.tool flux/tests/fixtures/runtime_server/job_admission_dry_run.fixture.json >/tmp/job_admission_dry_run.fixture.pretty`.
+- Validation result: passed; the 15.6 fixture parses as valid JSON.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_job_admission_dry_run.py`.
+- Validation result: passed; accepted and rejected dry-run cases are
+  deterministic, input fixtures are not mutated, side effects remain zero,
+  runtime-server fixtures stay tiny and payload-free, and the regression gate
+  includes the 15.6 validator.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_job_ledger_contract.py`.
+- Validation result: passed; the 15.1 ledger/CLI contract remains valid after
+  linking the 15.6 admission dry-run docs.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_resource_guardrails.py`.
+- Validation result: passed; the 15.4 resource guardrail remains valid after
+  the 15.6 dry-run composition.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_state_preflight.py`.
+- Validation result: passed; the 15.5 bootstrap preflight remains valid after
+  the 15.6 dry-run composition.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_regression_gate.py`.
+- Validation result: passed; regression-gate self-check includes the 15.6
+  validator and shell syntax remains valid.
+- Validation command: `git diff --check`.
+- Validation result: passed; no whitespace errors were reported.
+- Validation command:
+  `! rg -n "[[:blank:]]$" docs/runtime-job-admission-dry-run.md flux/runtime_job_admission.py flux/tests/fixtures/runtime_server/job_admission_dry_run.fixture.json flux/tests/validate_runtime_job_admission_dry_run.py docs/runtime-job-ledger-and-cli-contract.md docs/2t-ai-runtime-task-breakdown.md scripts/validate_2t_adapter_runtime.sh flux/tests/validate_regression_gate.py`.
+- Validation result: passed; no trailing whitespace was found in the 15.6
+  edited files.
+- Validation command: `find flux -name __pycache__ -type d -print`.
+- Validation result: passed; no Python bytecode cache directories were found.
+- Next unblocked task: run the read-only test agent for 15.6 Runtime Job
+  Admission Dry-Run Contract. After `TEST_AGENT_PASS`, select the next small
+  Phase 15 local runtime control-plane task without expanding into OS/app/GUI/
+  daemon work.
+
+### 2026-07-10 Round - 15.5 Runtime State Bootstrap Preflight Contract
+
+- Task id: 15.5 Runtime State Bootstrap Preflight Contract.
+- Artifacts:
+  - `docs/runtime-state-bootstrap-preflight.md`
+  - `flux/runtime_state_preflight.py`
+  - `flux/tests/fixtures/runtime_server/runtime_state_bootstrap_preflight.valid.fixture.json`
+  - `flux/tests/fixtures/runtime_server/runtime_state_bootstrap_preflight.invalid.fixture.json`
+  - `flux/tests/validate_runtime_state_preflight.py`
+  - `flux/tests/fixtures/runtime_server/state/status.json`
+  - `flux/tests/fixtures/runtime_server/fluxctl_expected_outputs.fixture.json`
+  - `docs/runtime-job-ledger-and-cli-contract.md`
+  - `scripts/validate_2t_adapter_runtime.sh`
+  - `flux/tests/validate_regression_gate.py`
+- Result: read the required goal, Phase 15/Ready Queue, progress status, and
+  latest auto-continue test-agent result before editing. The auto-continue file
+  begins with `TEST_AGENT_PASS` for 15.4, and the repository Ready item is
+  15.5, so this round did not redo 15.1, 15.2, 15.3, or 15.4.
+- Result: added a read-only runtime-state bootstrap preflight helper that checks
+  the fixed external runtime root, required status/ledger/adapter/backend/
+  artifact state paths, append-only ledger shape, indexed adapters/backends,
+  and external-only base-model/adapter/artifact refs before job admission.
+- Result: added tiny valid/invalid 15.5 fixtures. Invalid cases cover missing
+  status state, missing artifact path refs, fixed-root mismatch, non-external
+  base-model payload refs, unindexed backend ids, and artifact refs outside
+  `artifacts/<job_id>/`.
+- Result: documented the 15.5 contract as a single-user local runtime
+  control-plane preflight only. It does not create directories, repair state,
+  start a daemon, build GUI/OS/app surfaces, train, download, copy model
+  payloads, mutate external runtime state, or generate text.
+- Result: synchronized the tiny 15.2 status fixture and golden `fluxctl status`
+  output to include the existing 15.1 artifact directory reference
+  `artifacts/<job_id>/`.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 -m py_compile flux/runtime_state_preflight.py flux/tests/validate_runtime_state_preflight.py`.
+- Validation result: passed; the 15.5 helper and validator compile.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_state_preflight.py`.
+- Validation result: passed; the valid fixture preflight succeeds without
+  fixture mutation, invalid cases return structured failures, runtime-server
+  fixtures remain tiny and payload-free, and the regression gate includes the
+  15.5 validator.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_job_ledger_contract.py`.
+- Validation result: passed; the 15.1 ledger/CLI contract remains valid after
+  linking the 15.5 preflight docs.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_fluxctl_cli_skeleton.py`.
+- Validation result: passed; the 15.2 read-only CLI skeleton remains
+  deterministic after adding the artifact path to `status.json` and the golden
+  output.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_job_state_machine.py`.
+- Validation result: passed; the 15.3 state machine remains deterministic.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_resource_guardrails.py`.
+- Validation result: passed; the 15.4 resource guardrail remains valid after
+  adding the 15.5 bootstrap preflight.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_regression_gate.py`.
+- Validation result: passed; regression-gate self-check includes the 15.5
+  validator and shell syntax remains valid.
+- Validation command: `git diff --check`.
+- Validation result: passed; no whitespace errors were reported.
+- Validation command:
+  `! rg -n "[[:blank:]]$" docs/runtime-state-bootstrap-preflight.md flux/runtime_state_preflight.py flux/tests/validate_runtime_state_preflight.py flux/tests/fixtures/runtime_server/runtime_state_bootstrap_preflight.valid.fixture.json flux/tests/fixtures/runtime_server/runtime_state_bootstrap_preflight.invalid.fixture.json docs/runtime-job-ledger-and-cli-contract.md scripts/validate_2t_adapter_runtime.sh flux/tests/validate_regression_gate.py flux/tests/fixtures/runtime_server/state/status.json flux/tests/fixtures/runtime_server/fluxctl_expected_outputs.fixture.json`.
+- Validation result: passed; no trailing whitespace was found in the 15.5
+  edited files.
+- Next unblocked task: run the read-only test agent for 15.5 Runtime State
+  Bootstrap Preflight Contract. After `TEST_AGENT_PASS`, select the next small
+  mainline task for the 2T disk-resident runtime control plane.
+
+### 2026-07-10 Round - 15.4 Test-Agent Pass Sync And 15.5 Task Definition
+
+- Task id: 15.4 Runtime Resource Guardrail Integration test-agent status sync
+  and 15.5 Runtime State Bootstrap Preflight Contract definition.
+- Artifact paths:
+  - `docs/2t-ai-runtime-progress.md`
+  - `docs/2t-ai-runtime-task-breakdown.md`
+- Result: read the required goal, Phase 15/Ready Queue, progress status, and
+  auto-continue test-agent files at round start. The auto-continue test-agent
+  file begins with `TEST_AGENT_PASS` for 15.4, so there is no 15.1-15.4 failure
+  to repair and this round did not redo 15.1, 15.2, 15.3, or 15.4.
+- Result: synchronized the progress top-level Latest Test Agent Result from
+  the stale 15.3 entry to the 15.4 `TEST_AGENT_PASS` result and advanced Ready
+  to the next small Phase 15 local runtime control-plane task.
+- Result: defined 15.5 Runtime State Bootstrap Preflight Contract as a
+  read-only fixed-root preflight for local runtime-state shape: status document,
+  append-only ledger path, adapter index, backend index, artifact directory
+  references, and external-only model/base references. The task explicitly
+  forbids directory creation, external runtime-state mutation, daemon/GUI/OS/
+  app scope, training, downloads, copied model payloads, and generation.
+- Validation command:
+  `rg -n "15\\.5 Runtime State Bootstrap Preflight Contract|After 15\\.4 completes" docs/2t-ai-runtime-task-breakdown.md`.
+- Validation result: passed; the Phase 15 task tree now exposes 15.5 and gates
+  it on 15.4 `TEST_AGENT_PASS`.
+- Validation command:
+  `rg -n "15\\.5 Runtime State Bootstrap Preflight Contract|Task id: 15\\.4 Runtime Resource Guardrail Integration|TEST_AGENT_PASS" docs/2t-ai-runtime-progress.md`.
+- Validation result: passed; progress now points Ready at 15.5 and records the
+  15.4 test-agent pass.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_resource_guardrails.py`.
+- Validation result: passed; the completed 15.4 resource guardrail validator
+  still passes after the status sync and 15.5 task definition.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_regression_gate.py`.
+- Validation result: passed; regression gate self-check remains valid after the
+  Phase 15 task definition update.
+- Validation command:
+  `git diff --check`.
+- Validation result: passed; whitespace checks are clean.
+- Next unblocked task: 15.5 Runtime State Bootstrap Preflight Contract.
+
+### 2026-07-10 Round - 15.4 Runtime Resource Guardrail Integration
+
+- Task id: 15.4 Runtime Resource Guardrail Integration.
+- Artifact paths:
+  - `flux/runtime_resource_guardrail.py`
+  - `docs/runtime-resource-guardrails.md`
+  - `flux/tests/fixtures/runtime_server/resource_guardrails.fixture.json`
+  - `flux/tests/validate_runtime_resource_guardrails.py`
+  - `docs/runtime-job-ledger-and-cli-contract.md`
+  - `scripts/validate_2t_adapter_runtime.sh`
+  - `flux/tests/validate_regression_gate.py`
+  - `docs/2t-ai-runtime-progress.md`
+- Result: read the required goal, Phase 15/Ready Queue, progress status, and
+  auto-continue test-agent files at round start. The progress top was stale,
+  but the auto-continue test-agent file begins with `TEST_AGENT_PASS` for 15.3,
+  so this round did not redo 15.1, 15.2, or 15.3 and proceeded to 15.4.
+- Result: added a deterministic queued-job admission helper that checks
+  caller-provided disk free bytes, RSS bytes, swap used bytes, mmap bytes via
+  the existing `mapped_bytes` field, adapter cache bytes, and adapter cache
+  item count before runtime execution.
+- Result: added a tiny 15.4 fixture with one admitted local runtime job and
+  configured over-budget rejection cases for disk, RSS, swap, mmap bytes,
+  adapter cache bytes, and adapter cache items. The fixture stays under the
+  repository runtime-server fixture tree and does not contain model or adapter
+  payloads.
+- Result: documented the 15.4 resource guardrail boundary as a single-user
+  local runtime control-plane contract only: no GUI, OS shell, daemon
+  supervisor, app runtime, training, downloads, external state mutation, or
+  generation.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 -m py_compile flux/runtime_resource_guardrail.py flux/tests/validate_runtime_resource_guardrails.py`.
+- Validation result: passed; the 15.4 helper and validator compile.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_resource_guardrails.py`.
+- Validation result: passed; accepted and rejected admission decisions match
+  the tiny fixture, invalid queued-job contracts raise `ResourceGuardrailError`,
+  and fixture reads do not mutate runtime-server fixtures.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_job_ledger_contract.py`.
+- Validation result: passed; the 15.1 ledger/CLI contract remains valid after
+  linking the 15.4 guardrail docs.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_fluxctl_cli_skeleton.py`.
+- Validation result: passed; the 15.2 read-only CLI skeleton remains
+  deterministic and non-mutating.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_job_state_machine.py`.
+- Validation result: passed; the 15.3 state machine remains deterministic.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_regression_gate.py`.
+- Validation result: passed; regression gate self-check includes the 15.4
+  validator.
+- Validation command:
+  `python3 -m json.tool flux/tests/fixtures/runtime_server/resource_guardrails.fixture.json >/tmp/runtime_resource_guardrails.pretty`.
+- Validation result: passed; the 15.4 resource guardrail fixture parses as
+  valid JSON.
+- Validation command:
+  `bash -n scripts/validate_2t_adapter_runtime.sh`.
+- Validation result: passed; regression gate shell syntax is valid after adding
+  the 15.4 validator entry.
+- Validation command:
+  `git diff --check`.
+- Validation result: passed; whitespace checks are clean.
+- Validation command:
+  `! rg -n "[[:blank:]]$" flux/runtime_resource_guardrail.py flux/tests/validate_runtime_resource_guardrails.py flux/tests/fixtures/runtime_server/resource_guardrails.fixture.json docs/runtime-resource-guardrails.md docs/runtime-job-ledger-and-cli-contract.md scripts/validate_2t_adapter_runtime.sh flux/tests/validate_regression_gate.py docs/2t-ai-runtime-progress.md`.
+- Validation result: passed; no trailing whitespace was found in the 15.4
+  artifacts and touched gate/progress files.
+- Next unblocked task: run the read-only test agent for 15.4 Runtime Resource
+  Guardrail Integration. After `TEST_AGENT_PASS`, define the next small Phase
+  15 local runtime control-plane task without expanding into OS/app/GUI work.
+
+### 2026-07-09 Round - 15.3 Local Runtime Queue State Machine
+
+- Task id: 15.3 Local Runtime Queue State Machine.
+- Artifact paths:
+  - `flux/runtime_job_state.py`
+  - `docs/runtime-job-queue-state-machine.md`
+  - `flux/tests/fixtures/runtime_server/job_queue_state_machine.fixture.json`
+  - `flux/tests/validate_runtime_job_state_machine.py`
+  - `docs/runtime-job-ledger-and-cli-contract.md`
+  - `scripts/validate_2t_adapter_runtime.sh`
+  - `flux/tests/validate_regression_gate.py`
+  - `docs/2t-ai-runtime-progress.md`
+- Result: read the required goal, Phase 15/Ready Queue, progress status, and
+  auto-continue test-agent files at round start. The test-agent file begins
+  with `TEST_AGENT_PASS` for 15.2, so this round did not redo 15.1 or 15.2 and
+  proceeded to 15.3.
+- Result: added a narrow runtime job state-machine helper with states
+  `queued`, `running`, `succeeded`, `failed`, and `cancelled`; allowed
+  transitions for success, failure, and cancellation; terminal-state handling;
+  status-history validation; and append-only snapshot transition helpers that
+  increase `ledger_seq`.
+- Result: added a tiny 15.3 fixture and doc that define the queue state
+  contract under the fixed external runtime state root
+  `/Volumes/Mac/2T训练ai计划/adapter-runtime/runtime-server`. Scope remains a
+  single-user local runtime control plane only: no GUI, OS shell, daemon
+  supervisor, app runtime, training, downloads, model copies, or generation.
+- Result: added a validator that checks legal paths, rejected transitions,
+  terminal states, source-snapshot immutability, fixture scope, and regression
+  gate registration.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_job_state_machine.py`.
+- Validation result: passed; deterministic queue state-machine paths validate
+  and illegal transitions raise hard `JobStateTransitionError` failures.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_job_ledger_contract.py`.
+- Validation result: passed; the 15.1 ledger/CLI contract remains valid after
+  adding the 15.3 state-machine reference.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_fluxctl_cli_skeleton.py`.
+- Validation result: passed; the 15.2 read-only CLI skeleton remains
+  deterministic and non-mutating.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_regression_gate.py`.
+- Validation result: passed; regression gate self-check includes the 15.3
+  validator.
+- Validation command:
+  `python3 -m json.tool flux/tests/fixtures/runtime_server/job_queue_state_machine.fixture.json >/tmp/job_queue_state_machine.pretty`.
+- Validation result: passed; the 15.3 state-machine fixture parses as valid
+  JSON.
+- Validation command:
+  `bash -n scripts/validate_2t_adapter_runtime.sh`.
+- Validation result: passed; regression gate shell syntax is valid after adding
+  the 15.3 validator entry.
+- Validation command:
+  `git diff --check`.
+- Validation result: passed; whitespace checks are clean.
+- Validation command:
+  `! rg -n "[[:blank:]]$" flux/runtime_job_state.py flux/tests/validate_runtime_job_state_machine.py flux/tests/fixtures/runtime_server/job_queue_state_machine.fixture.json docs/runtime-job-queue-state-machine.md docs/runtime-job-ledger-and-cli-contract.md scripts/validate_2t_adapter_runtime.sh flux/tests/validate_regression_gate.py docs/2t-ai-runtime-progress.md`.
+- Validation result: passed; no trailing whitespace was found in the 15.3
+  artifacts and touched gate/progress files.
+- Next unblocked task: run the read-only test agent for 15.3 Local Runtime
+  Queue State Machine. After `TEST_AGENT_PASS`, proceed to 15.4 Runtime
+  Resource Guardrail Integration.
+
+### 2026-07-09 Round - 15.2 fluxctl Read-Only CLI Skeleton
+
+- Task id: 15.2 `fluxctl` Read-Only Status/List CLI Skeleton.
+- Artifact paths:
+  - `fluxctl`
+  - `flux/fluxctl.py`
+  - `flux/tests/fixtures/runtime_server/state/status.json`
+  - `flux/tests/fixtures/runtime_server/state/ledger/jobs.jsonl`
+  - `flux/tests/fixtures/runtime_server/state/adapters/index.json`
+  - `flux/tests/fixtures/runtime_server/state/backends/index.json`
+  - `flux/tests/fixtures/runtime_server/fluxctl_expected_outputs.fixture.json`
+  - `flux/tests/validate_fluxctl_cli_skeleton.py`
+  - `docs/runtime-job-ledger-and-cli-contract.md`
+  - `scripts/validate_2t_adapter_runtime.sh`
+  - `flux/tests/validate_regression_gate.py`
+  - `docs/2t-ai-runtime-progress.md`
+- Result: read the required goal, Phase 15/Ready Queue, progress status, and
+  auto-continue test-agent result at round start. The test-agent file begins
+  with `TEST_AGENT_PASS`, and the repo progress Ready item is 15.2, so this
+  round did not redo 15.1.
+- Result: added a smallest read-only `./fluxctl` wrapper plus `flux/fluxctl.py`
+  CLI skeleton that supports `status`, `jobs list`, `jobs show <job_id>`,
+  `adapters list`, and `backends list` over tiny runtime-state fixtures. The
+  CLI defaults to the fixed external runtime state root
+  `/Volumes/Mac/2T训练ai计划/adapter-runtime/runtime-server`, while tests pass a
+  repository fixture root explicitly.
+- Result: added deterministic golden JSON outputs for all five commands and a
+  validator that executes the CLI twice per command, compares the parsed JSON
+  to the golden fixture, confirms the 15.2 state ledger mirrors the 15.1
+  append-only ledger fixture, and hashes the tiny runtime-state fixture before
+  and after execution to catch mutation.
+- Result: kept scope to runtime control-plane inspection only. This round did
+  not start a daemon, build GUI/OS/app runtime surfaces, train, download, copy
+  model payloads into the repo, write model files to the system disk, or run
+  generation.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_fluxctl_cli_skeleton.py`.
+- Validation result: passed; all five `fluxctl` read-only commands emit the
+  expected deterministic JSON and do not mutate the tiny runtime-state fixture.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_job_ledger_contract.py`.
+- Validation result: passed; the 15.1 contract still validates after adding
+  the 15.2 implementation note and fixture state.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_regression_gate.py`.
+- Validation result: passed; regression gate self-check includes the 15.2
+  validator.
+- Validation command:
+  `bash -n scripts/validate_2t_adapter_runtime.sh`.
+- Validation result: passed; regression gate shell syntax is valid after adding
+  the 15.2 validator entry.
+- Validation command:
+  `bash -n fluxctl`.
+- Validation result: passed; the `fluxctl` wrapper shell syntax is valid.
+- Validation command:
+  `./fluxctl --state-root flux/tests/fixtures/runtime_server/state status | python3 -m json.tool >/tmp/fluxctl_status_command.pretty`.
+- Validation result: passed; the wrapper emits parseable deterministic JSON for
+  the status command using the tiny fixture state.
+- Validation command:
+  `python3 -m json.tool flux/tests/fixtures/runtime_server/fluxctl_expected_outputs.fixture.json >/tmp/fluxctl_expected_outputs.pretty && python3 -m json.tool flux/tests/fixtures/runtime_server/state/status.json >/tmp/fluxctl_status.pretty && python3 -m json.tool flux/tests/fixtures/runtime_server/state/adapters/index.json >/tmp/fluxctl_adapters.pretty && python3 -m json.tool flux/tests/fixtures/runtime_server/state/backends/index.json >/tmp/fluxctl_backends.pretty`.
+- Validation result: passed; all new JSON fixtures parse as valid JSON.
+- Validation command:
+  `python3 - <<'PY' ...`.
+- Validation result: passed; the runtime-state JSONL ledger fixture parses as
+  valid JSON lines.
+- Validation command:
+  `git diff --check`.
+- Validation result: passed; whitespace checks are clean.
+- Validation command:
+  `! rg -n "[[:blank:]]$" fluxctl flux/fluxctl.py flux/tests/validate_fluxctl_cli_skeleton.py flux/tests/fixtures/runtime_server/fluxctl_expected_outputs.fixture.json flux/tests/fixtures/runtime_server/state/status.json flux/tests/fixtures/runtime_server/state/adapters/index.json flux/tests/fixtures/runtime_server/state/backends/index.json flux/tests/fixtures/runtime_server/state/ledger/jobs.jsonl docs/runtime-job-ledger-and-cli-contract.md scripts/validate_2t_adapter_runtime.sh flux/tests/validate_regression_gate.py`.
+- Validation result: passed; no trailing whitespace was found in the 15.2
+  artifacts.
+- Validation scope note: intentionally did not run the full historical
+  regression gate to avoid repeating old 8.4/9.3/10.x/11.x/12.1/13.x/14.x
+  runtime and training work in this CLI-skeleton round.
+- Next unblocked task: run the read-only test agent for 15.2 `fluxctl`
+  Read-Only Status/List CLI Skeleton. After `TEST_AGENT_PASS`, proceed to 15.3
+  Local Runtime Queue State Machine.
+
+### 2026-07-09 Round - 15.1 Test-Agent Pass Status Sync
+
+- Task id: 15.1 Runtime Job Ledger And CLI Contract test-agent status sync.
+- Artifact paths:
+  - `docs/2t-ai-runtime-progress.md`
+  - `/Users/rsnew/.telegram-codex-bot/auto-continue-test-last.txt`
+- Result: read the required goal, Phase 15/Ready Queue, progress status, and
+  auto-continue test-agent files at round start. The auto-continue test-agent
+  file begins with `TEST_AGENT_PASS`, so there is no 15.1 failure to repair.
+- Result: advanced the progress Ready Queue from 15.1 read-only revalidation to
+  `15.2 fluxctl Read-Only Status/List CLI Skeleton`. This round did not
+  implement 15.2, start a daemon, add GUI/OS/app runtime work, train, download,
+  copy model payloads into the repository, write model files to the system
+  disk, or run generation.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_job_ledger_contract.py`.
+- Validation result: passed; the 15.1 validator confirmed the job ledger
+  contract, fixed external runtime root, read-only CLI contract, tiny fixture
+  semantics, model-payload guard, active worktree scope guard, and regression
+  gate registration.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_regression_gate.py`.
+- Validation result: passed; regression gate self-check includes the 15.1
+  validator.
+- Validation command:
+  `bash -n scripts/validate_2t_adapter_runtime.sh`.
+- Validation result: passed; regression gate shell syntax is valid.
+- Validation command:
+  `python3 -m json.tool docs/runtime-job-ledger.schema.json`.
+- Validation result: passed; the 15.1 job ledger schema parses as valid JSON.
+- Validation command:
+  `python3 -m json.tool flux/tests/fixtures/runtime_server/fluxctl_cli_contract.fixture.json`.
+- Validation result: passed; the 15.1 CLI contract fixture parses as valid
+  JSON.
+- Validation command:
+  `git diff --check`.
+- Validation result: passed; whitespace checks are clean.
+- Validation command:
+  `rg -n "[[:blank:]]$" docs/runtime-job-ledger-and-cli-contract.md docs/runtime-job-ledger.schema.json flux/tests/fixtures/runtime_server/fluxctl_cli_contract.fixture.json flux/tests/fixtures/runtime_server/job_ledger.fixture.jsonl flux/tests/validate_runtime_job_ledger_contract.py docs/2t-ai-runtime-progress.md`.
+- Validation result: passed; `rg` returned no matches for trailing whitespace.
+- Next unblocked task: 15.2 `fluxctl` Read-Only Status/List CLI Skeleton.
+
+### 2026-07-09 Round - 15.1 Scope Guard Rework
+
+- Task id: 15.1 Runtime Job Ledger And CLI Contract scope guard rework for
+  test-agent `TEST_AGENT_FAIL`.
+- Artifact paths:
+  - `docs/runtime-job-ledger-and-cli-contract.md`
+  - `flux/tests/validate_runtime_job_ledger_contract.py`
+  - `docs/2t-ai-runtime-progress.md`
+- Result: hardened the 15.1 validator with an active worktree scope check using
+  `git status --short --untracked-files=all`. The check fails if the active
+  worktree contains paths named for native, FluxOS, apps, GUI, daemon, or
+  supervisor scope.
+- Result: documented the new active worktree scope guard in the 15.1 contract
+  validation boundary. This remains schema/doc/fixture/validator-only work and
+  does not implement CLI commands, start a daemon, build GUI/OS/app runtime
+  surfaces, train, download, copy model payloads into the repo, write model
+  files to the system disk, or run generation.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_job_ledger_contract.py`.
+- Validation result: passed; the 15.1 validator confirmed the ledger contract,
+  fixed external runtime root, read-only CLI contract, model-payload guard,
+  regression-gate registration, and the active worktree scope guard.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_regression_gate.py`.
+- Validation result: passed; regression gate self-check includes the 15.1
+  validator.
+- Validation command:
+  `bash -n scripts/validate_2t_adapter_runtime.sh`.
+- Validation result: passed; regression gate shell syntax is valid.
+- Validation command:
+  `python3 -m json.tool docs/runtime-job-ledger.schema.json`.
+- Validation result: passed; the 15.1 job ledger schema parses as valid JSON.
+- Validation command:
+  `python3 -m json.tool flux/tests/fixtures/runtime_server/fluxctl_cli_contract.fixture.json`.
+- Validation result: passed; the 15.1 CLI contract fixture parses as valid
+  JSON.
+- Validation command:
+  `git diff --check`.
+- Validation result: passed; whitespace checks are clean.
+- Validation command:
+  `rg -n "[[:blank:]]$" docs/runtime-job-ledger-and-cli-contract.md docs/runtime-job-ledger.schema.json flux/tests/fixtures/runtime_server/fluxctl_cli_contract.fixture.json flux/tests/fixtures/runtime_server/job_ledger.fixture.jsonl flux/tests/validate_runtime_job_ledger_contract.py docs/2t-ai-runtime-progress.md`.
+- Validation result: passed; `rg` returned no matches for trailing whitespace.
+- Validation command:
+  `git status --short | rg -n 'native|fluxos|apps|gui|daemon|supervisor'`.
+- Validation result: passed; `rg` returned no matches, so no out-of-scope
+  active worktree path remains.
+- Next unblocked task: rerun the read-only test agent for 15.1 Runtime Job
+  Ledger And CLI Contract. After `TEST_AGENT_PASS`, proceed to 15.2
+  `fluxctl` Read-Only Status/List CLI Skeleton.
+
+### 2026-07-09 Round - Runtime Job Ledger And CLI Contract
+
+- Task id: 15.1 Runtime Job Ledger And CLI Contract.
+- Artifact paths:
+  - `docs/runtime-job-ledger-and-cli-contract.md`
+  - `docs/runtime-job-ledger.schema.json`
+  - `flux/tests/fixtures/runtime_server/job_ledger.fixture.jsonl`
+  - `flux/tests/fixtures/runtime_server/fluxctl_cli_contract.fixture.json`
+  - `flux/tests/validate_runtime_job_ledger_contract.py`
+  - `scripts/validate_2t_adapter_runtime.sh`
+  - `flux/tests/validate_regression_gate.py`
+  - `docs/2t-ai-runtime-progress.md`
+- Result: defined the single-user local runtime control surface for Phase
+  15.1 as schema/doc/fixture/validator only. The job ledger is append-only
+  JSONL under the external runtime state root
+  `/Volumes/Mac/2T训练ai计划/adapter-runtime/runtime-server`; status updates
+  append a new complete snapshot with the same `job_id` and higher
+  `ledger_seq`.
+- Result: fixed the required ledger fields: `job_id`, `created_at`,
+  `prompt_hash`, `requested_domains`, `router_decision`, `adapter_ids`,
+  `backend`, `base_model_id`, `base_model_path_ref`, `cache_policy`, `status`,
+  `timings`, `resource_snapshot`, `artifact_paths`, and structured `error`.
+- Result: fixed the read-only CLI contract for `fluxctl status`,
+  `fluxctl jobs list`, `fluxctl jobs show <job_id>`, `fluxctl adapters list`,
+  and `fluxctl backends list`. This round did not implement the CLI, start a
+  daemon, build GUI/OS/app runtime surfaces, train, download, copy model
+  payloads into the repo, write model files to the system disk, or run long
+  generation.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_job_ledger_contract.py`.
+- Validation result: passed; the validator confirmed the ledger schema,
+  append-only JSONL fixture, fixed external runtime root, read-only command
+  names, explicit scope exclusions, model-payload guard, and regression-gate
+  registration.
+- Validation command:
+  `python3 -m json.tool docs/runtime-job-ledger.schema.json`.
+- Validation result: passed; the job ledger schema parses as valid JSON.
+- Validation command:
+  `python3 -m json.tool flux/tests/fixtures/runtime_server/fluxctl_cli_contract.fixture.json`.
+- Validation result: passed; the CLI contract fixture parses as valid JSON.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_regression_gate.py`.
+- Validation result: passed; regression gate self-check includes the 15.1
+  validator.
+- Validation command:
+  `bash -n scripts/validate_2t_adapter_runtime.sh`.
+- Validation result: passed; regression gate shell syntax is valid after adding
+  the 15.1 validator entry.
+- Validation command:
+  `git diff --check`.
+- Validation result: passed; whitespace checks are clean.
+- Validation command:
+  `bash -lc '! rg -n "[[:blank:]]$" docs/runtime-job-ledger-and-cli-contract.md docs/runtime-job-ledger.schema.json flux/tests/fixtures/runtime_server/fluxctl_cli_contract.fixture.json flux/tests/fixtures/runtime_server/job_ledger.fixture.jsonl flux/tests/validate_runtime_job_ledger_contract.py docs/2t-ai-runtime-progress.md'`.
+- Validation result: passed; new untracked 15.1 docs, fixtures, validator, and
+  progress entry have no trailing whitespace.
+- Validation scope note: intentionally did not run the full historical
+  regression gate to avoid repeating old 8.4/9.3/10.x/11.x/12.1/13.x/14.x
+  runtime and training work in this contract-only round.
+- Next unblocked task: run the read-only test agent for 15.1 Runtime Job Ledger
+  And CLI Contract. After `TEST_AGENT_PASS`, proceed to 15.2 `fluxctl`
+  Read-Only Status/List CLI Skeleton.
+
+### 2026-07-09 Round - Phase 15 Runtime Server Task Definition
+
+- Task id: 15.1 Runtime Job Ledger And CLI Contract definition.
+- Artifact paths:
+  - `docs/2t-ai-runtime-progress.md`
+  - `docs/2t-ai-runtime-task-breakdown.md`
+  - `/Users/rsnew/scripts/codex-auto-continue.sh`
+- Result: defined Phase 15 as a single-user runtime server control-plane
+  milestone. The first Ready Queue item is 15.1, which must define the runtime
+  job ledger and read-only `fluxctl` CLI contract before any daemon, GUI, OS,
+  or app runtime work.
+- Result: 15.1 is bounded to schema/doc/validator-sized artifacts and external
+  runtime state rooted at
+  `/Volumes/Mac/2T训练ai计划/adapter-runtime/runtime-server`. It explicitly
+  forbids retraining, model/data downloads, large adapter copies into the repo,
+  system-disk model writes, long generation, GUI expansion, and OS/app work.
+- Validation command:
+  `bash -n /Users/rsnew/scripts/codex-auto-continue.sh`.
+- Validation result: passed; auto-continue prompt syntax is valid and now
+  points at 15.1.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_regression_gate.py`.
+- Validation result: passed; existing regression gate manifest still
+  self-checks before the 15.1 builder adds its dedicated validator.
+- Validation command:
+  `git diff --check`.
+- Validation result: passed; task-tree, progress, and auto prompt updates have
+  clean whitespace.
+- Next unblocked task: 15.1 Runtime Job Ledger And CLI Contract.
+
+### 2026-07-09 Round - 15.1 Scope Cleanup Rework
+
+- Task id: 15.1 Runtime Job Ledger And CLI Contract scope cleanup rework for
+  test-agent `TEST_AGENT_FAIL`.
+- Artifact paths:
+  - `docs/2t-ai-runtime-progress.md`
+  - `/Volumes/Mac/2T训练ai计划/adapter-runtime/rework_backups/15_1_scope_cleanup_20260709_224538/expected_hello_native.txt`
+- Result: moved the unrelated untracked native smoke artifact
+  `flux/tests/expected_hello_native.txt` out of the active worktree and into
+  the external rework backup directory. The 15.1 active diff now contains only
+  runtime job ledger / read-only `fluxctl` contract docs, schema, fixtures,
+  validator, regression-gate registration, and progress/task-tree updates.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_runtime_job_ledger_contract.py`.
+- Validation result: passed; the 15.1 contract doc, JSON schema, runtime
+  server fixtures, external runtime-state root, CLI command names, and
+  no-model-payload guardrails validate.
+- Validation command:
+  `PYTHONDONTWRITEBYTECODE=1 python3 flux/tests/validate_regression_gate.py`.
+- Validation result: passed; regression gate self-check includes the 15.1
+  validator.
+- Validation command:
+  `bash -n scripts/validate_2t_adapter_runtime.sh`.
+- Validation result: passed; regression gate shell syntax is valid.
+- Validation command:
+  `python3 -m json.tool docs/runtime-job-ledger.schema.json >/tmp/runtime-job-ledger.schema.pretty && python3 -m json.tool flux/tests/fixtures/runtime_server/fluxctl_cli_contract.fixture.json >/tmp/fluxctl_cli_contract.fixture.pretty`.
+- Validation result: passed; the 15.1 schema and CLI contract fixture parse as
+  valid JSON.
+- Validation command:
+  `git diff --check`.
+- Validation result: passed; whitespace checks are clean.
+- Validation command:
+  `git status --short | rg -n 'native|fluxos|apps|gui|daemon|supervisor' || true`.
+- Validation result: passed; no out-of-scope native/OS/app/GUI artifact remains
+  in the active worktree.
+- Next unblocked task: rerun the read-only test agent for 15.1. After
+  `TEST_AGENT_PASS`, proceed to 15.2 `fluxctl` Read-Only Status/List CLI
+  Skeleton.
 
 ### 2026-07-09 Round - 14.6 Test-Agent Status Sync
 

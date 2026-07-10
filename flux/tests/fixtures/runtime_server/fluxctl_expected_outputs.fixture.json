@@ -1,0 +1,293 @@
+{
+  "status": {
+    "command": "fluxctl status",
+    "runtime_state_root": "/Volumes/Mac/2T训练ai计划/adapter-runtime/runtime-server",
+    "read_only": true,
+    "server_mode": "single_user_local",
+    "state_files": {
+      "status": "status.json",
+      "job_ledger": "ledger/jobs.jsonl",
+      "adapters": "adapters/index.json",
+      "backends": "backends/index.json",
+      "artifacts": "artifacts/<job_id>/"
+    },
+    "jobs": {
+      "latest_count": 1,
+      "snapshot_count": 2,
+      "by_status": {
+        "succeeded": 1
+      }
+    },
+    "cache": {
+      "policy": "mmap_lru",
+      "active_adapter_bytes": 1728,
+      "resident_adapter_count": 1,
+      "max_active_adapter_bytes": 1048576
+    },
+    "resource_snapshot": {
+      "rss_bytes": 134217728,
+      "mapped_bytes": 67108864,
+      "adapter_cache_bytes": 1728,
+      "base_model_mapped_bytes": 67107136,
+      "disk_free_bytes": 1099511627776
+    },
+    "adapters": {
+      "count": 1,
+      "ids": [
+        "code_candidate_v1"
+      ],
+      "active_adapter_bytes": 1728
+    },
+    "backends": {
+      "count": 2,
+      "available_count": 2,
+      "ids": [
+        "flux-mlx-direct",
+        "llama.cpp-c-api"
+      ]
+    }
+  },
+  "jobs_list": {
+    "command": "fluxctl jobs list",
+    "runtime_state_root": "/Volumes/Mac/2T训练ai计划/adapter-runtime/runtime-server",
+    "read_only": true,
+    "jobs": [
+      {
+        "job_id": "job_20260709T142000Z_15a1smoke",
+        "created_at": "2026-07-09T14:20:00Z",
+        "ledger_seq": 2,
+        "status": "succeeded",
+        "requested_domains": [
+          "code"
+        ],
+        "adapter_ids": [
+          "code_candidate_v1"
+        ],
+        "backend": "flux-mlx-direct",
+        "base_model_id": "phase14_tiny_mlx_base_fixture",
+        "total_ms": 30.3,
+        "error": null
+      }
+    ]
+  },
+  "jobs_show": {
+    "command": "fluxctl jobs show",
+    "runtime_state_root": "/Volumes/Mac/2T训练ai计划/adapter-runtime/runtime-server",
+    "read_only": true,
+    "job_id": "job_20260709T142000Z_15a1smoke",
+    "latest": {
+      "schema_version": 1,
+      "record_type": "runtime_job_snapshot",
+      "ledger_seq": 2,
+      "job_id": "job_20260709T142000Z_15a1smoke",
+      "created_at": "2026-07-09T14:20:00Z",
+      "prompt_hash": "sha256:85b163c42cb3b623fc9defc874cfb5b8af87e598b5dc96cd967a3e1d4bfea301",
+      "requested_domains": [
+        "code"
+      ],
+      "router_decision": {
+        "strategy": "keyword_v0",
+        "decision_id": "route_20260709T142000Z_fixture",
+        "selected_domain": "code",
+        "scores": {
+          "code": 0.92,
+          "general": 0.13
+        }
+      },
+      "adapter_ids": [
+        "code_candidate_v1"
+      ],
+      "backend": "flux-mlx-direct",
+      "base_model_id": "phase14_tiny_mlx_base_fixture",
+      "base_model_path_ref": {
+        "kind": "external_runtime_state_ref",
+        "root": "/Volumes/Mac/2T训练ai计划/adapter-runtime/runtime-server",
+        "relative_path": "models/base/phase14_tiny_mlx_base_fixture",
+        "uri": "runtime-state://models/base/phase14_tiny_mlx_base_fixture",
+        "payload_present_in_repo": false
+      },
+      "cache_policy": {
+        "adapter_cache_mode": "mmap_lru",
+        "mmap": true,
+        "max_active_adapter_bytes": 1048576,
+        "eviction": "lru"
+      },
+      "status": "succeeded",
+      "timings": {
+        "queue_ms": 0.0,
+        "route_ms": 1.2,
+        "adapter_load_ms": 3.4,
+        "adapter_attach_ms": 2.1,
+        "first_token_ms": 8.5,
+        "generate_ms": 14.0,
+        "adapter_detach_ms": 1.1,
+        "total_ms": 30.3
+      },
+      "resource_snapshot": {
+        "rss_bytes": 134217728,
+        "mapped_bytes": 67108864,
+        "adapter_cache_bytes": 1728,
+        "base_model_mapped_bytes": 67107136,
+        "disk_free_bytes": 1099511627776
+      },
+      "artifact_paths": {
+        "generated_text": {
+          "kind": "external_runtime_state_ref",
+          "root": "/Volumes/Mac/2T训练ai计划/adapter-runtime/runtime-server",
+          "relative_path": "artifacts/job_20260709T142000Z_15a1smoke/generated_text.txt",
+          "uri": "runtime-state://artifacts/job_20260709T142000Z_15a1smoke/generated_text.txt",
+          "payload_present_in_repo": false
+        },
+        "log": {
+          "kind": "external_runtime_state_ref",
+          "root": "/Volumes/Mac/2T训练ai计划/adapter-runtime/runtime-server",
+          "relative_path": "artifacts/job_20260709T142000Z_15a1smoke/run.log",
+          "uri": "runtime-state://artifacts/job_20260709T142000Z_15a1smoke/run.log",
+          "payload_present_in_repo": false
+        },
+        "metrics": {
+          "kind": "external_runtime_state_ref",
+          "root": "/Volumes/Mac/2T训练ai计划/adapter-runtime/runtime-server",
+          "relative_path": "artifacts/job_20260709T142000Z_15a1smoke/metrics.json",
+          "uri": "runtime-state://artifacts/job_20260709T142000Z_15a1smoke/metrics.json",
+          "payload_present_in_repo": false
+        }
+      },
+      "error": null
+    },
+    "history": [
+      {
+        "ledger_seq": 1,
+        "status": "queued",
+        "timings": {
+          "queue_ms": 0.0,
+          "route_ms": 1.2,
+          "adapter_load_ms": null,
+          "adapter_attach_ms": null,
+          "first_token_ms": null,
+          "generate_ms": null,
+          "adapter_detach_ms": null,
+          "total_ms": null
+        },
+        "resource_snapshot": {
+          "rss_bytes": 0,
+          "mapped_bytes": 0,
+          "adapter_cache_bytes": 0,
+          "base_model_mapped_bytes": 0,
+          "disk_free_bytes": 0
+        },
+        "artifact_paths": {
+          "generated_text": null,
+          "log": null,
+          "metrics": null
+        },
+        "error": null
+      },
+      {
+        "ledger_seq": 2,
+        "status": "succeeded",
+        "timings": {
+          "queue_ms": 0.0,
+          "route_ms": 1.2,
+          "adapter_load_ms": 3.4,
+          "adapter_attach_ms": 2.1,
+          "first_token_ms": 8.5,
+          "generate_ms": 14.0,
+          "adapter_detach_ms": 1.1,
+          "total_ms": 30.3
+        },
+        "resource_snapshot": {
+          "rss_bytes": 134217728,
+          "mapped_bytes": 67108864,
+          "adapter_cache_bytes": 1728,
+          "base_model_mapped_bytes": 67107136,
+          "disk_free_bytes": 1099511627776
+        },
+        "artifact_paths": {
+          "generated_text": {
+            "kind": "external_runtime_state_ref",
+            "root": "/Volumes/Mac/2T训练ai计划/adapter-runtime/runtime-server",
+            "relative_path": "artifacts/job_20260709T142000Z_15a1smoke/generated_text.txt",
+            "uri": "runtime-state://artifacts/job_20260709T142000Z_15a1smoke/generated_text.txt",
+            "payload_present_in_repo": false
+          },
+          "log": {
+            "kind": "external_runtime_state_ref",
+            "root": "/Volumes/Mac/2T训练ai计划/adapter-runtime/runtime-server",
+            "relative_path": "artifacts/job_20260709T142000Z_15a1smoke/run.log",
+            "uri": "runtime-state://artifacts/job_20260709T142000Z_15a1smoke/run.log",
+            "payload_present_in_repo": false
+          },
+          "metrics": {
+            "kind": "external_runtime_state_ref",
+            "root": "/Volumes/Mac/2T训练ai计划/adapter-runtime/runtime-server",
+            "relative_path": "artifacts/job_20260709T142000Z_15a1smoke/metrics.json",
+            "uri": "runtime-state://artifacts/job_20260709T142000Z_15a1smoke/metrics.json",
+            "payload_present_in_repo": false
+          }
+        },
+        "error": null
+      }
+    ]
+  },
+  "adapters_list": {
+    "command": "fluxctl adapters list",
+    "runtime_state_root": "/Volumes/Mac/2T训练ai计划/adapter-runtime/runtime-server",
+    "read_only": true,
+    "adapters": [
+      {
+        "adapter_id": "code_candidate_v1",
+        "domains": [
+          "code"
+        ],
+        "tier": "candidate",
+        "status": "available",
+        "mmap_eligible": true,
+        "bytes": 1728,
+        "cache_metadata_ref": {
+          "kind": "external_runtime_state_ref",
+          "root": "/Volumes/Mac/2T训练ai计划/adapter-runtime/runtime-server",
+          "relative_path": "adapters/code_candidate_v1/cache.json",
+          "uri": "runtime-state://adapters/code_candidate_v1/cache.json",
+          "payload_present_in_repo": false
+        },
+        "adapter_path_ref": {
+          "kind": "external_runtime_state_ref",
+          "root": "/Volumes/Mac/2T训练ai计划/adapter-runtime/runtime-server",
+          "relative_path": "adapters/code_candidate_v1/code_candidate_v1.adpt",
+          "uri": "runtime-state://adapters/code_candidate_v1/code_candidate_v1.adpt",
+          "payload_present_in_repo": false
+        }
+      }
+    ]
+  },
+  "backends_list": {
+    "command": "fluxctl backends list",
+    "runtime_state_root": "/Volumes/Mac/2T训练ai计划/adapter-runtime/runtime-server",
+    "read_only": true,
+    "backends": [
+      {
+        "backend_id": "flux-mlx-direct",
+        "available": true,
+        "capabilities": {
+          "direct_generate": true,
+          "bounded_tokens": true,
+          "mmap_adapters": true,
+          "native_lora_attach": false
+        },
+        "default_cache_policy": "mmap_lru"
+      },
+      {
+        "backend_id": "llama.cpp-c-api",
+        "available": true,
+        "capabilities": {
+          "direct_generate": false,
+          "bounded_tokens": true,
+          "mmap_adapters": true,
+          "native_lora_attach": true
+        },
+        "default_cache_policy": "mmap_lru"
+      }
+    ]
+  }
+}

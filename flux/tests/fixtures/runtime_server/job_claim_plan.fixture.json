@@ -1,0 +1,169 @@
+{
+  "schema_version": 1,
+  "task_id": "15.9 Runtime Job Claim Plan Contract",
+  "runtime_state_root": "/Volumes/Mac/2T训练ai计划/adapter-runtime/runtime-server",
+  "source_ledger_fixture": "flux/tests/fixtures/runtime_server/job_ledger.fixture.jsonl",
+  "source_readback_fixture": "flux/tests/fixtures/runtime_server/job_ledger_readback_projection.fixture.json",
+  "scope": {
+    "single_user_local_server": true,
+    "gui": false,
+    "os_shell": false,
+    "daemon_supervisor": false,
+    "app_runtime": false,
+    "training": false,
+    "downloads": false,
+    "generation": false,
+    "ledger_append": false,
+    "artifact_directory_creation": false,
+    "external_state_mutation": false
+  },
+  "expected_side_effects": {
+    "ledger_appends": 0,
+    "artifact_directories_created": 0,
+    "external_state_mutations": 0,
+    "generation_started": false
+  },
+  "base_ledger_metadata": {
+    "runtime_state_root": "/Volumes/Mac/2T训练ai计划/adapter-runtime/runtime-server",
+    "append_only": true,
+    "current_max_ledger_seq": 4,
+    "known_job_ids": [
+      "job_20260709T142000Z_15a1smoke",
+      "job_20260710T102000Z_15a9one",
+      "job_20260710T102500Z_15a9two"
+    ],
+    "ledger_path_ref": {
+      "kind": "external_runtime_state_ref",
+      "root": "/Volumes/Mac/2T训练ai计划/adapter-runtime/runtime-server",
+      "relative_path": "ledger/jobs.jsonl",
+      "uri": "runtime-state://ledger/jobs.jsonl",
+      "payload_present_in_repo": false
+    }
+  },
+  "synthetic_jobs": [
+    {
+      "job_id": "job_20260710T102000Z_15a9one",
+      "created_at": "2026-07-10T10:20:00Z",
+      "prompt_hash": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+      "decision_id": "route_20260710T102000Z_15a9one",
+      "ledger_seq": 3,
+      "status": "queued"
+    },
+    {
+      "job_id": "job_20260710T102500Z_15a9two",
+      "created_at": "2026-07-10T10:25:00Z",
+      "prompt_hash": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+      "decision_id": "route_20260710T102500Z_15a9two",
+      "ledger_seq": 4,
+      "status": "queued"
+    }
+  ],
+  "cases": [
+    {
+      "case_id": "claim_oldest_queued_job",
+      "selection_mode": "oldest_queued",
+      "explicit_job_id": null,
+      "expected_would_claim": true,
+      "expected_job_id": "job_20260710T102000Z_15a9one",
+      "expected_next_ledger_seq": 5,
+      "expected_blocked_codes": []
+    },
+    {
+      "case_id": "claim_explicit_second_queued_job",
+      "selection_mode": "explicit_job_id",
+      "explicit_job_id": "job_20260710T102500Z_15a9two",
+      "expected_would_claim": true,
+      "expected_job_id": "job_20260710T102500Z_15a9two",
+      "expected_next_ledger_seq": 5,
+      "expected_blocked_codes": []
+    },
+    {
+      "case_id": "reject_nonqueued_explicit_job",
+      "selection_mode": "explicit_job_id",
+      "explicit_job_id": "job_20260709T142000Z_15a1smoke",
+      "expected_would_claim": false,
+      "expected_job_id": null,
+      "expected_next_ledger_seq": null,
+      "expected_blocked_codes": [
+        "job_not_queued"
+      ]
+    },
+    {
+      "case_id": "reject_missing_explicit_job",
+      "selection_mode": "explicit_job_id",
+      "explicit_job_id": "job_20260710T103000Z_15a9none",
+      "expected_would_claim": false,
+      "expected_job_id": null,
+      "expected_next_ledger_seq": null,
+      "expected_blocked_codes": [
+        "job_not_found"
+      ]
+    },
+    {
+      "case_id": "reject_no_queued_jobs_for_oldest_selection",
+      "selection_mode": "oldest_queued",
+      "explicit_job_id": null,
+      "projection_mutation": "mark_queued_jobs_running",
+      "expected_would_claim": false,
+      "expected_job_id": null,
+      "expected_next_ledger_seq": null,
+      "expected_blocked_codes": [
+        "no_queued_jobs"
+      ]
+    },
+    {
+      "case_id": "reject_stale_ledger_metadata",
+      "selection_mode": "oldest_queued",
+      "explicit_job_id": null,
+      "ledger_metadata_updates": {
+        "current_max_ledger_seq": 3
+      },
+      "expected_would_claim": false,
+      "expected_job_id": "job_20260710T102000Z_15a9one",
+      "expected_next_ledger_seq": null,
+      "expected_blocked_codes": [
+        "ledger_metadata_stale"
+      ]
+    },
+    {
+      "case_id": "reject_stale_readback_projection_with_newer_ledger_metadata",
+      "selection_mode": "oldest_queued",
+      "explicit_job_id": null,
+      "ledger_metadata_updates": {
+        "current_max_ledger_seq": 5
+      },
+      "expected_would_claim": false,
+      "expected_job_id": "job_20260710T102000Z_15a9one",
+      "expected_next_ledger_seq": null,
+      "expected_blocked_codes": [
+        "readback_projection_stale"
+      ]
+    },
+    {
+      "case_id": "reject_ledger_root_mismatch",
+      "selection_mode": "oldest_queued",
+      "explicit_job_id": null,
+      "ledger_path_ref_updates": {
+        "root": "/tmp/not-runtime-server"
+      },
+      "expected_would_claim": false,
+      "expected_job_id": null,
+      "expected_next_ledger_seq": null,
+      "expected_blocked_codes": [
+        "fixed_root_mismatch"
+      ]
+    },
+    {
+      "case_id": "reject_invalid_readback_projection_marker",
+      "selection_mode": "oldest_queued",
+      "explicit_job_id": null,
+      "projection_mutation": "record_type_mismatch",
+      "expected_would_claim": false,
+      "expected_job_id": null,
+      "expected_next_ledger_seq": null,
+      "expected_blocked_codes": [
+        "readback_projection_contract_violation"
+      ]
+    }
+  ]
+}

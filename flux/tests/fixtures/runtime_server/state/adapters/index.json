@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "record_type": "runtime_adapter_index",
+  "runtime_state_root": "/Volumes/Mac/2T训练ai计划/adapter-runtime/runtime-server",
+  "adapters": [
+    {
+      "adapter_id": "code_candidate_v1",
+      "domains": [
+        "code"
+      ],
+      "tier": "candidate",
+      "status": "available",
+      "mmap_eligible": true,
+      "bytes": 1728,
+      "cache_metadata_ref": {
+        "kind": "external_runtime_state_ref",
+        "root": "/Volumes/Mac/2T训练ai计划/adapter-runtime/runtime-server",
+        "relative_path": "adapters/code_candidate_v1/cache.json",
+        "uri": "runtime-state://adapters/code_candidate_v1/cache.json",
+        "payload_present_in_repo": false
+      },
+      "adapter_path_ref": {
+        "kind": "external_runtime_state_ref",
+        "root": "/Volumes/Mac/2T训练ai计划/adapter-runtime/runtime-server",
+        "relative_path": "adapters/code_candidate_v1/code_candidate_v1.adpt",
+        "uri": "runtime-state://adapters/code_candidate_v1/code_candidate_v1.adpt",
+        "payload_present_in_repo": false
+      }
+    }
+  ]
+}
