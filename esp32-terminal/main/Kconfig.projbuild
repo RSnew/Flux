@@ -1,0 +1,27 @@
+menu "FluxOS virtual terminal"
+
+config FLUXOS_WIFI_SSID
+    string "Wi-Fi SSID"
+    default ""
+
+config FLUXOS_WIFI_PASSWORD
+    string "Wi-Fi password"
+    default ""
+
+config FLUXOS_HOST
+    string "FluxOS host"
+    default "192.168.1.10"
+
+config FLUXOS_PORT
+    int "FluxOS TCP serial port"
+    default 5555
+
+config FLUXOS_TERMINAL_COLS
+    int "Terminal columns"
+    default 76
+
+config FLUXOS_TERMINAL_ROWS
+    int "Terminal rows"
+    default 28
+
+endmenu

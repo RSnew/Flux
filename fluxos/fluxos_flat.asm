@@ -19,6 +19,14 @@ VGA_COLS       equ 80
 VGA_ROWS       equ 25
 KBD_DATA       equ 0x60
 KBD_STATUS     equ 0x64
+COM1_BASE      equ 0x3F8
+COM1_RBR       equ COM1_BASE + 0
+COM1_THR       equ COM1_BASE + 0
+COM1_IER       equ COM1_BASE + 1
+COM1_FCR       equ COM1_BASE + 2
+COM1_LCR       equ COM1_BASE + 3
+COM1_MCR       equ COM1_BASE + 4
+COM1_LSR       equ COM1_BASE + 5
 SC_LSHIFT      equ 0x2A
 SC_RSHIFT      equ 0x36
 SC_UP          equ 0x48
@@ -47,15 +55,16 @@ LEFT_W         equ 40
 DIV_COL        equ 40
 RIGHT_S        equ 41
 
-HIST_MAX       equ 16
+HIST_MAX       equ 255
 HIST_W         equ 64
 
-; History entry: 64 cmd + 256 output + 1 expanded + 1 output_lines = 322
-HIST_ENTRY_SIZE equ 322
+; History entry: 64 cmd + 256 output + expanded + output_lines + 8-bit marker
+HIST_ENTRY_SIZE equ 323
 HIST_CMD_OFF   equ 0
 HIST_OUT_OFF   equ 64
 HIST_EXP_OFF   equ 320
 HIST_OLINES_OFF equ 321
+HIST_MARK_OFF  equ 322
 
 SC_CTRL        equ 0x1D
 SC_ALT         equ 0x38
@@ -113,6 +122,23 @@ USER_ENTRY_SZ  equ 65  ; 16+16+32+1
 ; Pipe buffer size
 PIPE_BUF_SZ    equ 4096
 
+JOB_MAX        equ 16
+JOB_STATE_EMPTY equ 0
+JOB_STATE_RUNNING equ 1
+JOB_STATE_DONE equ 2
+JOB_STATE_KILLED equ 3
+JOB_TYPE_COMMAND equ 0
+JOB_TYPE_SLEEP equ 1
+JOB_CMD_OFF    equ 0
+JOB_OUT_OFF    equ 64
+JOB_STATE_OFF  equ 320
+JOB_TYPE_OFF   equ 321
+JOB_ID_OFF     equ 322
+JOB_STATUS_OFF equ 323
+JOB_DEADLINE_OFF equ 324
+JOB_OUTLEN_OFF equ 328
+JOB_ENTRY_SIZE equ 332
+
 ; ═══════════════════════════════════════════════════
 ; Multiboot Header
 ; ═══════════════════════════════════════════════════
@@ -144,10 +170,12 @@ hist_count:    resb 1
 ; Interactive history panel data
 hist_entries:  resb HIST_MAX * HIST_ENTRY_SIZE
 hist_entry_cnt: resb 1
+hist_next_mark: resb 1
 hist_selected: resb 1      ; currently selected index in right panel
 focus_panel:   resb 1      ; 0=left, 1=right
 ctrl_held:     resb 1
 alt_held:      resb 1
+serial_enabled: resb 1
 pre_cmd_row:   resb 1      ; left_row before command execution
 
 tick_count:    resd 1
@@ -157,7 +185,7 @@ mem_total_pg:  resd 1
 mem_used_pg:   resd 1
 mem_bitmap:    resb 1024
 
-align 16
+alignb 16
 fs_tab:        resb FS_MAXF * FS_ENTRY_SZ
 fs_count:      resb 1
 fs_cwd:        resb 1
@@ -190,6 +218,18 @@ disk_sector_buf: resb 512
 ; Original command buffer for pipe parsing
 orig_cmd_buf:  resb 128
 orig_cmd_len:  resb 1
+last_status:   resb 1      ; exit status of the most recent command
+redirect_active: resb 1
+redirect_append: resb 1
+redirect_len:  resd 1
+redirect_target: resb 32
+redirect_buf:  resb PIPE_BUF_SZ
+redirect_merge: resb PIPE_BUF_SZ
+job_capture_active: resb 1
+job_capture_ptr: resd 1
+job_capture_len: resd 1
+job_table:     resb JOB_MAX * JOB_ENTRY_SIZE
+job_next_id:   resb 1
 
 ; ═══════════════════════════════════════════════════
 ; Data
@@ -210,36 +250,22 @@ prompt_sfx: db "> ", 0
 
 welcome_msg:  db "Welcome to FluxOS.", 0
 hint_msg:     db "Type 'help' for commands.", 0
+serial_login_banner: db 13, 10, "FluxOS v2.0 virtual terminal", 13, 10, 0
+serial_user_p: db "Username: ", 0
+serial_pass_p: db "Password: ", 0
+serial_login_fail: db "Login failed.", 0
+serial_login_ok: db "Login successful.", 0
 
 help_lines:
-h0:  db "Commands:", 0
-h1:  db " help    - this help", 0
-h2:  db " clear   - clear screen", 0
-h3:  db " info    - system info", 0
-h4:  db " pwd     - current dir", 0
-h5:  db " uptime  - time since boot", 0
-h6:  db " mem     - memory info", 0
-h7:  db " ls      - list files", 0
-h8:  db " cd <d>  - change dir", 0
-h9:  db " mkdir <n> - make dir", 0
-h10: db " touch <n> - make file", 0
-h11: db " write <f> <t> - write", 0
-h12: db " cat <f> - show file", 0
-h13: db " rm <f>  - remove", 0
-h14: db " stat <f> - file info", 0
-h15: db " hello   - greeting", 0
-h16: db " reboot  - restart", 0
-h17: db " whoami  - current user", 0
-h18: db " login   - switch user", 0
-h19: db " adduser <n> - add user", 0
-h20: db " save    - save fs to disk", 0
-h21: db " load    - load fs from disk", 0
-h22: db " disk    - disk status", 0
-h23: db " ping <ip> - ping host", 0
-h24: db " ifconfig - network info", 0
-h25: db " grep <p> - filter lines", 0
-h26: db " wc      - count lines/words", 0
-h27: db " Pipes: cmd1 | cmd2", 0
+h0: db "FluxOS commands", 0
+h1: db "SYS  info uptime mem uname hostname reboot", 0
+h2: db "USER whoami login adduser", 0
+h3: db "FS   pwd ls cd mkdir touch stat rm", 0
+h4: db "IO   echo write cat grep wc clear", 0
+h5: db "JOB  jobs ps fg bg kill history task", 0
+h6: db "NET  ifconfig ping  DATA save load disk", 0
+h7: db "FLOW cmd && cmd || cmd ; cmd &", 0
+h8: db "PIPE cmd | cmd   FILE > >>", 0
 
 info1: db "FluxOS v2.0", 0
 info2: db "Arch: x86 (32-bit)", 0
@@ -307,12 +333,32 @@ c_ping:   db "ping", 0
 c_ifconfig: db "ifconfig", 0
 c_grep:   db "grep", 0
 c_wc:     db "wc", 0
+c_task:   db "task", 0
+c_echo:   db "echo", 0
+c_history: db "history", 0
+c_hostname: db "hostname", 0
+c_uname:  db "uname", 0
+c_true:   db "true", 0
+c_false:  db "false", 0
+c_sleep:  db "sleep", 0
+c_jobs:   db "jobs", 0
+c_ps:     db "ps", 0
+c_fg:     db "fg", 0
+c_bg:     db "bg", 0
+c_kill:   db "kill", 0
 
-tab_cmds: db "help clear info pwd ls cd mkdir touch write cat rm stat", 0
-tab_cmds2: db "mem uptime whoami login save load disk ping ifconfig", 0
+s_task_run: db "Rerun task #", 0
+s_task_sep: db ": ", 0
+e_task_id: db "No such task marker", 0
+e_task_self: db "A task command cannot rerun itself", 0
+
+tab_cmds: db "help info pwd ls cd mkdir touch write cat rm stat echo", 0
+tab_cmds2: db "jobs ps fg bg kill sleep history task save load disk", 0
 
 arrow_right: db "> ", 0     ; collapsed arrow (ASCII >)
 arrow_down:  db "v ", 0     ; expanded arrow (ASCII v)
+hex_digits: db "0123456789ABCDEF", 0
+hist_marker: db "00 ", 0
 
 ; Ease-out delay table (in PIT ticks, ~10ms each)
 ease_out_5: db 2, 3, 4, 6, 9
@@ -380,6 +426,24 @@ s_ping_ms:     db "ms", 0
 s_ping_stats:  db "--- ping statistics ---", 0
 s_ping_summ:   db "4 packets sent, 4 received", 0
 s_no_arg:      db "Missing argument", 0
+s_hostname:    db "fluxos", 0
+s_uname:       db "FluxOS 2.0 i686", 0
+s_space:       db " ", 0
+s_tilde:       db "~", 0
+s_no_history:  db "No command history", 0
+s_sleep_usage: db "Usage: sleep <seconds>", 0
+s_redirect_usage: db "Usage: command > file", 0
+s_jobs_header: db "ID STATE   COMMAND", 0
+s_job_running: db "RUNNING ", 0
+s_job_done:    db "DONE    ", 0
+s_job_killed:  db "KILLED  ", 0
+s_job_none:    db "No jobs", 0
+s_job_full:    db "Job table full", 0
+s_job_invalid: db "No such job", 0
+s_job_already_done: db "Job already finished", 0
+s_job_status:  db " status=", 0
+s_job_shell:   db "-- RUNNING shell", 0
+s_sleep_complete: db "sleep complete", 10, 0
 
 ; Pipe strings
 s_pipe_sep:    db " | ", 0
@@ -404,17 +468,32 @@ _start:
     mov byte [last_cmd_len], 0
     mov byte [hist_count], 0
     mov byte [hist_entry_cnt], 0
+    mov byte [hist_next_mark], 0
     mov byte [hist_selected], 0
     mov byte [focus_panel], 0
     mov byte [ctrl_held], 0
     mov byte [alt_held], 0
+    mov byte [serial_enabled], 0
     mov byte [pre_cmd_row], 0
     mov dword [tick_count], 0
     mov word [pit_last], 0
     mov byte [pipe_active], 0
     mov byte [pipe_input], 0
     mov dword [pipe_len], 0
+    mov byte [last_status], 0
+    mov byte [redirect_active], 0
+    mov byte [redirect_append], 0
+    mov dword [redirect_len], 0
+    mov byte [job_capture_active], 0
+    mov dword [job_capture_ptr], 0
+    mov dword [job_capture_len], 0
+    mov edi, job_table
+    mov ecx, JOB_MAX * JOB_ENTRY_SIZE
+    xor al, al
+    rep stosb
+    mov byte [job_next_id], 0
 
+    call serial_init
     call pit_init
     call mem_init
     call user_init
@@ -467,7 +546,7 @@ pit_poll:
     in al, PIT_CH0
     mov dh, al             ; dx = counter (high:low)
     cmp dx, [pit_last]
-    jae .no_tick
+    jbe .no_tick           ; PIT counts down; a larger value means it reloaded
     inc dword [tick_count]
 .no_tick:
     mov [pit_last], dx
@@ -630,6 +709,8 @@ login_screen:
     mov esi, login_banner2
     mov bl, COL_BORDER
     call draw_at
+    mov esi, serial_login_banner
+    call serial_print
 
 .login_retry:
     ; Clear username/password lines
@@ -658,6 +739,8 @@ login_screen:
     mov esi, login_user_p
     mov bl, COL_PROMPT
     call draw_at
+    mov esi, serial_user_p
+    call serial_print
 
     ; Read username
     mov byte [login_len], 0
@@ -685,6 +768,7 @@ login_screen:
     jge .lu_loop
     mov [login_buf + ecx], al
     inc byte [login_len]
+    call serial_putc
     ; Display char
     push eax
     push edx
@@ -701,6 +785,7 @@ login_screen:
     cmp byte [login_len], 0
     je .lu_loop
     dec byte [login_len]
+    call serial_backspace
     push eax
     push edx
     mov eax, 14
@@ -715,6 +800,7 @@ login_screen:
 .lu_done:
     movzx ecx, byte [login_len]
     mov byte [login_buf + ecx], 0
+    call serial_newline
 
     ; Check for guest (no password needed)
     mov esi, login_buf
@@ -728,6 +814,8 @@ login_screen:
     mov esi, login_pass_p
     mov bl, COL_PROMPT
     call draw_at
+    mov esi, serial_pass_p
+    call serial_print
 
     ; Read password into arg1 (reuse buffer)
     mov byte [arg1], 0
@@ -745,6 +833,10 @@ login_screen:
     jge .lp_loop
     mov [arg1 + ecx], al
     inc ecx
+    push eax
+    mov al, '*'
+    call serial_putc
+    pop eax
     ; Show asterisk
     push eax
     push edx
@@ -762,6 +854,7 @@ login_screen:
     test ecx, ecx
     jz .lp_loop
     dec ecx
+    call serial_backspace
     push eax
     push edx
     push ecx
@@ -776,6 +869,7 @@ login_screen:
     jmp .lp_loop
 .lp_done:
     mov byte [arg1 + ecx], 0
+    call serial_newline
 
     ; Verify credentials
     call user_authenticate
@@ -795,6 +889,8 @@ login_screen:
     mov esi, login_fail
     mov bl, COL_ERR
     call draw_at
+    mov esi, serial_login_fail
+    call serial_println
     ; Wait a second
     mov eax, 100
     call wait_ticks
@@ -806,6 +902,8 @@ login_screen:
     mov esi, login_ok
     mov bl, COL_OK
     call draw_at
+    mov esi, serial_login_ok
+    call serial_println
     mov eax, 50
     call wait_ticks
 
@@ -1094,6 +1192,100 @@ fs_find:
     pop ebx
     ret
 
+; resolve_dir_path: esi=path -> eax=directory index, -1=missing, -2=not a dir
+; Supports absolute/relative paths, repeated '/', '.', '..', and exact '~'.
+resolve_dir_path:
+    push ebx
+    push ecx
+    push edx
+    push edi
+
+    cmp byte [esi], '~'
+    jne .rdp_origin
+    cmp byte [esi + 1], 0
+    jne .rdp_origin
+    movzx eax, byte [current_uid]
+    imul eax, USER_ENTRY_SZ
+    lea esi, [user_table + eax + USER_NAME_SZ + USER_PASS_SZ]
+
+.rdp_origin:
+    movzx ebx, byte [fs_cwd]
+    cmp byte [esi], '/'
+    jne .rdp_next
+    xor ebx, ebx
+
+.rdp_next:
+    cmp byte [esi], '/'
+    jne .rdp_segment
+    inc esi
+    jmp .rdp_next
+
+.rdp_segment:
+    cmp byte [esi], 0
+    je .rdp_done
+    mov edi, pathbuf
+    mov ecx, 31
+.rdp_copy:
+    mov al, [esi]
+    test al, al
+    jz .rdp_copied
+    cmp al, '/'
+    je .rdp_copied
+    test ecx, ecx
+    jz .rdp_missing
+    stosb
+    inc esi
+    dec ecx
+    jmp .rdp_copy
+.rdp_copied:
+    mov byte [edi], 0
+
+    cmp byte [pathbuf], '.'
+    jne .rdp_named
+    cmp byte [pathbuf + 1], 0
+    je .rdp_next
+    cmp byte [pathbuf + 1], '.'
+    jne .rdp_named
+    cmp byte [pathbuf + 2], 0
+    jne .rdp_named
+    test ebx, ebx
+    jz .rdp_next
+    imul eax, ebx, FS_ENTRY_SZ
+    movzx ebx, byte [fs_tab + eax + FS_PAR]
+    cmp bl, 0xFF
+    jne .rdp_next
+    xor ebx, ebx
+    jmp .rdp_next
+
+.rdp_named:
+    push esi
+    mov esi, pathbuf
+    mov edx, ebx
+    call fs_find
+    pop esi
+    cmp eax, -1
+    je .rdp_missing
+    imul edx, eax, FS_ENTRY_SZ
+    cmp byte [fs_tab + edx + FS_TYPE], FS_DIR
+    jne .rdp_not_dir
+    mov ebx, eax
+    jmp .rdp_next
+
+.rdp_done:
+    mov eax, ebx
+    jmp .rdp_return
+.rdp_missing:
+    mov eax, -1
+    jmp .rdp_return
+.rdp_not_dir:
+    mov eax, -2
+.rdp_return:
+    pop edi
+    pop edx
+    pop ecx
+    pop ebx
+    ret
+
 ; ═══════════════════════════════════════════════════
 ; Build CWD path string -> pathbuf
 ; ═══════════════════════════════════════════════════
@@ -1148,6 +1340,16 @@ build_path:
     dec ecx
     jmp .bp_fwd
 .bp_end:
+    ; Keep the root path as "/", but canonicalize directory paths such as
+    ; "/home//" before they reach pwd and the shell prompt.
+.bp_trim_slash:
+    cmp edi, pathbuf + 1
+    jbe .bp_terminate
+    cmp byte [edi - 1], '/'
+    jne .bp_terminate
+    dec edi
+    jmp .bp_trim_slash
+.bp_terminate:
     mov byte [edi], 0
     add esp, 32
 .bp_done:
@@ -1357,6 +1559,135 @@ update_panel:
 .s_no:  db "No", 0
 
 ; ═══════════════════════════════════════════════════
+; Serial console (COM1 / 16550 UART)
+; ═══════════════════════════════════════════════════
+serial_init:
+    push eax
+    push edx
+    ; 115200 baud, 8N1, FIFO enabled. QEMU maps this to -serial.
+    mov dx, COM1_IER
+    xor al, al
+    out dx, al
+    mov dx, COM1_LCR
+    mov al, 0x80
+    out dx, al
+    mov dx, COM1_THR
+    mov al, 0x01
+    out dx, al
+    mov dx, COM1_IER
+    xor al, al
+    out dx, al
+    mov dx, COM1_LCR
+    mov al, 0x03
+    out dx, al
+    mov dx, COM1_FCR
+    mov al, 0xC7
+    out dx, al
+    mov dx, COM1_MCR
+    mov al, 0x0B
+    out dx, al
+    mov byte [serial_enabled], 1
+    pop edx
+    pop eax
+    ret
+
+serial_putc:
+    ; al=byte. Preserves all caller-visible registers.
+    cmp byte [serial_enabled], 1
+    jne .spc_done
+    push eax
+    push ebx
+    push ecx
+    push edx
+    mov bl, al
+    mov ecx, 0xFFFF
+.spc_wait:
+    mov dx, COM1_LSR
+    in al, dx
+    test al, 0x20
+    jnz .spc_send
+    loop .spc_wait
+    jmp .spc_restore
+.spc_send:
+    mov dx, COM1_THR
+    mov al, bl
+    out dx, al
+.spc_restore:
+    pop edx
+    pop ecx
+    pop ebx
+    pop eax
+.spc_done:
+    ret
+
+serial_newline:
+    mov al, 13
+    call serial_putc
+    mov al, 10
+    call serial_putc
+    ret
+
+serial_backspace:
+    mov al, 8
+    call serial_putc
+    mov al, ' '
+    call serial_putc
+    mov al, 8
+    call serial_putc
+    ret
+
+serial_print:
+    ; esi=NUL-terminated string.
+    push eax
+    push esi
+.spr_l:
+    lodsb
+    test al, al
+    jz .spr_d
+    call serial_putc
+    jmp .spr_l
+.spr_d:
+    pop esi
+    pop eax
+    ret
+
+serial_println:
+    call serial_print
+    call serial_newline
+    ret
+
+serial_read_key:
+    ; returns ASCII in al, or 0 when no serial byte is ready.
+    cmp byte [serial_enabled], 1
+    jne .srk_none
+    push edx
+    mov dx, COM1_LSR
+    in al, dx
+    test al, 1
+    jz .srk_no_byte
+    mov dx, COM1_RBR
+    in al, dx
+    cmp al, 10
+    je .srk_enter
+    cmp al, 127
+    je .srk_bs
+    pop edx
+    ret
+.srk_enter:
+    mov al, 13
+    pop edx
+    ret
+.srk_bs:
+    mov al, 8
+    pop edx
+    ret
+.srk_no_byte:
+    pop edx
+.srk_none:
+    xor al, al
+    ret
+
+; ═══════════════════════════════════════════════════
 ; VGA helpers
 ; ═══════════════════════════════════════════════════
 ; vga_off: eax=row, edx=col -> edi=VGA address
@@ -1398,6 +1729,12 @@ lp_putc:
     ; If pipe_active, write to pipe_buf instead
     cmp byte [pipe_active], 1
     je .lpc_pipe
+    cmp byte [redirect_active], 1
+    je .lpc_redirect
+    cmp byte [job_capture_active], 1
+    je .lpc_job
+    call serial_putc
+.lpc_screen:
     push ebx
     push ecx
     push edx
@@ -1426,7 +1763,10 @@ lp_putc:
     ret
 .lpc_scroll:
     call lp_scroll
-    jmp lp_putc
+    pop edx
+    pop ecx
+    pop ebx
+    jmp .lpc_screen
 .lpc_pipe:
     ; Write char to pipe buffer
     push ebx
@@ -1438,10 +1778,38 @@ lp_putc:
 .lpc_pipe_full:
     pop ebx
     ret
+.lpc_redirect:
+    push ebx
+    mov ebx, [redirect_len]
+    cmp ebx, PIPE_BUF_SZ - 1
+    jge .lpc_redirect_full
+    mov [redirect_buf + ebx], al
+    inc dword [redirect_len]
+.lpc_redirect_full:
+    pop ebx
+    ret
+.lpc_job:
+    push ebx
+    push edi
+    mov ebx, [job_capture_len]
+    cmp ebx, 255
+    jge .lpc_job_full
+    mov edi, [job_capture_ptr]
+    mov [edi + ebx], al
+    inc dword [job_capture_len]
+.lpc_job_full:
+    pop edi
+    pop ebx
+    ret
 
 lp_newline:
     cmp byte [pipe_active], 1
     je .ln_pipe
+    cmp byte [redirect_active], 1
+    je .ln_redirect
+    cmp byte [job_capture_active], 1
+    je .ln_job
+    call serial_newline
     mov byte [left_col], 0
     inc byte [left_row]
     movzx eax, byte [left_row]
@@ -1461,6 +1829,29 @@ lp_newline:
     mov byte [pipe_buf + ebx], 10  ; LF
     inc dword [pipe_len]
 .ln_pipe_full:
+    pop ebx
+    ret
+.ln_redirect:
+    push ebx
+    mov ebx, [redirect_len]
+    cmp ebx, PIPE_BUF_SZ - 1
+    jge .ln_redirect_full
+    mov byte [redirect_buf + ebx], 10
+    inc dword [redirect_len]
+.ln_redirect_full:
+    pop ebx
+    ret
+.ln_job:
+    push ebx
+    push edi
+    mov ebx, [job_capture_len]
+    cmp ebx, 255
+    jge .ln_job_full
+    mov edi, [job_capture_ptr]
+    mov byte [edi + ebx], 10
+    inc dword [job_capture_len]
+.ln_job_full:
+    pop edi
     pop ebx
     ret
 
@@ -1656,6 +2047,15 @@ add_hist:
     mov byte [edi], 0
     pop eax
 
+    ; Assign a stable 8-bit marker. With 255 live entries, the next marker
+    ; always belongs to the entry that was just evicted.
+    push eax
+    imul eax, HIST_ENTRY_SIZE
+    mov dl, [hist_next_mark]
+    mov [hist_entries + eax + HIST_MARK_OFF], dl
+    inc byte [hist_next_mark]
+    pop eax
+
     ; Update hist_entry_cnt to match hist_count
     mov cl, [hist_count]
     mov [hist_entry_cnt], cl
@@ -1729,31 +2129,52 @@ draw_hist_panel:
     mov bl, COL_HIST_SEL     ; selected: white on blue
 .dhp_no_sel:
 
+    ; Stable two-digit hexadecimal marker (00-FF).
+    push ebx
+    imul edx, ecx, HIST_ENTRY_SIZE
+    mov al, [hist_entries + edx + HIST_MARK_OFF]
+    mov dh, al
+    shr al, 4
+    and eax, 0x0F
+    movzx edi, al
+    mov al, [hex_digits + edi]
+    mov [hist_marker], al
+    mov al, dh
+    and eax, 0x0F
+    movzx edi, al
+    mov al, [hex_digits + edi]
+    mov [hist_marker + 1], al
+    mov edx, RIGHT_S
+    mov esi, hist_marker
+    mov bl, COL_HIST
+    call draw_at
+    pop ebx
+
     ; Draw arrow
     push ebx
     imul edx, ecx, HIST_ENTRY_SIZE
     cmp byte [hist_entries + edx + HIST_EXP_OFF], 0
     jne .dhp_expanded_arrow
     ; Collapsed: >
-    mov edx, RIGHT_S
+    mov edx, RIGHT_S + 3
     mov esi, arrow_right
     mov bl, COL_HIST_ARROW
     call draw_at
     jmp .dhp_arrow_done
 .dhp_expanded_arrow:
-    mov edx, RIGHT_S
+    mov edx, RIGHT_S + 3
     mov esi, arrow_down
     mov bl, COL_HIST_ARROW
     call draw_at
 .dhp_arrow_done:
     pop ebx
 
-    ; Draw command text (after arrow, col RIGHT_S+2)
+    ; Draw command text after marker and arrow.
     pop ecx
     push ecx
     imul edx, ecx, HIST_ENTRY_SIZE
     lea esi, [hist_entries + edx + HIST_CMD_OFF]
-    mov edx, RIGHT_S + 2
+    mov edx, RIGHT_S + 5
     call draw_at
 
     pop ecx
@@ -1782,7 +2203,7 @@ draw_hist_panel:
     push ebx
     push edi
     push esi
-    mov edx, RIGHT_S + 2
+    mov edx, RIGHT_S + 5
     mov bl, COL_OUTPUT
     call draw_at
     pop esi
@@ -1855,9 +2276,9 @@ capture_output:
     sub ebx, ecx               ; ebx = number of output lines
     cmp ebx, 0
     jle .co_none
-    cmp ebx, 8                 ; max 8 lines of output stored
+    cmp ebx, 7                 ; 7 * 33 bytes fits the 256-byte output area
     jle .co_ok
-    mov ebx, 8
+    mov ebx, 7
 .co_ok:
     ; Get entry pointer
     movzx eax, byte [hist_entry_cnt]
@@ -2147,6 +2568,9 @@ right_panel_loop:
 ; ═══════════════════════════════════════════════════
 read_key:
     push edx
+    call serial_read_key
+    test al, al
+    jnz .rk_done
     in al, KBD_STATUS
     test al, 1
     jz .rk_none
@@ -2344,7 +2768,7 @@ itoa:
     test eax, eax
     jnz .it_l
     mov byte [edi], '0'
-    jmp .it_done
+    jmp .it_shift
 .it_l:
     test eax, eax
     jz .it_done
@@ -2356,6 +2780,7 @@ itoa:
     jmp .it_l
 .it_done:
     inc edi
+.it_shift:
     ; Shift to start of numbuf
     mov esi, edi
     mov edi, numbuf
@@ -2445,6 +2870,844 @@ parse_args:
     pop eax
     ret
 
+; Parse and remove a trailing > or >> target from cmd_buf.
+; Returns al=0 for none, 1 for prepared, 2 for syntax error.
+prepare_redirection:
+    push ebx
+    push ecx
+    push edx
+    push esi
+    push edi
+    mov byte [redirect_active], 0
+    mov byte [redirect_append], 0
+    mov dword [redirect_len], 0
+    mov byte [redirect_target], 0
+    mov esi, cmd_buf
+    xor ecx, ecx
+.pr_scan:
+    mov al, [esi + ecx]
+    test al, al
+    jz .pr_none
+    cmp al, '>'
+    je .pr_found
+    inc ecx
+    jmp .pr_scan
+.pr_found:
+    mov byte [esi + ecx], 0
+    mov edx, ecx
+    test edx, edx
+    jz .pr_error
+    dec edx
+.pr_trim_command:
+    cmp edx, 0
+    jl .pr_after_trim
+    cmp byte [esi + edx], ' '
+    jne .pr_after_trim
+    mov byte [esi + edx], 0
+    dec edx
+    jmp .pr_trim_command
+.pr_after_trim:
+    inc ecx
+    cmp byte [esi + ecx], '>'
+    jne .pr_skip_target_space
+    mov byte [redirect_append], 1
+    inc ecx
+.pr_skip_target_space:
+    cmp byte [esi + ecx], ' '
+    jne .pr_copy_target
+    inc ecx
+    jmp .pr_skip_target_space
+.pr_copy_target:
+    mov edi, redirect_target
+    mov edx, 31
+.pr_target_loop:
+    mov al, [esi + ecx]
+    test al, al
+    jz .pr_target_done
+    cmp al, ' '
+    je .pr_target_spaces
+    test edx, edx
+    jz .pr_error
+    stosb
+    inc ecx
+    dec edx
+    jmp .pr_target_loop
+.pr_target_spaces:
+    inc ecx
+    cmp byte [esi + ecx], ' '
+    je .pr_target_spaces
+    cmp byte [esi + ecx], 0
+    jne .pr_error
+.pr_target_done:
+    mov byte [edi], 0
+    cmp byte [redirect_target], 0
+    je .pr_error
+    mov byte [redirect_active], 1
+    mov al, 1
+    jmp .pr_return
+.pr_none:
+    xor al, al
+    jmp .pr_return
+.pr_error:
+    mov byte [redirect_active], 0
+    mov byte [last_status], 2
+    mov esi, s_redirect_usage
+    mov bl, COL_ERR
+    call lp_println
+    mov al, 2
+.pr_return:
+    pop edi
+    pop esi
+    pop edx
+    pop ecx
+    pop ebx
+    ret
+
+finish_redirection:
+    push eax
+    push ebx
+    push ecx
+    push edx
+    push esi
+    push edi
+    mov ecx, [redirect_len]
+    mov byte [redirect_buf + ecx], 0
+    mov byte [redirect_active], 0
+
+    mov esi, redirect_target
+    movzx edx, byte [fs_cwd]
+    call fs_find
+    cmp eax, -1
+    jne .fr_have_entry
+    movzx eax, byte [fs_cwd]
+    push dword redirect_target
+    push dword FS_FILE
+    push eax
+    call fs_add_entry
+    add esp, 12
+    cmp eax, -1
+    je .fr_full
+    jmp .fr_write
+.fr_have_entry:
+    imul edx, eax, FS_ENTRY_SZ
+    cmp byte [fs_tab + edx + FS_TYPE], FS_FILE
+    jne .fr_isdir
+.fr_write:
+    push eax
+    cmp byte [redirect_append], 1
+    jne .fr_overwrite
+    imul edx, eax, FS_ENTRY_SZ
+    mov esi, [fs_tab + edx + FS_DPTR]
+    mov edi, redirect_merge
+    mov ecx, PIPE_BUF_SZ - 1
+    test esi, esi
+    jz .fr_append_new
+.fr_copy_old:
+    mov al, [esi]
+    test al, al
+    jz .fr_append_new
+    test ecx, ecx
+    jz .fr_merge_done
+    stosb
+    inc esi
+    dec ecx
+    jmp .fr_copy_old
+.fr_append_new:
+    mov esi, redirect_buf
+.fr_copy_new:
+    mov al, [esi]
+    test al, al
+    jz .fr_merge_done
+    test ecx, ecx
+    jz .fr_merge_done
+    stosb
+    inc esi
+    dec ecx
+    jmp .fr_copy_new
+.fr_merge_done:
+    mov byte [edi], 0
+    mov esi, redirect_merge
+    jmp .fr_store
+.fr_overwrite:
+    mov esi, redirect_buf
+.fr_store:
+    pop eax
+    push esi
+    push eax
+    call fs_set_content
+    add esp, 8
+    call update_panel
+    jmp .fr_done
+.fr_full:
+    mov byte [last_status], 1
+    mov esi, e_full
+    mov bl, COL_ERR
+    call lp_println
+    jmp .fr_done
+.fr_isdir:
+    mov byte [last_status], 1
+    mov esi, e_isdir
+    mov bl, COL_ERR
+    call lp_println
+.fr_done:
+    pop edi
+    pop esi
+    pop edx
+    pop ecx
+    pop ebx
+    pop eax
+    ret
+
+format_job_id:
+    push eax
+    push ebx
+    mov bl, al
+    shr al, 4
+    and eax, 0x0F
+    mov al, [hex_digits + eax]
+    mov [hist_marker], al
+    mov al, bl
+    and eax, 0x0F
+    mov al, [hex_digits + eax]
+    mov [hist_marker + 1], al
+    pop ebx
+    pop eax
+    ret
+
+parse_job_id:
+    push ebx
+    push ecx
+    push edx
+    push esi
+    mov esi, arg1
+    xor eax, eax
+    xor ecx, ecx
+.pji_loop:
+    mov dl, [esi]
+    test dl, dl
+    jz .pji_done
+    cmp ecx, 2
+    jae .pji_bad
+    cmp dl, '0'
+    jb .pji_bad
+    cmp dl, '9'
+    jbe .pji_digit
+    cmp dl, 'A'
+    jb .pji_lower
+    cmp dl, 'F'
+    jbe .pji_upper
+.pji_lower:
+    cmp dl, 'a'
+    jb .pji_bad
+    cmp dl, 'f'
+    ja .pji_bad
+    sub dl, 'a' - 10
+    jmp .pji_add
+.pji_upper:
+    sub dl, 'A' - 10
+    jmp .pji_add
+.pji_digit:
+    sub dl, '0'
+.pji_add:
+    shl eax, 4
+    movzx edx, dl
+    add eax, edx
+    inc esi
+    inc ecx
+    jmp .pji_loop
+.pji_done:
+    test ecx, ecx
+    jz .pji_bad
+    jmp .pji_return
+.pji_bad:
+    mov eax, -1
+.pji_return:
+    pop esi
+    pop edx
+    pop ecx
+    pop ebx
+    ret
+
+; al=id -> edi=entry or 0
+job_find_by_id:
+    push eax
+    push ecx
+    push edx
+    mov dl, al
+    mov edi, job_table
+    xor ecx, ecx
+.jf_loop:
+    cmp ecx, JOB_MAX
+    jge .jf_missing
+    cmp byte [edi + JOB_STATE_OFF], JOB_STATE_EMPTY
+    je .jf_next
+    cmp byte [edi + JOB_ID_OFF], dl
+    je .jf_return
+.jf_next:
+    add edi, JOB_ENTRY_SIZE
+    inc ecx
+    jmp .jf_loop
+.jf_missing:
+    xor edi, edi
+.jf_return:
+    pop edx
+    pop ecx
+    pop eax
+    ret
+
+; Return an unused 00-FF marker in al.
+job_next_marker:
+    push ebx
+    push ecx
+    push edx
+    push edi
+.jnm_try:
+    mov al, [job_next_id]
+    inc byte [job_next_id]
+    mov dl, al
+    mov edi, job_table
+    xor ecx, ecx
+.jnm_scan:
+    cmp ecx, JOB_MAX
+    jge .jnm_found
+    cmp byte [edi + JOB_STATE_OFF], JOB_STATE_EMPTY
+    je .jnm_next
+    cmp byte [edi + JOB_ID_OFF], dl
+    je .jnm_try
+.jnm_next:
+    add edi, JOB_ENTRY_SIZE
+    inc ecx
+    jmp .jnm_scan
+.jnm_found:
+    mov al, dl
+    pop edi
+    pop edx
+    pop ecx
+    pop ebx
+    ret
+
+job_print_entry:
+    pushad
+    mov al, [edi + JOB_ID_OFF]
+    call format_job_id
+    mov esi, hist_marker
+    mov bl, COL_HIST
+    push edi
+    call lp_print
+    pop edi
+    mov al, [edi + JOB_STATE_OFF]
+    cmp al, JOB_STATE_RUNNING
+    je .jpe_running
+    cmp al, JOB_STATE_DONE
+    je .jpe_done
+    mov esi, s_job_killed
+    mov bl, COL_ERR
+    jmp .jpe_state
+.jpe_running:
+    mov esi, s_job_running
+    mov bl, COL_BLUE
+    jmp .jpe_state
+.jpe_done:
+    mov esi, s_job_done
+    mov bl, COL_OK
+.jpe_state:
+    push edi
+    call lp_print
+    pop edi
+    lea esi, [edi + JOB_CMD_OFF]
+    mov bl, COL_OUTPUT
+    call lp_println
+    popad
+    ret
+
+jobs_tick:
+    pushad
+    mov edi, job_table
+    xor ecx, ecx
+.jt_loop:
+    cmp ecx, JOB_MAX
+    jge .jt_done
+    cmp byte [edi + JOB_STATE_OFF], JOB_STATE_RUNNING
+    jne .jt_next
+    cmp byte [edi + JOB_TYPE_OFF], JOB_TYPE_SLEEP
+    jne .jt_next
+    mov eax, [tick_count]
+    cmp eax, [edi + JOB_DEADLINE_OFF]
+    jb .jt_next
+    mov byte [edi + JOB_STATE_OFF], JOB_STATE_DONE
+    mov byte [edi + JOB_STATUS_OFF], 0
+    push ecx
+    push edi
+    lea edi, [edi + JOB_OUT_OFF]
+    mov esi, s_sleep_complete
+    xor ecx, ecx
+.jt_copy_output:
+    lodsb
+    stosb
+    test al, al
+    jz .jt_output_done
+    inc ecx
+    jmp .jt_copy_output
+.jt_output_done:
+    pop edi
+    mov [edi + JOB_OUTLEN_OFF], ecx
+    pop ecx
+.jt_next:
+    add edi, JOB_ENTRY_SIZE
+    inc ecx
+    jmp .jt_loop
+.jt_done:
+    popad
+    ret
+
+job_start:
+    pushad
+    mov edi, job_table
+    xor ecx, ecx
+.js_find_empty:
+    cmp ecx, JOB_MAX
+    jge .js_find_recyclable
+    cmp byte [edi + JOB_STATE_OFF], JOB_STATE_EMPTY
+    je .js_slot
+    add edi, JOB_ENTRY_SIZE
+    inc ecx
+    jmp .js_find_empty
+.js_find_recyclable:
+    mov edi, job_table
+    xor ecx, ecx
+.js_recycle_loop:
+    cmp ecx, JOB_MAX
+    jge .js_full
+    cmp byte [edi + JOB_STATE_OFF], JOB_STATE_RUNNING
+    jne .js_slot
+    add edi, JOB_ENTRY_SIZE
+    inc ecx
+    jmp .js_recycle_loop
+.js_slot:
+    push edi
+    mov ecx, JOB_ENTRY_SIZE
+    xor al, al
+    rep stosb
+    pop edi
+    call job_next_marker
+    mov [edi + JOB_ID_OFF], al
+    mov byte [edi + JOB_STATE_OFF], JOB_STATE_RUNNING
+    mov byte [edi + JOB_TYPE_OFF], JOB_TYPE_COMMAND
+    mov esi, cmd_buf
+    lea ebx, [edi + JOB_CMD_OFF]
+    push edi
+    mov edi, ebx
+    mov ecx, 63
+.js_copy_command:
+    lodsb
+    stosb
+    test al, al
+    jz .js_command_ready
+    dec ecx
+    jnz .js_copy_command
+    mov byte [edi], 0
+.js_command_ready:
+    pop edi
+
+    cmp byte [cmd_buf], 's'
+    jne .js_command
+    cmp byte [cmd_buf + 1], 'l'
+    jne .js_command
+    cmp byte [cmd_buf + 2], 'e'
+    jne .js_command
+    cmp byte [cmd_buf + 3], 'e'
+    jne .js_command
+    cmp byte [cmd_buf + 4], 'p'
+    jne .js_command
+    cmp byte [cmd_buf + 5], ' '
+    jne .js_command
+    mov esi, cmd_buf + 6
+    xor eax, eax
+    xor ecx, ecx
+.js_sleep_parse:
+    movzx edx, byte [esi]
+    test dl, dl
+    jz .js_sleep_ready
+    cmp dl, '0'
+    jb .js_command
+    cmp dl, '9'
+    ja .js_command
+    imul eax, eax, 10
+    sub edx, '0'
+    add eax, edx
+    cmp eax, 3600
+    ja .js_command
+    inc esi
+    inc ecx
+    jmp .js_sleep_parse
+.js_sleep_ready:
+    test ecx, ecx
+    jz .js_command
+    mov byte [edi + JOB_TYPE_OFF], JOB_TYPE_SLEEP
+    imul eax, PIT_HZ
+    add eax, [tick_count]
+    mov [edi + JOB_DEADLINE_OFF], eax
+    mov byte [last_status], 0
+    call job_print_entry
+    popad
+    ret
+
+.js_command:
+    lea eax, [edi + JOB_OUT_OFF]
+    mov [job_capture_ptr], eax
+    mov dword [job_capture_len], 0
+    mov byte [job_capture_active], 1
+    call shell_execute_line
+    mov byte [job_capture_active], 0
+    mov eax, [job_capture_len]
+    mov [edi + JOB_OUTLEN_OFF], eax
+    mov edx, [job_capture_ptr]
+    mov byte [edx + eax], 0
+    mov al, [last_status]
+    mov [edi + JOB_STATUS_OFF], al
+    mov byte [edi + JOB_STATE_OFF], JOB_STATE_DONE
+    mov byte [last_status], 0
+    call job_print_entry
+    popad
+    ret
+.js_full:
+    mov byte [last_status], 1
+    mov esi, s_job_full
+    mov bl, COL_ERR
+    call lp_println
+    popad
+    ret
+
+jobs_list:
+    pushad
+    call jobs_tick
+    mov esi, s_jobs_header
+    mov bl, COL_HIST_LBL
+    call lp_println
+    mov edi, job_table
+    xor ecx, ecx
+    xor edx, edx
+.jl_loop:
+    cmp ecx, JOB_MAX
+    jge .jl_finish
+    cmp byte [edi + JOB_STATE_OFF], JOB_STATE_EMPTY
+    je .jl_next
+    call job_print_entry
+    inc edx
+.jl_next:
+    add edi, JOB_ENTRY_SIZE
+    inc ecx
+    jmp .jl_loop
+.jl_finish:
+    test edx, edx
+    jnz .jl_done
+    mov esi, s_job_none
+    mov bl, COL_OUTPUT
+    call lp_println
+.jl_done:
+    popad
+    ret
+
+job_print_output:
+    pushad
+    mov ecx, [edi + JOB_OUTLEN_OFF]
+    lea esi, [edi + JOB_OUT_OFF]
+    mov bl, COL_OUTPUT
+.jpo_loop:
+    test ecx, ecx
+    jz .jpo_done
+    lodsb
+    dec ecx
+    cmp al, 10
+    je .jpo_newline
+    mov ah, bl
+    call lp_putc
+    jmp .jpo_loop
+.jpo_newline:
+    call lp_newline
+    jmp .jpo_loop
+.jpo_done:
+    popad
+    ret
+
+job_foreground:
+    pushad
+    call parse_job_id
+    cmp eax, -1
+    je .jfg_invalid
+    call job_find_by_id
+    test edi, edi
+    jz .jfg_invalid
+    cmp byte [edi + JOB_STATE_OFF], JOB_STATE_KILLED
+    je .jfg_invalid
+.jfg_wait:
+    cmp byte [edi + JOB_STATE_OFF], JOB_STATE_RUNNING
+    jne .jfg_ready
+    cmp byte [edi + JOB_TYPE_OFF], JOB_TYPE_SLEEP
+    jne .jfg_ready
+    call pit_poll
+    call jobs_tick
+    jmp .jfg_wait
+.jfg_ready:
+    call job_print_entry
+    call job_print_output
+    mov al, [edi + JOB_STATUS_OFF]
+    mov [last_status], al
+    mov esi, s_job_status
+    mov bl, COL_OUTPUT
+    push edi
+    call lp_print
+    pop edi
+    movzx eax, byte [edi + JOB_STATUS_OFF]
+    call itoa
+    mov esi, numbuf
+    mov bl, COL_VER
+    call lp_println
+    popad
+    ret
+.jfg_invalid:
+    mov byte [last_status], 1
+    mov esi, s_job_invalid
+    mov bl, COL_ERR
+    call lp_println
+    popad
+    ret
+
+job_background:
+    pushad
+    call parse_job_id
+    cmp eax, -1
+    je .jbg_invalid
+    call job_find_by_id
+    test edi, edi
+    jz .jbg_invalid
+    cmp byte [edi + JOB_STATE_OFF], JOB_STATE_RUNNING
+    jne .jbg_done
+    call job_print_entry
+    mov byte [last_status], 0
+    popad
+    ret
+.jbg_done:
+    mov byte [last_status], 1
+    mov esi, s_job_already_done
+    mov bl, COL_ERR
+    call lp_println
+    popad
+    ret
+.jbg_invalid:
+    mov byte [last_status], 1
+    mov esi, s_job_invalid
+    mov bl, COL_ERR
+    call lp_println
+    popad
+    ret
+
+job_kill:
+    pushad
+    call parse_job_id
+    cmp eax, -1
+    je .jk_invalid
+    call job_find_by_id
+    test edi, edi
+    jz .jk_invalid
+    cmp byte [edi + JOB_STATE_OFF], JOB_STATE_RUNNING
+    jne .jk_invalid
+    mov byte [edi + JOB_STATE_OFF], JOB_STATE_KILLED
+    mov byte [edi + JOB_STATUS_OFF], 130
+    call job_print_entry
+    mov byte [last_status], 0
+    popad
+    ret
+.jk_invalid:
+    mov byte [last_status], 1
+    mov esi, s_job_invalid
+    mov bl, COL_ERR
+    call lp_println
+    popad
+    ret
+
+execute_segment:
+    push eax
+    push ebx
+    push ecx
+    push edx
+    push esi
+    push edi
+
+    mov esi, cmd_buf
+    xor ecx, ecx
+.es_length:
+    cmp byte [esi + ecx], 0
+    je .es_trim_end
+    inc ecx
+    jmp .es_length
+.es_trim_end:
+    test ecx, ecx
+    jz .es_done
+    dec ecx
+.es_trim_loop:
+    cmp byte [esi + ecx], ' '
+    jne .es_background_check
+    mov byte [esi + ecx], 0
+    test ecx, ecx
+    jz .es_done
+    dec ecx
+    jmp .es_trim_loop
+.es_background_check:
+    cmp byte [esi + ecx], '&'
+    jne .es_foreground
+    mov byte [esi + ecx], 0
+    test ecx, ecx
+    jz .es_bad_background
+    dec ecx
+.es_bg_trim:
+    cmp byte [esi + ecx], ' '
+    jne .es_start_job
+    mov byte [esi + ecx], 0
+    test ecx, ecx
+    jz .es_bad_background
+    dec ecx
+    jmp .es_bg_trim
+.es_start_job:
+    call job_start
+    jmp .es_done
+.es_bad_background:
+    mov byte [last_status], 2
+    jmp .es_done
+
+.es_foreground:
+    call prepare_redirection
+    cmp al, 2
+    je .es_done
+    call check_pipe
+    test al, al
+    jnz .es_finish_redirect
+    call parse_args
+    call exec_command
+.es_finish_redirect:
+    cmp byte [redirect_active], 1
+    jne .es_done
+    call finish_redirection
+.es_done:
+    pop edi
+    pop esi
+    pop edx
+    pop ecx
+    pop ebx
+    pop eax
+    ret
+
+; Execute a left-associative command list from cmd_buf.
+; Local storage keeps nested task/job reruns from corrupting the outer parser.
+shell_execute_line:
+    pushad
+    sub esp, 136
+    mov ebp, esp
+    mov esi, cmd_buf
+    mov edi, ebp
+    mov ecx, 128
+.sel_copy:
+    lodsb
+    stosb
+    test al, al
+    jz .sel_copy_done
+    dec ecx
+    jnz .sel_copy
+    mov byte [edi - 1], 0
+.sel_copy_done:
+    mov dword [ebp + 128], 0
+    mov byte [ebp + 132], 0
+
+.sel_next:
+    mov eax, [ebp + 128]
+    lea esi, [ebp + eax]
+.sel_skip_spaces:
+    cmp byte [esi], ' '
+    jne .sel_extract_start
+    inc esi
+    jmp .sel_skip_spaces
+.sel_extract_start:
+    mov edi, cmd_buf
+    xor ecx, ecx
+    mov byte [ebp + 133], 3
+.sel_extract:
+    mov al, [esi]
+    test al, al
+    jz .sel_segment_ready
+    cmp al, ';'
+    je .sel_sep_always
+    cmp al, '&'
+    jne .sel_check_or
+    cmp byte [esi + 1], '&'
+    je .sel_sep_success
+.sel_check_or:
+    cmp al, '|'
+    jne .sel_copy_char
+    cmp byte [esi + 1], '|'
+    je .sel_sep_failure
+.sel_copy_char:
+    cmp ecx, 120
+    jae .sel_advance_only
+    stosb
+    inc ecx
+.sel_advance_only:
+    inc esi
+    jmp .sel_extract
+.sel_sep_always:
+    mov byte [ebp + 133], 0
+    inc esi
+    jmp .sel_segment_ready
+.sel_sep_success:
+    mov byte [ebp + 133], 1
+    add esi, 2
+    jmp .sel_segment_ready
+.sel_sep_failure:
+    mov byte [ebp + 133], 2
+    add esi, 2
+.sel_segment_ready:
+    mov byte [edi], 0
+    mov eax, esi
+    sub eax, ebp
+    mov [ebp + 128], eax
+    test ecx, ecx
+    jz .sel_after_segment
+    dec edi
+.sel_trim_segment:
+    cmp edi, cmd_buf
+    jb .sel_after_segment
+    cmp byte [edi], ' '
+    jne .sel_should_run
+    mov byte [edi], 0
+    dec edi
+    jmp .sel_trim_segment
+.sel_should_run:
+    cmp byte [cmd_buf], 0
+    je .sel_after_segment
+    mov al, [ebp + 132]
+    test al, al
+    jz .sel_run
+    cmp al, 1
+    jne .sel_gate_failure
+    cmp byte [last_status], 0
+    jne .sel_after_segment
+    jmp .sel_run
+.sel_gate_failure:
+    cmp byte [last_status], 0
+    je .sel_after_segment
+.sel_run:
+    call execute_segment
+.sel_after_segment:
+    mov al, [ebp + 133]
+    cmp al, 3
+    je .sel_done
+    mov [ebp + 132], al
+    jmp .sel_next
+.sel_done:
+    mov esp, ebp
+    add esp, 136
+    popad
+    ret
+
 ; ═══════════════════════════════════════════════════
 ; Pipe support: check for | in command, split and execute
 ; ═══════════════════════════════════════════════════
@@ -2474,6 +3737,7 @@ check_pipe:
 
 .cp_found:
     ; Found pipe at offset ecx
+    mov edx, ecx            ; preserve separator position while trimming left side
     ; Null-terminate left command (trim trailing spaces)
     mov byte [esi + ecx], 0
     ; Trim trailing spaces from left side
@@ -2491,13 +3755,7 @@ check_pipe:
     mov [orig_cmd_len], cl
 
     ; Copy right command to orig_cmd_buf (skip | and leading spaces)
-    mov esi, cmd_buf
-    add esi, ecx
-    ; esi now points to the null where | was; find start of right cmd
-    ; Actually we nulled the |, so we need original position
-    ; Let me re-find: the | was at the position we stored
-    ; We need to go past the null to find the right side
-    inc esi     ; skip the null (was |)
+    lea esi, [cmd_buf + edx + 1]
 .cp_skip_sp:
     cmp byte [esi], ' '
     jne .cp_copy_right
@@ -3054,6 +4312,7 @@ cmd_loop:
 
 .rl:
     call pit_poll
+    call jobs_tick
     call read_key
     test al, al
     jz .rl
@@ -3176,20 +4435,14 @@ cmd_loop:
     mov al, [left_row]
     mov [pre_cmd_row], al
 
-    ; Check for pipe
-    call check_pipe
-    test al, al
-    jnz cmd_done
-
-    ; No pipe, execute normally
-    call parse_args
-    call exec_command
+    call shell_execute_line
     jmp cmd_done
 
 ; ═══════════════════════════════════════════════════
 ; exec_command: dispatch current cmd_buf to handler
 ; ═══════════════════════════════════════════════════
 exec_command:
+    mov byte [last_status], 0
     ; Match exact commands
     mov esi, cmd_buf
     mov edi, c_help
@@ -3255,6 +4508,30 @@ exec_command:
     mov edi, c_wc
     call strcmp
     je .cmd_wc
+    mov esi, cmd_buf
+    mov edi, c_history
+    call strcmp
+    je .cmd_history
+    mov esi, cmd_buf
+    mov edi, c_hostname
+    call strcmp
+    je .cmd_hostname
+    mov esi, cmd_buf
+    mov edi, c_true
+    call strcmp
+    je .cmd_true
+    mov esi, cmd_buf
+    mov edi, c_false
+    call strcmp
+    je .cmd_false
+    mov esi, cmd_buf
+    mov edi, c_jobs
+    call strcmp
+    je .cmd_jobs
+    mov esi, cmd_buf
+    mov edi, c_ps
+    call strcmp
+    je .cmd_ps
 
     ; Prefix commands
     mov edi, c_cd
@@ -3287,8 +4564,30 @@ exec_command:
     mov edi, c_grep
     call strcmp_pfx
     je .cmd_grep
+    mov edi, c_task
+    call strcmp_pfx
+    je .cmd_task
+    mov edi, c_echo
+    call strcmp_pfx
+    je .cmd_echo
+    mov edi, c_uname
+    call strcmp_pfx
+    je .cmd_uname
+    mov edi, c_sleep
+    call strcmp_pfx
+    je .cmd_sleep
+    mov edi, c_fg
+    call strcmp_pfx
+    je .cmd_fg
+    mov edi, c_bg
+    call strcmp_pfx
+    je .cmd_bg
+    mov edi, c_kill
+    call strcmp_pfx
+    je .cmd_kill
 
     ; Unknown
+    mov byte [last_status], 127
     mov esi, unknown_msg
     mov bl, COL_ERR
     call lp_print
@@ -3319,43 +4618,256 @@ exec_command:
     call lp_println
     mov esi, h8
     call lp_println
-    mov esi, h9
+    ret
+
+.cmd_echo:
+    cmp byte [arg1], 0
+    je .echo_newline
+    mov esi, arg1
+    mov bl, COL_OUTPUT
+    call lp_print
+    cmp byte [arg2], 0
+    je .echo_newline
+    mov esi, s_space
+    call lp_print
+    mov esi, arg2
+    call lp_print
+.echo_newline:
+    call lp_newline
+    ret
+
+.cmd_hostname:
+    mov esi, s_hostname
+    mov bl, COL_VER
     call lp_println
-    mov esi, h10
+    ret
+
+.cmd_uname:
+    mov esi, s_uname
+    mov bl, COL_VER
     call lp_println
-    mov esi, h11
+    ret
+
+.cmd_true:
+    ret
+
+.cmd_false:
+    mov byte [last_status], 1
+    ret
+
+.cmd_jobs:
+    call jobs_list
+    ret
+
+.cmd_ps:
+    mov esi, s_job_shell
+    mov bl, COL_OK
     call lp_println
-    mov esi, h12
+    call jobs_list
+    ret
+
+.cmd_fg:
+    call job_foreground
+    ret
+
+.cmd_bg:
+    call job_background
+    ret
+
+.cmd_kill:
+    call job_kill
+    ret
+
+.cmd_sleep:
+    cmp byte [arg1], 0
+    je .sleep_invalid
+    cmp byte [arg2], 0
+    jne .sleep_invalid
+    mov esi, arg1
+    xor eax, eax
+.sleep_parse:
+    movzx edx, byte [esi]
+    test dl, dl
+    jz .sleep_ready
+    cmp dl, '0'
+    jb .sleep_invalid
+    cmp dl, '9'
+    ja .sleep_invalid
+    imul eax, eax, 10
+    sub edx, '0'
+    add eax, edx
+    cmp eax, 3600
+    ja .sleep_invalid
+    inc esi
+    jmp .sleep_parse
+.sleep_ready:
+    imul eax, PIT_HZ
+    call wait_ticks
+    ret
+.sleep_invalid:
+    mov byte [last_status], 2
+    mov esi, s_sleep_usage
+    mov bl, COL_ERR
     call lp_println
-    mov esi, h13
+    ret
+
+; Show the latest twelve entries with their stable 00-FF task markers.
+.cmd_history:
+    movzx ecx, byte [hist_entry_cnt]
+    test ecx, ecx
+    jz .history_empty
+    dec ecx
+    xor edi, edi
+.history_loop:
+    cmp ecx, 0
+    jl .history_done
+    cmp edi, 12
+    jae .history_done
+    push ecx
+    push edi
+
+    mov eax, ecx
+    imul eax, HIST_ENTRY_SIZE
+    movzx edx, byte [hist_entries + eax + HIST_MARK_OFF]
+    mov eax, edx
+    shr eax, 4
+    and eax, 0x0F
+    mov al, [hex_digits + eax]
+    mov [hist_marker], al
+    mov eax, edx
+    and eax, 0x0F
+    mov al, [hex_digits + eax]
+    mov [hist_marker + 1], al
+    mov esi, hist_marker
+    mov bl, COL_HIST
+    call lp_print
+
+    mov eax, ecx
+    imul eax, HIST_ENTRY_SIZE
+    lea esi, [hist_entries + eax + HIST_CMD_OFF]
+    mov bl, COL_OUTPUT
     call lp_println
-    mov esi, h14
+
+    pop edi
+    pop ecx
+    dec ecx
+    inc edi
+    jmp .history_loop
+.history_empty:
+    mov esi, s_no_history
+    mov bl, COL_OUTPUT
     call lp_println
-    mov esi, h15
+.history_done:
+    ret
+
+; ── task <marker>: rerun a numbered command history entry ──
+.cmd_task:
+    cmp byte [arg1], 0
+    je .task_invalid
+    mov esi, arg1
+    xor eax, eax
+    xor ecx, ecx
+.task_parse:
+    mov dl, [esi]
+    test dl, dl
+    jz .task_parsed
+    cmp ecx, 2
+    jae .task_invalid
+    cmp dl, '0'
+    jb .task_invalid
+    cmp dl, '9'
+    jbe .task_digit
+    cmp dl, 'A'
+    jb .task_lower
+    cmp dl, 'F'
+    jbe .task_upper
+.task_lower:
+    cmp dl, 'a'
+    jb .task_invalid
+    cmp dl, 'f'
+    ja .task_invalid
+    sub dl, 'a' - 10
+    jmp .task_nibble
+.task_upper:
+    sub dl, 'A' - 10
+    jmp .task_nibble
+.task_digit:
+    sub dl, '0'
+.task_nibble:
+    mov dh, dl
+    shl eax, 4
+    movzx edx, dh
+    add eax, edx
+    inc esi
+    inc ecx
+    jmp .task_parse
+.task_parsed:
+    test ecx, ecx
+    jz .task_invalid
+    mov bl, al
+    xor ecx, ecx
+    movzx edx, byte [hist_entry_cnt]
+.task_find:
+    cmp ecx, edx
+    jge .task_invalid
+    mov eax, ecx
+    imul eax, HIST_ENTRY_SIZE
+    cmp byte [hist_entries + eax + HIST_MARK_OFF], bl
+    je .task_found
+    inc ecx
+    jmp .task_find
+.task_found:
+    lea esi, [hist_entries + eax + HIST_CMD_OFF]
+
+    ; Do not recurse forever when the marker points to another task command.
+    cmp byte [esi], 't'
+    jne .task_copy
+    cmp byte [esi + 1], 'a'
+    jne .task_copy
+    cmp byte [esi + 2], 's'
+    jne .task_copy
+    cmp byte [esi + 3], 'k'
+    jne .task_copy
+    cmp byte [esi + 4], ' '
+    je .task_self
+
+.task_copy:
+    mov edi, cmd_buf
+    mov ecx, 127
+.task_copy_loop:
+    lodsb
+    mov [edi], al
+    inc edi
+    test al, al
+    jz .task_ready
+    dec ecx
+    jnz .task_copy_loop
+    mov byte [edi], 0
+.task_ready:
+    mov esi, s_task_run
+    mov bl, COL_OK
+    call lp_print
+    mov esi, arg1
+    call lp_print
+    mov esi, s_task_sep
+    mov bl, COL_OUTPUT
+    call lp_print
+    mov esi, cmd_buf
     call lp_println
-    mov esi, h16
+
+    call shell_execute_line
+.task_done:
+    ret
+.task_invalid:
+    mov byte [last_status], 1
+    mov esi, e_task_id
+    mov bl, COL_ERR
     call lp_println
-    mov esi, h17
-    call lp_println
-    mov esi, h18
-    call lp_println
-    mov esi, h19
-    call lp_println
-    mov esi, h20
-    call lp_println
-    mov esi, h21
-    call lp_println
-    mov esi, h22
-    call lp_println
-    mov esi, h23
-    call lp_println
-    mov esi, h24
-    call lp_println
-    mov esi, h25
-    call lp_println
-    mov esi, h26
-    call lp_println
-    mov esi, h27
+    ret
+.task_self:
+    mov byte [last_status], 1
+    mov esi, e_task_self
+    mov bl, COL_ERR
     call lp_println
     ret
 
@@ -3498,46 +5010,22 @@ exec_command:
 ; ── cd ──
 .cmd_cd:
     cmp byte [arg1], 0
-    je .cmd_cd_ret
-    ; cd /
-    cmp byte [arg1], '/'
-    jne .cd_nr
-    cmp byte [arg1 + 1], 0
-    jne .cd_nr
-    mov byte [fs_cwd], 0
-    call update_panel
-    ret
-.cd_nr:
-    ; cd ..
+    jne .cd_resolve_arg
+    mov esi, s_tilde
+    jmp .cd_resolve
+.cd_resolve_arg:
     mov esi, arg1
-    mov edi, s_dotdot
-    call strcmp
-    jne .cd_named
-    movzx eax, byte [fs_cwd]
-    test eax, eax
-    jz .cmd_cd_ret
-    imul eax, FS_ENTRY_SZ
-    movzx eax, byte [fs_tab + eax + FS_PAR]
-    cmp al, 0xFF
-    jne .cd_par
-    xor al, al
-.cd_par:
-    mov [fs_cwd], al
-    call update_panel
-    ret
-.cd_named:
-    mov esi, arg1
-    movzx edx, byte [fs_cwd]
-    call fs_find
+.cd_resolve:
+    call resolve_dir_path
     cmp eax, -1
     je .cd_nf
-    imul ebx, eax, FS_ENTRY_SZ
-    cmp byte [fs_tab + ebx + FS_TYPE], FS_DIR
-    jne .cd_nd
+    cmp eax, -2
+    je .cd_nd
     mov [fs_cwd], al
     call update_panel
     ret
 .cd_nf:
+    mov byte [last_status], 1
     mov esi, e_nf
     mov bl, COL_ERR
     call lp_print
@@ -3545,19 +5033,18 @@ exec_command:
     call lp_println
     ret
 .cd_nd:
+    mov byte [last_status], 1
     mov esi, e_ndir
     mov bl, COL_ERR
     call lp_print
     mov esi, arg1
     call lp_println
     ret
-.cmd_cd_ret:
-    ret
 
 ; ── mkdir ──
 .cmd_mkdir:
     cmp byte [arg1], 0
-    je .cmd_mkdir_ret
+    je .mk_noarg
     mov esi, arg1
     movzx edx, byte [fs_cwd]
     call fs_find
@@ -3572,17 +5059,21 @@ exec_command:
     call update_panel
     ret
 .mk_ex:
+    mov byte [last_status], 1
     mov esi, e_exist
     mov bl, COL_ERR
     call lp_println
     ret
 .cmd_mkdir_ret:
     ret
+.mk_noarg:
+    mov byte [last_status], 2
+    ret
 
 ; ── touch ──
 .cmd_touch:
     cmp byte [arg1], 0
-    je .cmd_touch_ret
+    je .touch_noarg
     mov esi, arg1
     movzx edx, byte [fs_cwd]
     call fs_find
@@ -3598,11 +5089,14 @@ exec_command:
     ret
 .cmd_touch_ret:
     ret
+.touch_noarg:
+    mov byte [last_status], 2
+    ret
 
 ; ── write ──
 .cmd_write:
     cmp byte [arg1], 0
-    je .cmd_write_ret
+    je .write_noarg
     ; Find or create file
     mov esi, arg1
     movzx edx, byte [fs_cwd]
@@ -3626,7 +5120,7 @@ exec_command:
 .wr_do:
     ; Write arg2 content
     cmp byte [arg2], 0
-    je .cmd_write_ret
+    je .write_noarg
     push dword arg2
     push eax
     call fs_set_content
@@ -3634,22 +5128,27 @@ exec_command:
     call update_panel
     ret
 .wr_isdir:
+    mov byte [last_status], 1
     mov esi, e_isdir
     mov bl, COL_ERR
     call lp_println
     ret
 .wr_full:
+    mov byte [last_status], 1
     mov esi, e_full
     mov bl, COL_ERR
     call lp_println
     ret
 .cmd_write_ret:
     ret
+.write_noarg:
+    mov byte [last_status], 2
+    ret
 
 ; ── cat ──
 .cmd_cat:
     cmp byte [arg1], 0
-    je .cmd_cat_ret
+    je .cat_noarg
     mov esi, arg1
     movzx edx, byte [fs_cwd]
     call fs_find
@@ -3665,6 +5164,7 @@ exec_command:
     call lp_println
     ret
 .cat_nf:
+    mov byte [last_status], 1
     mov esi, e_nf
     mov bl, COL_ERR
     call lp_print
@@ -3672,17 +5172,21 @@ exec_command:
     call lp_println
     ret
 .cat_dir:
+    mov byte [last_status], 1
     mov esi, e_isdir
     mov bl, COL_ERR
     call lp_println
     ret
 .cmd_cat_ret:
     ret
+.cat_noarg:
+    mov byte [last_status], 2
+    ret
 
 ; ── rm ──
 .cmd_rm:
     cmp byte [arg1], 0
-    je .cmd_rm_ret
+    je .rm_noarg
     ; Permission check: non-root can't remove system files
     cmp byte [current_uid], 0
     je .rm_allowed
@@ -3696,6 +5200,7 @@ exec_command:
     cmp byte [fs_tab + ebx + FS_PAR], 0
     jne .rm_allowed_entry
     ; Non-root trying to remove root-level entry
+    mov byte [last_status], 1
     mov esi, s_perm_denied
     mov bl, COL_ERR
     call lp_println
@@ -3730,6 +5235,7 @@ exec_command:
 .rm_ne:
     pop ebx
     pop eax
+    mov byte [last_status], 1
     mov esi, e_notempty
     mov bl, COL_ERR
     call lp_println
@@ -3742,6 +5248,7 @@ exec_command:
     call update_panel
     ret
 .rm_nf:
+    mov byte [last_status], 1
     mov esi, e_nf
     mov bl, COL_ERR
     call lp_print
@@ -3750,11 +5257,14 @@ exec_command:
     ret
 .cmd_rm_ret:
     ret
+.rm_noarg:
+    mov byte [last_status], 2
+    ret
 
 ; ── stat ──
 .cmd_stat:
     cmp byte [arg1], 0
-    je .cmd_stat_ret
+    je .stat_noarg
     mov esi, arg1
     movzx edx, byte [fs_cwd]
     call fs_find
@@ -3788,6 +5298,7 @@ exec_command:
     call lp_println
     ret
 .st_nf:
+    mov byte [last_status], 1
     mov esi, e_nf
     mov bl, COL_ERR
     call lp_print
@@ -3795,6 +5306,9 @@ exec_command:
     call lp_println
     ret
 .cmd_stat_ret:
+    ret
+.stat_noarg:
+    mov byte [last_status], 2
     ret
 
 ; ── whoami ──
@@ -3870,21 +5384,25 @@ exec_command:
     call lp_println
     ret
 .au_denied:
+    mov byte [last_status], 1
     mov esi, s_root_only
     mov bl, COL_ERR
     call lp_println
     ret
 .au_full:
+    mov byte [last_status], 1
     mov esi, s_users_full
     mov bl, COL_ERR
     call lp_println
     ret
 .au_exists:
+    mov byte [last_status], 1
     mov esi, s_user_exists
     mov bl, COL_ERR
     call lp_println
     ret
 .au_noarg:
+    mov byte [last_status], 2
     mov esi, s_no_arg
     mov bl, COL_ERR
     call lp_println
@@ -3900,6 +5418,7 @@ exec_command:
     call lp_println
     ret
 .save_nodisk:
+    mov byte [last_status], 1
     mov esi, s_disk_unavail
     mov bl, COL_ERR
     call lp_println
@@ -3919,11 +5438,13 @@ exec_command:
     call update_panel
     ret
 .load_nodisk:
+    mov byte [last_status], 1
     mov esi, s_disk_unavail
     mov bl, COL_ERR
     call lp_println
     ret
 .load_nodata:
+    mov byte [last_status], 1
     mov esi, s_disk_nodata
     mov bl, COL_ERR
     call lp_println
@@ -4008,6 +5529,7 @@ exec_command:
     call lp_println
     ret
 .ping_noarg:
+    mov byte [last_status], 2
     mov esi, s_no_arg
     mov bl, COL_ERR
     call lp_println
@@ -4059,12 +5581,14 @@ exec_command:
 .grep_done:
     ret
 .grep_noarg:
+    mov byte [last_status], 2
     mov esi, s_no_arg
     mov bl, COL_ERR
     call lp_println
     ret
 .grep_nodata:
     ; No pipe input - just print message
+    mov byte [last_status], 2
     mov esi, .s_grep_usage
     mov bl, COL_OUTPUT
     call lp_println
@@ -4224,6 +5748,7 @@ exec_command:
     call lp_println
     ret
 .wc_nodata:
+    mov byte [last_status], 2
     mov esi, .s_wc_usage
     mov bl, COL_OUTPUT
     call lp_println

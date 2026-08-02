@@ -18,6 +18,8 @@ KERNEL_BIN = fluxos.bin
 ISO_DIR    = isodir
 ISO_FILE   = fluxos.iso
 DISK_IMG   = disk.img
+SERIAL_PORT ?= 5555
+SERIAL_WAIT ?= wait
 
 # Default target: single-file build (simpler, no separate boot+kernel linking)
 all: $(KERNEL_BIN)
@@ -69,6 +71,23 @@ run: $(KERNEL_BIN) $(DISK_IMG)
 run-gui: $(KERNEL_BIN) $(DISK_IMG)
 	$(QEMU) -kernel $(KERNEL_BIN) -m 32M -drive file=$(DISK_IMG),format=raw,if=ide
 
+# Run headless and expose COM1 as a TCP virtual terminal endpoint.
+# Connect with: nc 127.0.0.1 $(SERIAL_PORT)
+run-serial: $(KERNEL_BIN) $(DISK_IMG)
+	$(QEMU) -kernel $(KERNEL_BIN) -m 32M -drive file=$(DISK_IMG),format=raw,if=ide -display none -serial tcp:0.0.0.0:$(SERIAL_PORT),server,$(SERIAL_WAIT)
+
+# Same as run-serial, but boot immediately even before a terminal connects.
+run-serial-nowait:
+	$(MAKE) run-serial SERIAL_WAIT=nowait
+
+# Build the independent ARM64 UEFI image.
+arm64:
+	$(MAKE) -C arm64
+
+# Run the ARM64 UEFI image with QEMU's AArch64 firmware.
+run-arm64:
+	$(MAKE) -C arm64 run
+
 # Clean build artifacts
 clean:
 	rm -f $(BOOT_OBJ) $(KERNEL_OBJ) $(FLAT_OBJ) $(KERNEL_BIN) $(ISO_FILE)
@@ -78,4 +97,4 @@ clean:
 distclean: clean
 	rm -f $(DISK_IMG)
 
-.PHONY: all iso run run-gui clean distclean
+.PHONY: all iso run run-gui run-serial run-serial-nowait arm64 run-arm64 clean distclean

@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#111315">
+  <title>FluxTerm Font Lab</title>
+  <link rel="stylesheet" href="/styles.css?v=6">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">F_</span><span>FluxTerm Font Lab</span></div>
+    <div id="board-status" class="board-status"><span class="status-dot"></span><span>连接中</span></div>
+  </header>
+
+  <main>
+    <section class="control-band">
+      <div class="brightness-control">
+        <div class="control-label"><span>屏幕亮度</span><output id="brightness-value">35%</output></div>
+        <input id="brightness" type="range" min="0" max="100" value="35" aria-label="屏幕亮度">
+      </div>
+      <div class="now-playing">
+        <span class="eyebrow">屏幕当前字体</span>
+        <strong id="current-font">Recursive Casual Italic</strong>
+      </div>
+      <div class="animation-control">
+        <span class="eyebrow">动画形式</span>
+        <div id="animation-variants" class="animation-variants" role="group" aria-label="动画形式">
+          <button type="button" data-variant="0">弹落</button>
+          <button type="button" data-variant="1">打字</button>
+          <button type="button" data-variant="2" class="active">波纹</button>
+          <button type="button" data-variant="3">扫描</button>
+        </div>
+        <button id="play-animation" class="replay-animation" type="button">重播</button>
+      </div>
+      <div class="command-console">
+        <span class="eyebrow">快捷命令</span>
+        <div id="quick-commands" class="quick-commands" role="group" aria-label="常用命令">
+          <button type="button" data-command="pwd">pwd</button>
+          <button type="button" data-command="ls">ls</button>
+          <button type="button" data-command="mem">mem</button>
+          <button type="button" data-command="uptime">uptime</button>
+          <button type="button" data-command="whoami">whoami</button>
+          <button type="button" data-command="uname -a">uname</button>
+          <button type="button" data-command="history">history</button>
+          <button type="button" data-command="echo FluxOS ready">echo</button>
+          <button type="button" data-command="help">help</button>
+          <button type="button" data-command="ls | wc">ls | wc</button>
+          <button type="button" data-command="jobs">jobs</button>
+          <button type="button" data-command="sleep 5 &amp;">sleep &amp;</button>
+          <button type="button" data-command="false &amp;&amp; echo skipped || echo recovered">&amp;&amp; / ||</button>
+          <button type="button" data-command="echo FluxOS ready > demo.txt">write &gt;</button>
+          <button type="button" data-command="echo second line >> demo.txt">append &gt;&gt;</button>
+          <button type="button" data-command="cat demo.txt">cat demo</button>
+        </div>
+        <form id="command-form" class="command-form">
+          <label class="visually-hidden" for="command-input">输入命令</label>
+          <input id="command-input" type="text" maxlength="120" autocomplete="off" spellcheck="false" list="command-suggestions" placeholder="输入 FluxOS 命令">
+          <datalist id="command-suggestions">
+            <option value="help"><option value="info"><option value="pwd"><option value="ls">
+            <option value="cd /home"><option value="history"><option value="uname -a">
+            <option value="hostname"><option value="whoami"><option value="mem">
+            <option value="uptime"><option value="ifconfig"><option value="disk">
+            <option value="echo FluxOS ready"><option value="ls | wc">
+            <option value="jobs"><option value="sleep 5 &amp;"><option value="fg 00">
+            <option value="bg 00"><option value="kill 00">
+            <option value="false &amp;&amp; echo skipped || echo recovered">
+            <option value="echo FluxOS ready &gt; demo.txt"><option value="cat demo.txt">
+          </datalist>
+          <button type="submit">运行</button>
+        </form>
+      </div>
+    </section>
+
+    <section class="workspace">
+      <div class="catalog-pane">
+        <div class="catalog-tools">
+          <label class="search-field">
+            <span class="visually-hidden">搜索字体</span>
+            <input id="search" type="search" placeholder="搜索字体或风格">
+          </label>
+          <div id="filters" class="filters" role="group" aria-label="字体分类">
+            <button class="filter active" data-filter="all">全部</button>
+            <button class="filter" data-filter="artistic">艺术</button>
+            <button class="filter" data-filter="handwritten">手写感</button>
+            <button class="filter" data-filter="soft">轻细</button>
+            <button class="filter" data-filter="terminal">终端</button>
+            <button class="filter" data-filter="retro">复古</button>
+          </div>
+        </div>
+        <div id="font-grid" class="font-grid" aria-live="polite"></div>
+      </div>
+
+      <aside class="inspector" aria-label="栅格预览">
+        <div class="inspector-head">
+          <div>
+            <span class="eyebrow">12 × 24 栅格预览</span>
+            <h1 id="selected-name">选择一张字体卡片</h1>
+          </div>
+          <span id="selected-source" class="source-badge">未选择</span>
+        </div>
+        <canvas id="pixel-preview" width="360" height="216" aria-label="ESP32 屏幕栅格化效果"></canvas>
+        <div id="selection-state" class="selection-state">字体下载后会在这里显示真实像素效果</div>
+        <button id="apply" class="apply-button" type="button" disabled>应用到屏幕</button>
+
+        <section class="theme-system" aria-labelledby="theme-heading">
+          <div class="theme-heading">
+            <div>
+              <span class="eyebrow">Semantic colors</span>
+              <h2 id="theme-heading">终端语义配色</h2>
+            </div>
+            <button id="reset-theme" type="button">默认</button>
+          </div>
+          <div id="theme-grid" class="theme-grid"></div>
+        </section>
+
+        <details class="custom-font">
+          <summary>从字体 URL 载入</summary>
+          <form id="custom-form">
+            <input id="custom-name" type="text" maxlength="40" placeholder="字体名称">
+            <input id="custom-url" type="url" inputmode="url" placeholder="https://.../font.ttf" required>
+            <button type="submit">下载并预览</button>
+          </form>
+        </details>
+      </aside>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="/app.js?v=8" defer></script>
+</body>
+</html>

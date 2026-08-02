@@ -3,3 +3,6 @@
 *.o
 *.bin
 disk.img
+arm64/build/
+arm64/.keys/
+__pycache__/

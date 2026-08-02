@@ -1,0 +1,51 @@
+# Merge this into Home Assistant's configuration.yaml.
+# Keep the credentials in secrets.yaml; do not commit real values.
+
+rest:
+  - resource: "http://192.168.1.11/api/ble/sensor"
+    authentication: basic
+    username: !secret fluxos_ble_username
+    password: !secret fluxos_ble_password
+    scan_interval: 30
+    timeout: 8
+    sensor:
+      - name: "FluxOS Temperature"
+        unique_id: fluxos_mjwsd06mmc_temperature
+        value_template: >-
+          {{ value_json.temperature_c if value_json.connected else none }}
+        device_class: temperature
+        state_class: measurement
+        unit_of_measurement: "°C"
+
+      - name: "FluxOS Humidity"
+        unique_id: fluxos_mjwsd06mmc_humidity
+        value_template: >-
+          {{ value_json.humidity_percent if value_json.connected else none }}
+        device_class: humidity
+        state_class: measurement
+        unit_of_measurement: "%"
+
+      - name: "FluxOS Sensor Battery"
+        unique_id: fluxos_mjwsd06mmc_battery
+        value_template: >-
+          {{ value_json.battery_percent if value_json.connected else none }}
+        device_class: battery
+        state_class: measurement
+        unit_of_measurement: "%"
+
+      - name: "FluxOS Sensor Voltage"
+        unique_id: fluxos_mjwsd06mmc_voltage
+        value_template: >-
+          {{ value_json.voltage_mv / 1000 if value_json.connected else none }}
+        device_class: voltage
+        state_class: measurement
+        unit_of_measurement: "V"
+
+homekit:
+  - name: "FluxOS Bridge"
+    filter:
+      include_entities:
+        - sensor.fluxos_temperature
+        - sensor.fluxos_humidity
+        - sensor.fluxos_sensor_battery
+

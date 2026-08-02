@@ -1,0 +1,26 @@
+idf_component_register(
+    SRCS
+        "main.c"
+        "terminal.c"
+        "board_waveshare_4_3b.c"
+        "wifi_manager.c"
+        "ble_explorer.c"
+        "mible_crypto.c"
+    INCLUDE_DIRS
+        "."
+    REQUIRES
+        esp_event
+        esp_http_server
+        esp_lcd
+        esp_netif
+        esp_system
+        esp_driver_gpio
+        esp_driver_i2c
+        esp_driver_ledc
+        esp_wifi
+        app_update
+        bt
+        lwip
+        nvs_flash
+        mbedtls
+)
